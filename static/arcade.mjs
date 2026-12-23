@@ -193,7 +193,11 @@ function receive(data) {
   else if (game.id === "lights")
     status(`Nivelul ${frame.lines[0].match(/\d/)?.[0] ?? 1} din 5.`);
   else status("Rândul tău.");
-  if (queued.length && !game.tick) press(queued.shift());
+  if (queued.length && !game.tick) send(queued.shift());
+}
+function send(key) {
+  busy = true;
+  worker.postMessage({ key });
 }
 function press(key) {
   if (!live || paused) return;
@@ -202,22 +206,22 @@ function press(key) {
     if (queued.length < 2) queued.push(key);
     return;
   }
-  if (busy) {
-    if (queued.length < 3) queued.push(key);
-    return;
+  if (busy && queued.length >= 3) return;
+  if (game.view === "word") {
+    // An accepted letter leaves the keyboard, so it cannot cost two lives.
+    const letter = $("arcade-controls").querySelector(`[data-key="${key}"]`);
+    if (!letter) return;
+    letter.remove();
   }
-  busy = true;
-  if (game.view === "word")
-    $("arcade-controls").querySelector(`[data-key="${key}"]`)?.remove();
-  worker.postMessage({ key });
+  if (busy) queued.push(key);
+  else send(key);
 }
 function tick() {
   clearTimeout(timer);
   if (!live || paused) return;
   if (!busy) {
-    busy = true;
     heading = queued.shift() ?? heading;
-    worker.postMessage({ key: heading });
+    send(heading);
   }
   timer = setTimeout(tick, Math.max(95, game.tick - score() * 4));
 }
@@ -344,13 +348,9 @@ document.addEventListener("keydown", (event) => {
           : /^[1-9]$/;
   if (!allowed.test(key)) return;
   event.preventDefault();
-  if (event.repeat && game.tick) return;
-  if (game.view === "word") {
-    const letter = $("arcade-controls").querySelector(
-      `[data-key="${key.toUpperCase()}"]`,
-    );
-    if (letter) press(key.toUpperCase());
-  } else press(key);
+  // Only walking through the maze benefits from holding a key down.
+  if (event.repeat && game.id !== "maze") return;
+  press(game.view === "word" ? key.toUpperCase() : key);
 });
 let touch = null;
 screen.addEventListener("pointerdown", (event) => {

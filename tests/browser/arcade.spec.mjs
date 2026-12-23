@@ -55,6 +55,7 @@ test("every game starts, reacts and fits the viewport", async ({ page }) => {
   await expect(page.locator(".sticks i")).toHaveCount(19);
   await page.click('[data-game="hangman"]');
   await page.click("#arcade-start");
+  await expect(page.locator("#arcade-status")).toHaveText("Rândul tău.");
   await expect(page.locator("#arcade-controls button")).toHaveCount(26);
   await page.keyboard.press("e");
   await expect(page.locator("#arcade-controls button")).toHaveCount(25);
@@ -64,4 +65,20 @@ test("every game starts, reacts and fits the viewport", async ({ page }) => {
     ),
   ).toBe(true);
   expect(errors).toEqual([]);
+});
+test("a letter pressed repeatedly costs a single life", async ({ page }) => {
+  await page.goto("/arcade?game=hangman");
+  await page.click("#arcade-start");
+  await expect(page.locator("#arcade-controls")).toBeVisible();
+  // Dispatched in one task, before the worker can answer the first press.
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++)
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "q", bubbles: true }),
+      );
+  });
+  await expect(page.locator("#arcade-screen")).toContainText("Mai ai 5 vieți.");
+  await page.click('#arcade-controls [data-key="X"]');
+  await expect(page.locator("#arcade-screen")).toContainText("Mai ai 4 vieți.");
+  await expect(page.locator("#arcade-controls button")).toHaveCount(24);
 });
