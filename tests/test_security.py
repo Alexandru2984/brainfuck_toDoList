@@ -70,7 +70,7 @@ class SecurityTests(unittest.TestCase):
 
     def test_mutations_require_csrf_and_delete_is_not_get(self):
         self.login()
-        index_html = self.client.get("/").get_data(as_text=True)
+        index_html = self.client.get("/tasks").get_data(as_text=True)
         token = self.csrf_token_from(index_html)
 
         self.assertEqual(self.client.post("/add", data={"task": "short"}).status_code, 400)
@@ -82,7 +82,7 @@ class SecurityTests(unittest.TestCase):
 
     def test_task_length_limit(self):
         self.login()
-        index_html = self.client.get("/").get_data(as_text=True)
+        index_html = self.client.get("/tasks").get_data(as_text=True)
         self.assertIn('maxlength="12"', index_html)
         token = self.csrf_token_from(index_html)
         response = self.client.post(

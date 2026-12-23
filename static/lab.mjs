@@ -1,6 +1,7 @@
 import { renderDebug, resetDebug } from "./lab-debug.mjs";
 import { examples, challenges } from "./catalog.mjs";
 import { LIMITS } from "./bf-vm.mjs";
+import { enhanceEditor } from "./editor.mjs";
 const $ = (id) => document.getElementById(id);
 const editor = $("code"),
   input = $("stdin"),
@@ -17,6 +18,7 @@ let breakpoints = new Set(),
   outputMode = "text",
   lastExample = "hello";
 let solved = new Set();
+const paint = enhanceEditor(editor);
 function readStored(key) {
   try {
     return localStorage.getItem(key);
@@ -186,8 +188,7 @@ function renderSnapshot(data) {
   $("trace").replaceChildren(trace);
   $("pc-label").textContent = `${data.pc} / ${data.instructions}`;
   renderDebug(data, running);
-  if (!running && data.sourceIndex >= 0)
-    editor.setSelectionRange(data.sourceIndex, data.sourceIndex + 1);
+  paint.mark(running || data.done ? -1 : data.sourceIndex);
 }
 function codeChanged() {
   if (exampleLoad) {
@@ -200,10 +201,6 @@ function codeChanged() {
   $("instruction-count").textContent = `${ops.length} instrucțiuni`;
   $("source-size").textContent =
     `${editor.value.length.toLocaleString("ro-RO")} / 20.000 caractere`;
-  $("line-numbers").textContent = Array.from(
-    { length: editor.value.split("\n").length },
-    (_, i) => String(i + 1).padStart(2, "0"),
-  ).join("\n");
   loaded = "";
   if ($("save-draft").checked) store("bf-lab-draft-v1", editor.value);
 }
@@ -443,9 +440,6 @@ input.addEventListener("input", () => {
   if (snapshot || worker) reset();
   loaded = "";
 });
-editor.addEventListener("scroll", () => {
-  $("line-numbers").scrollTop = editor.scrollTop;
-});
 $("compact").addEventListener("click", () =>
   replaceProgram(editor.value.replace(/[^><+\-.,\[\]]/g, ""), input.value),
 );
@@ -496,6 +490,11 @@ $("add-breakpoint").addEventListener("click", () => {
   if (breakpoints.has(index)) breakpoints.delete(index);
   else breakpoints.add(index);
   showBreakpoints();
+});
+$("breakpoint-here").addEventListener("click", () => {
+  const before = editor.value.slice(0, editor.selectionStart);
+  $("breakpoint").value = (before.match(/[><+\-.,\[\]]/g) || []).length;
+  $("add-breakpoint").click();
 });
 $("clear-breakpoints").addEventListener("click", () => {
   breakpoints.clear();

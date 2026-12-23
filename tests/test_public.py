@@ -22,13 +22,17 @@ class PublicLabTests(BaseAppTest):
     def test_public_lab_is_available_without_authentication(self):
         response = self.client.get("/lab")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Opt instrucțiuni.", response.get_data(as_text=True))
+        self.assertIn("Laborator Brainfuck", response.get_data(as_text=True))
         self.assertNotIn("Set-Cookie", response.headers)
         self.assertNotIn("X-Robots-Tag", response.headers)
         self.assertIn("worker-src 'self'", response.headers["Content-Security-Policy"])
 
-    def test_anonymous_home_opens_lab_and_tasks_require_login(self):
-        self.assertTrue(self.client.get("/").headers["Location"].endswith("/lab"))
+    def test_home_is_public_and_tasks_require_login(self):
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertNotIn("Set-Cookie", home.headers)
+        self.assertNotIn("X-Robots-Tag", home.headers)
+        self.assertIn('href="https://brainfuck.micutu.com/"', home.get_data(as_text=True))
         self.assertTrue(self.client.get("/tasks").headers["Location"].endswith("/login"))
         self.assertEqual(self.client.get("/export").status_code, 302)
 

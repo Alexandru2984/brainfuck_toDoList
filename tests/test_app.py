@@ -43,10 +43,10 @@ class BaseAppTest(unittest.TestCase):
         )
 
     def add(self, text):
-        return self.client.post("/add", data={"task": text, "csrf_token": self.token("/")})
+        return self.client.post("/add", data={"task": text, "csrf_token": self.token("/tasks")})
 
     def page(self):
-        return self.client.get("/").get_data(as_text=True)
+        return self.client.get("/tasks").get_data(as_text=True)
 
 
 class FeatureTests(BaseAppTest):
@@ -58,23 +58,23 @@ class FeatureTests(BaseAppTest):
         self.assertIn("<strong>1</strong> active", page)
         self.assertIn("Buy milk", page)
 
-        self.client.post("/toggle/1", data={"csrf_token": self.token("/")})
+        self.client.post("/toggle/1", data={"csrf_token": self.token("/tasks")})
         page = self.page()
         self.assertIn("task-wrapper is-done", page)
         self.assertIn("<strong>1</strong> finalizate", page)
 
-        self.client.post("/edit/1", data={"task": "Buy bread", "csrf_token": self.token("/")})
+        self.client.post("/edit/1", data={"task": "Buy bread", "csrf_token": self.token("/tasks")})
         self.assertIn("Buy bread", self.page())
 
-        self.client.post("/delete/1", data={"csrf_token": self.token("/")})
+        self.client.post("/delete/1", data={"csrf_token": self.token("/tasks")})
         self.assertIn("Niciun task", self.page())
 
     def test_clear_completed_only_removes_done(self):
         self.login()
         self.add("Keep me")
         self.add("Remove me")
-        self.client.post("/toggle/2", data={"csrf_token": self.token("/")})
-        self.client.post("/clear-completed", data={"csrf_token": self.token("/")})
+        self.client.post("/toggle/2", data={"csrf_token": self.token("/tasks")})
+        self.client.post("/clear-completed", data={"csrf_token": self.token("/tasks")})
         page = self.page()
         self.assertIn("<strong>1</strong> total", page)
         self.assertIn("Keep me", page)
@@ -84,7 +84,7 @@ class FeatureTests(BaseAppTest):
         self.add("Short")
         response = self.client.post(
             "/edit/1",
-            data={"task": "x" * 200, "csrf_token": self.token("/")},
+            data={"task": "x" * 200, "csrf_token": self.token("/tasks")},
         )
         self.assertEqual(response.status_code, 413)
 
@@ -104,20 +104,20 @@ class SearchFilterTests(BaseAppTest):
         self.login()
         self.add("Buy milk")
         self.add("Walk the dog")
-        self.client.post("/toggle/1", data={"csrf_token": self.token("/")})  # Buy milk -> done
+        self.client.post("/toggle/1", data={"csrf_token": self.token("/tasks")})  # Buy milk -> done
 
     def test_status_filter(self):
         self.populate()
-        active = self.client.get("/?filter=active").get_data(as_text=True)
+        active = self.client.get("/tasks?filter=active").get_data(as_text=True)
         self.assertIn("Walk the dog", active)
         self.assertNotIn("Buy milk", active)
-        done = self.client.get("/?filter=done").get_data(as_text=True)
+        done = self.client.get("/tasks?filter=done").get_data(as_text=True)
         self.assertIn("Buy milk", done)
         self.assertNotIn("Walk the dog", done)
 
     def test_search_matches_plaintext(self):
         self.populate()
-        result = self.client.get("/?q=dog").get_data(as_text=True)
+        result = self.client.get("/tasks?q=dog").get_data(as_text=True)
         self.assertIn("Walk the dog", result)
         self.assertNotIn("klim yuB", result)  # "Buy milk" reversed is absent when filtered out
 

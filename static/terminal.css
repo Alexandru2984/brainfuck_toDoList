@@ -1,7 +1,7 @@
 .terminal-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 24px;
+  gap: 20px;
   align-items: start;
 }
 .terminal-grid > * {
@@ -14,13 +14,21 @@
 .terminal-heading,
 .terminal-output-tools {
   display: flex;
-  gap: 12px;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: 10px;
 }
 .terminal-heading h2 {
   margin: 0;
+}
+.terminal-heading .local-badge {
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: var(--field);
+  color: var(--field-ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 .terminal-output-tools select {
   width: auto;
@@ -29,62 +37,51 @@
   min-height: 230px;
   max-height: 440px;
   margin-top: 14px;
+  background: #1d1216;
+  color: #ffdfe5;
 }
-.terminal-line-label {
-  display: flex !important;
+.studio-panel .terminal-line-label {
+  display: flex;
   align-items: center;
   gap: 10px;
-  line-height: 1.6;
-}
-.terminal-line-label input {
-  width: auto;
-  accent-color: var(--accent);
+  font-weight: 400;
 }
 .terminal-memory {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
 }
-.terminal-memory span {
-  padding: 8px 2px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.terminal-memory > * {
+  padding: 6px 2px;
+  border-radius: 8px;
+  background: var(--surface);
   text-align: center;
-  font: 9px/1.7 var(--mono);
-  color: var(--muted);
+  font: 13px/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
 .terminal-memory strong {
   display: block;
-  font-size: 14px;
-  color: var(--text);
+  font-size: 16px;
 }
 .terminal-memory .current {
-  border-color: var(--accent);
-}
-.terminal-memory .current strong {
-  color: var(--accent);
+  background: var(--field);
+  color: var(--field-ink);
 }
 .terminal-sent {
-  padding-left: 24px;
-  font-family: var(--mono);
+  font: 14px/1.7 var(--mono);
   overflow-wrap: anywhere;
 }
-.terminal-grid .file-import {
-  margin: 0;
-  color: var(--text);
-  display: inline-flex;
-}
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   .terminal-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* The conversation matters more than the source on a phone. */
+  .terminal-console {
+    order: -1;
+  }
 }
-@media (max-width: 480px) {
+@media (max-width: 460px) {
   .terminal-memory {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .terminal-output {
-    min-height: 170px;
   }
 }

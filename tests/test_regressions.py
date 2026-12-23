@@ -58,19 +58,19 @@ class AuthRegressionTests(BaseAppTest):
     def test_copied_cookie_is_revoked_after_logout(self):
         self.login()
         stolen = self.client.get_cookie(self.app.config["SESSION_COOKIE_NAME"]).value
-        self.client.post("/logout", data={"csrf_token": self.token("/")})
+        self.client.post("/logout", data={"csrf_token": self.token("/tasks")})
         attacker = self.app.test_client()
         attacker.set_cookie(self.app.config["SESSION_COOKIE_NAME"], stolen)
-        self.assertEqual(attacker.get("/").status_code, 302)
+        self.assertEqual(attacker.get("/tasks").status_code, 302)
 
     def test_auth_version_change_and_expiry_revoke_sessions(self):
         self.login()
         self.app.config["AUTH_VERSION"] = "rotated-password"
-        self.assertEqual(self.client.get("/").status_code, 302)
+        self.assertEqual(self.client.get("/tasks").status_code, 302)
         self.login()
         with closing(sqlite3.connect(self.db_file)) as conn, conn:
             conn.execute("UPDATE auth_sessions SET expires_at = 0")
-        self.assertEqual(self.client.get("/").status_code, 302)
+        self.assertEqual(self.client.get("/tasks").status_code, 302)
 
     def test_unicode_csrf_is_a_client_error(self):
         self.client.get("/login")
@@ -165,7 +165,7 @@ class StorageRegressionTests(BaseAppTest):
         self.add(value)
         data = self.client.get("/export").json
         self.assertEqual(data[0]["task"], value)
-        self.assertIn("task-wrapper", self.client.get("/?q=pâine").get_data(as_text=True))
+        self.assertIn("task-wrapper", self.client.get("/tasks?q=pâine").get_data(as_text=True))
         self.assertNotIn("<script>", self.page())
 
     def test_nul_input_is_rejected_without_partial_write(self):
@@ -175,7 +175,7 @@ class StorageRegressionTests(BaseAppTest):
 
     def test_transform_failure_does_not_store_plaintext(self):
         self.login()
-        token = self.token("/")
+        token = self.token("/tasks")
         with (
             patch("app.encrypt_with_bf", side_effect=TimeoutError),
             self.assertRaises(TimeoutError),
@@ -199,12 +199,12 @@ class StorageRegressionTests(BaseAppTest):
         self.add("two")
         for value in ["1,1", "1", "1,9", "-1,2", "1,2,x", "1," + "9" * 50, ""]:
             response = self.client.post(
-                "/reorder", data={"order": value, "csrf_token": self.token("/")}
+                "/reorder", data={"order": value, "csrf_token": self.token("/tasks")}
             )
             self.assertEqual(response.status_code, 400)
         self.assertEqual(
             self.client.post(
-                "/reorder", data={"order": "1,2", "csrf_token": self.token("/")}
+                "/reorder", data={"order": "1,2", "csrf_token": self.token("/tasks")}
             ).status_code,
             204,
         )

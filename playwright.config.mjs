@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: origin,
+    // A hidden control should fail quickly instead of using the test budget.
+    actionTimeout: 7000,
     trace: "retain-on-failure",
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }

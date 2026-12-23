@@ -8,7 +8,7 @@ from tests.test_app import BaseAppTest
 class WorkspaceTests(BaseAppTest):
     def create(self, text, **fields):
         return self.client.post(
-            "/add", data={"task": text, "csrf_token": self.token("/"), **fields}
+            "/add", data={"task": text, "csrf_token": self.token("/tasks"), **fields}
         )
 
     def test_metadata_filters_and_edit_prefill(self):
@@ -20,9 +20,11 @@ class WorkspaceTests(BaseAppTest):
         records = self.client.get("/export").json
         self.assertEqual(records[0]["priority"], 2)
         self.assertEqual(records[0]["due_date"], "2026-01-01")
-        self.assertIn("Fix the compiler", self.client.get("/?tag=brainfuck").get_data(as_text=True))
+        self.assertIn(
+            "Fix the compiler", self.client.get("/tasks?tag=brainfuck").get_data(as_text=True)
+        )
         self.assertNotIn(
-            'class="task-wrapper', self.client.get("/?tag=other").get_data(as_text=True)
+            'class="task-wrapper', self.client.get("/tasks?tag=other").get_data(as_text=True)
         )
 
     def test_due_filters_and_priority_sort(self):
@@ -30,13 +32,13 @@ class WorkspaceTests(BaseAppTest):
         self.create("Old task", due_date=(date.today() - timedelta(days=1)).isoformat())
         self.create("Today task", priority="2", due_date=date.today().isoformat())
         self.create("Whenever", priority="0")
-        overdue = self.client.get("/?filter=overdue").get_data(as_text=True)
+        overdue = self.client.get("/tasks?filter=overdue").get_data(as_text=True)
         self.assertIn("Old task", overdue)
         self.assertNotIn("Today task", overdue)
-        today = self.client.get("/?filter=today").get_data(as_text=True)
+        today = self.client.get("/tasks?filter=today").get_data(as_text=True)
         self.assertIn("Today task", today)
         self.assertNotIn("Old task", today)
-        page = self.client.get("/?sort=priority").get_data(as_text=True)
+        page = self.client.get("/tasks?sort=priority").get_data(as_text=True)
         self.assertLess(page.index('data-id="2"'), page.index('data-id="1"'))
         self.assertLess(page.index('data-id="1"'), page.index('data-id="3"'))
 
@@ -57,14 +59,14 @@ class WorkspaceTests(BaseAppTest):
         self.create("Original", priority="2", tags="code")
         self.create("Second")
         response = self.client.post(
-            "/move/1", data={"direction": "up", "csrf_token": self.token("/")}
+            "/move/1", data={"direction": "up", "csrf_token": self.token("/tasks")}
         )
         self.assertEqual(response.status_code, 302)
         with closing(sqlite3.connect(self.db_file)) as conn:
             self.assertEqual(
                 [r[0] for r in conn.execute("SELECT id FROM todos ORDER BY position")], [1, 2]
             )
-        self.client.post("/duplicate/1", data={"csrf_token": self.token("/")})
+        self.client.post("/duplicate/1", data={"csrf_token": self.token("/tasks")})
         records = self.client.get("/export").json
         self.assertEqual(records[-1]["task"], "Original")
         self.assertEqual(records[-1]["tags"], "code")
@@ -77,7 +79,7 @@ class WorkspaceTests(BaseAppTest):
             self.create(f"Task {i}")
         page = self.page()
         self.assertEqual(page.count('<article class="task-wrapper'), 2)
-        last = self.client.get("/?page=9999").get_data(as_text=True)
+        last = self.client.get("/tasks?page=9999").get_data(as_text=True)
         self.assertEqual(last.count('<article class="task-wrapper'), 1)
         self.assertIn("3 / 3", last)
 
@@ -88,11 +90,16 @@ class WorkspaceTests(BaseAppTest):
         for route in ["/duplicate/1", "/move/1"]:
             self.assertEqual(self.client.post(route).status_code, 400)
         self.assertEqual(
-            self.client.post("/duplicate/99", data={"csrf_token": self.token("/")}).status_code, 404
+            self.client.post(
+                "/duplicate/99", data={"csrf_token": self.token("/tasks")}
+            ).status_code,
+            404,
         )
 
     def test_formatter_has_no_inline_styles(self):
         self.login()
         self.create("Clean presentation")
         self.assertNotIn("style=", self.page())
-        self.assertNotIn("unsafe-inline", self.client.get("/").headers["Content-Security-Policy"])
+        self.assertNotIn(
+            "unsafe-inline", self.client.get("/tasks").headers["Content-Security-Policy"]
+        )

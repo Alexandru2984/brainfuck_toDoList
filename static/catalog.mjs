@@ -92,7 +92,7 @@ export const examples = [
 export const challenges = [
   {
     id: "letter",
-    name: "01 / Prima literă",
+    name: "1. Prima literă",
     prompt: "Afișează exact A, fără input.",
     starter: "",
     hint: "ASCII pentru A este 65. Construiește 65 în celula curentă, apoi folosește punct.",
@@ -100,7 +100,7 @@ export const challenges = [
   },
   {
     id: "echo",
-    name: "02 / Ecou",
+    name: "2. Ecou",
     prompt: "Afișează inputul complet, octet cu octet, până la EOF.",
     starter: ",",
     hint: "Virgula citește. Punctul afișează. Pune-le într-o buclă care se oprește la zero.",
@@ -113,7 +113,7 @@ export const challenges = [
   },
   {
     id: "sum",
-    name: "03 / Adunare",
+    name: "3. Adunare",
     prompt:
       "Citește două cifre 0–9 și afișează suma lor ca o cifră. Suma este cel mult 9.",
     starter: ",>,",
@@ -127,7 +127,7 @@ export const challenges = [
   },
   {
     id: "count",
-    name: "04 / Lungime",
+    name: "4. Lungime",
     prompt: "Afișează numărul de octeți din input, între 0 și 9, ca o cifră.",
     starter: "",
     hint: "Folosește o celulă pentru input și alta pentru contor. Adaugă 48 înainte de afișare.",
@@ -140,7 +140,7 @@ export const challenges = [
   },
   {
     id: "reverse",
-    name: "05 / Oglinda",
+    name: "5. Oglinda",
     prompt: "Inversează octeții unui text ASCII. Nu adăuga newline.",
     starter: ">,",
     hint: "Lasă celula 0 goală. Citește spre dreapta până la EOF și afișează spre stânga până la zero.",
@@ -153,7 +153,7 @@ export const challenges = [
   },
   {
     id: "multiply",
-    name: "06 / Înmulțire",
+    name: "6. Înmulțire",
     prompt: "Înmulțește două cifre și afișează produsul (maximum 9).",
     starter: "",
     hint: "Convertește cifrele din ASCII. Folosește o celulă temporară ca să refaci multiplicatorul după fiecare adunare.",
@@ -166,7 +166,7 @@ export const challenges = [
   },
   {
     id: "upper",
-    name: "07 / Majuscule",
+    name: "7. Majuscule",
     prompt: "Convertește inputul din a–z în A–Z, până la EOF.",
     starter: "",
     hint: "Între a și A sunt 32 de poziții ASCII.",
@@ -179,7 +179,7 @@ export const challenges = [
   },
   {
     id: "alphabet",
-    name: "08 / Alfabet",
+    name: "8. Alfabet",
     prompt: "Afișează exact abcdefghijklmnopqrstuvwxyz.",
     starter: "",
     hint: "Pornește de la 97 și incrementează. Poți folosi un contor separat pentru 26 de iterații.",

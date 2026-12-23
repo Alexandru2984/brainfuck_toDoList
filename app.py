@@ -40,49 +40,13 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from bf_interpreter import run_bf
 from generate_login_bf import generate_login_bf
+from site_content import FAQ, INSTRUCTIONS, PUBLIC_STUDIOS
 
 BASE_DIR = Path(__file__).resolve().parent
 CSRF_SESSION_KEY = "_csrf_token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 # SQLite INTEGER ceiling; larger path identifiers can never name a row.
 TASK_ID = "<int(max=9223372036854775807):id>"
-PUBLIC_STUDIOS = {
-    "academy": (
-        "Lecții ghidate de Brainfuck",
-        "Învață Brainfuck în 12 lecții interactive: memorie, bucle, copiere, aritmetică și prelucrarea textului.",
-        "Învață",
-    ),
-    "challenges": (
-        "Provocarea zilei și code golf",
-        "Rezolvă un puzzle Brainfuck nou în fiecare zi UTC și îmbunătățește recordurile locale de lungime, pași și memorie.",
-        "Provocări",
-    ),
-    "library": (
-        "Algoritmi scriși în Brainfuck",
-        "Explorează programe Brainfuck cu surse descărcabile, hărți de memorie, explicații și cazuri de test.",
-        "Colecție",
-    ),
-    "graphics": (
-        "Pixeli și animații în Brainfuck",
-        "Programele Brainfuck emit octeți. Urmărește cum devin desene și animații, direct în browser.",
-        "Experimente",
-    ),
-    "optimize": (
-        "Optimizare și comparație Brainfuck",
-        "Explorează transformări explicate și compară outputul, memoria și costul a două programe Brainfuck.",
-        "Experimente",
-    ),
-    "self": (
-        "Brainfuck în Brainfuck",
-        "Un interpretor Brainfuck real, scris numai cu cele opt instrucțiuni, cu sursa și costul execuției la vedere.",
-        "Experimente",
-    ),
-    "terminal": (
-        "Terminal Brainfuck interactiv",
-        "Conversează cu programe Brainfuck: input în timpul execuției, calculator pe octeți, conversii zecimale și joc text. Direct în browser.",
-        "Experimente",
-    ),
-}
 
 
 def required_env(*names):
@@ -302,7 +266,14 @@ def register_hooks(app):
                 "no-store, no-transform" if response.mimetype == "text/html" else "no-store"
             )
             response.headers.setdefault("Cache-Control", cache_policy)
-        if request.endpoint not in {"static", "lab", "robots", "sitemap", *PUBLIC_STUDIOS}:
+        if request.endpoint not in {
+            "static",
+            "home",
+            "lab",
+            "robots",
+            "sitemap",
+            *PUBLIC_STUDIOS,
+        }:
             response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         if current_app.config.get("SECURITY_HEADERS_ENABLED", True):
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -408,7 +379,7 @@ def login_required(view):
     def wrapped(*args, **kwargs):
         token = session.get("auth_session", "")
         if not session.get("logged_in") or not isinstance(token, str):
-            return redirect(url_for("lab" if request.path == "/" else "login"))
+            return redirect(url_for("login"))
         with closing(get_db_connection()) as conn:
             valid = conn.execute(
                 "SELECT 1 FROM auth_sessions WHERE token_hash = ? AND auth_version = ? "
@@ -573,7 +544,7 @@ def register_routes(app):
     @app.route("/robots.txt")
     def robots():
         return Response(
-            "User-agent: *\nAllow: /lab\nAllow: /static/\n"
+            "User-agent: *\nAllow: /\n"
             "Disallow: /tasks\nDisallow: /login\nDisallow: /export\n"
             "\nSitemap: https://brainfuck.micutu.com/sitemap.xml\n",
             mimetype="text/plain",
@@ -586,28 +557,31 @@ def register_routes(app):
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(
                 f"<url><loc>https://brainfuck.micutu.com/{name}</loc></url>"
-                for name in ["lab", *PUBLIC_STUDIOS]
+                for name in ["", "lab", *sorted(available)]
             )
             + "</urlset>",
             mimetype="application/xml",
         )
 
+    @app.route("/")
+    def home():
+        entities = [
+            {
+                "@type": "Question",
+                "name": question,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            }
+            for question, answer in FAQ
+        ]
+        return render_template(
+            "home.html", instructions=INSTRUCTIONS, faq=FAQ, faq_entities=entities
+        )
+
     @app.route("/lab")
     def lab():
-        instructions = [
-            (">", "Înainte", "Mută pointerul cu o celulă la dreapta."),
-            ("<", "Înapoi", "Mută pointerul cu o celulă la stânga."),
-            ("+", "Adună", "Crește valoarea celulei curente cu 1."),
-            ("-", "Scade", "Scade valoarea celulei curente cu 1."),
-            (".", "Afișează", "Trimite valoarea celulei curente în output, ca octet."),
-            (",", "Citește", "Citește un octet din input în celula curentă. La EOF scrie 0."),
-            ("[", "Intră în buclă", "Dacă celula este 0, sare după paranteza pereche ]."),
-            ("]", "Repetă", "Dacă celula nu este 0, revine la începutul buclei."),
-        ]
         return render_template(
             "lab.html",
             default_source=(BASE_DIR / "static/programs/hello.bf").read_text(),
-            instructions=instructions,
         )
 
     @app.route("/healthz")
@@ -688,7 +662,6 @@ def register_routes(app):
         current_app.logger.info("sessions_revoked")
         return redirect(url_for("login"))
 
-    @app.route("/")
     @app.route("/tasks")
     @login_required
     def index():

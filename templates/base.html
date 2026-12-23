@@ -1,40 +1,63 @@
+{%- set primary_nav = [
+    ('/lab', 'Laborator', true),
+    ('/academy', 'Lecții', 'academy' in studio_pages),
+    ('/challenges', 'Provocări', 'challenges' in studio_pages),
+    ('/arcade', 'Jocuri', 'arcade' in studio_pages),
+    ('/library', 'Programe', 'library' in studio_pages),
+] -%}
+{%- set tool_nav = [
+    ('convert', 'Convertor', 'Text în BF, BF în C, Python sau Ook!'),
+    ('music', 'Muzică', 'Programe care cântă'),
+    ('graphics', 'Pixeli și animații', 'Octeți care devin imagini'),
+    ('terminal', 'Terminal', 'Programe care îți răspund'),
+    ('optimize', 'Optimizare', 'Scurtează și compară programe'),
+    ('self', 'Brainfuck în Brainfuck', 'Un interpret scris în el însuși'),
+    ('reference', 'Referință', 'Tot limbajul, cu rețete'),
+    ('progress', 'Progresul tău', 'Realizări și export'),
+] -%}
 <!DOCTYPE html>
-<html lang="ro" data-theme="dark">
+<html lang="ro" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Brainfuck Lab{% endblock %}</title>
-    <meta name="theme-color" content="#0d141b">
+    <meta name="theme-color" content="#ffb3c1">
     {% block metadata %}<meta name="robots" content="noindex, nofollow">{% endblock %}
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/onest-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/unbounded-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
     {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}app-shell{% endblock %}">
+<body>
 <a class="skip-link" href="#main">Sari la conținut</a>
-<header class="site-header">
-    <a href="/lab" class="brand"><span class="brand-symbol" aria-hidden="true">[+]</span><span>brainfuck<span class="brand-suffix">.lab</span></span></a>
-    <nav class="header-nav" aria-label="Navigare principală">
-        <a href="/lab">Laborator</a>
-        {% if 'academy' in studio_pages %}<a href="/academy">Lecții</a>{% endif %}
-        {% if 'challenges' in studio_pages %}<a href="/challenges">Provocări</a>{% endif %}
-        {% if 'library' in studio_pages %}<a href="/library">Colecție</a>{% endif %}
-        {% if 'graphics' in studio_pages %}<a href="/graphics">Experimente</a>{% endif %}
-        {% if 'terminal' in studio_pages %}<a href="/terminal">Terminal BF</a>{% endif %}
-        <a href="{{ url_for('index') }}">Taskuri private</a>
+<header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+        <a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">[+]</span><span>brainfuck lab</span></a>
+        <nav class="header-nav" id="site-nav" aria-label="Navigare principală">
+            {% for path, label, enabled in primary_nav if enabled %}<a href="{{ path }}"{% if request.path == path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+            <details class="nav-group"><summary>Unelte</summary><div class="nav-panel">{% for name, label, hint in tool_nav if name in studio_pages %}<a href="/{{ name }}"{% if request.path == '/' + name %} aria-current="page"{% endif %}>{{ label }}<small>{{ hint }}</small></a>{% endfor %}</div></details>
+            {% if session.get('logged_in') %}<a href="/tasks"{% if request.path == '/tasks' %} aria-current="page"{% endif %}>Taskuri</a>
+            <form action="{{ url_for('logout') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost-button" type="submit">Ieșire</button></form>{% endif %}
+        </nav>
         <button type="button" id="theme-toggle" class="icon-button" aria-label="Comută tema">☾</button>
-        {% if session.get('logged_in') %}
-        <form action="{{ url_for('logout') }}" method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="ghost-button" type="submit">Ieșire</button>
-        </form>
-        {% endif %}
-    </nav>
+        <a class="menu-toggle button-link ghost-button" id="menu-toggle" href="#footer-nav" role="button" aria-controls="site-nav">Meniu</a>
+    </div>
 </header>
-<main id="main">{% block content %}{% endblock %}</main>
-<footer class="site-footer"><span>Opt instrucțiuni. Posibilități infinite.</span><span>Brainfuck, din curiozitate.</span></footer>
+<main id="main">{% block main %}<div class="wrap">{% block content %}{% endblock %}</div>{% endblock %}</main>
+<footer class="site-footer" id="footer-nav">
+    <div class="wrap footer-inner">
+        <div class="footer-about"><h2>Brainfuck Lab</h2><p>Un laborator liber pentru cel mai mic limbaj de programare care poate calcula orice. Programele rulează în browserul tău.</p></div>
+        <nav aria-label="Învață și joacă-te"><h2>Învață și joacă-te</h2><ul>{% for path, label, enabled in primary_nav if enabled %}<li><a href="{{ path }}">{{ label }}</a></li>{% endfor %}</ul></nav>
+        <nav aria-label="Unelte"><h2>Unelte</h2><ul>{% for name, label, hint in tool_nav[:5] if name in studio_pages %}<li><a href="/{{ name }}">{{ label }}</a></li>{% endfor %}</ul></nav>
+        <nav aria-label="Mai mult"><h2>Mai mult</h2><ul>{% for name, label, hint in tool_nav[5:] if name in studio_pages %}<li><a href="/{{ name }}">{{ label }}</a></li>{% endfor %}<li><a href="/tasks" rel="nofollow">Taskuri private</a></li></ul></nav>
+    </div>
+    <div class="wrap footer-mark" aria-hidden="true">++++[&gt;++++&lt;-]&gt;.&lt;+[,.]--&gt;&gt;</div>
+</footer>
+<script type="module" src="{{ url_for('static', filename='site.mjs') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

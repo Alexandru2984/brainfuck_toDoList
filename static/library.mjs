@@ -25,12 +25,12 @@ function cards() {
   $("library-cards").replaceChildren(
     ...selected.map((p) => {
       const card = node("article", undefined, "library-card");
-      const button = node("button", "Explorează →", "ghost-button");
+      const button = node("button", "Deschide", "ghost-button");
       button.type = "button";
       button.dataset.program = p.id;
       button.addEventListener("click", () => select(p, true));
       card.append(
-        node("p", p.category, "eyebrow"),
+        node("p", p.category, "library-tag"),
         node("h2", p.title),
         node("p", p.description),
         button,

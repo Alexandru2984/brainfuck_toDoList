@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Brainfuck Lab: editor online, lecții și jocuri în Brainfuck{% endblock %}
+{% block metadata %}
+<meta name="description" content="Învață Brainfuck în română: editor online cu debugger, lecții interactive, jocuri și muzică scrise în opt instrucțiuni. Gratuit, fără cont.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://brainfuck.micutu.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Brainfuck Lab">
+<meta property="og:title" content="Un calculator întreg din opt semne">
+<meta property="og:description" content="Editor, debugger, lecții, jocuri și muzică în Brainfuck. Direct în browser.">
+<meta property="og:url" content="https://brainfuck.micutu.com/">
+<meta property="og:image" content="https://brainfuck.micutu.com/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brainfuck Lab: un calculator întreg din opt semne">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {'@type': 'WebSite', 'name': 'Brainfuck Lab', 'url': 'https://brainfuck.micutu.com/', 'inLanguage': 'ro'},
+        {'@type': 'WebApplication', 'name': 'Brainfuck Lab', 'url': 'https://brainfuck.micutu.com/lab', 'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Web', 'inLanguage': 'ro', 'isAccessibleForFree': true, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'RON'}},
+        {'@type': 'FAQPage', 'mainEntity': faq_entities},
+    ],
+} | tojson }}</script>{% endblock %}
+{% block main %}
+<section class="hero"><div class="wrap hero-grid">
+    <div class="hero-copy"><h1>Un calculator întreg din opt semne</h1>
+        <p>Asta e Brainfuck. O bandă de celule, un pointer și opt instrucțiuni. Apasă tastele și vezi ce se întâmplă.</p>
+        <div class="hero-actions"><a class="button-link primary-button" href="/lab">Deschide laboratorul</a>{% if 'academy' in studio_pages %}<a class="button-link ghost-button" href="/academy">Ia prima lecție</a>{% endif %}</div>
+    </div>
+    <div class="machine" id="machine" role="group" aria-label="Mașină Brainfuck interactivă">
+        <div class="machine-tape" id="machine-tape" aria-hidden="true">{% for value in [0, 72, 105, 0, 0, 0, 0] %}<span{% if loop.index0 == 2 %} class="is-current"{% endif %}><small>{{ loop.index0 }}</small>{{ value }}</span>{% endfor %}</div>
+        <pre class="machine-code" id="machine-code" aria-label="Programul curent">++++++++[&gt;+++++++++&gt;+++++++++++++&lt;&lt;-]&gt;.&gt;+.</pre>
+        <p class="machine-out"><span>Output</span><output id="machine-output">Hi</output></p>
+        <div class="machine-keys">{% for op, family, name, description in instructions %}<button type="button" class="key key-{{ family }}" data-op="{{ op }}" aria-label="{{ op }} {{ name }}" title="{{ description }}">{{ op }}</button>{% endfor %}</div>
+        <p class="machine-note" id="machine-note" role="status">Un program real scrie „Hi” în 238 de pași.</p>
+        <div class="machine-actions"><button type="button" class="ghost-button" id="machine-play">Rulează</button><button type="button" class="ghost-button" id="machine-clear">Golește</button><a class="button-link ghost-button" id="machine-lab" href="/lab">Continuă în laborator</a></div>
+    </div>
+</div></section>
+<div class="wrap">
+<section class="home-section" aria-labelledby="signs-title"><h2 id="signs-title">Tot limbajul încape aici</h2>
+    <dl class="signs">{% for op, family, name, description in instructions %}<div class="sign sign-{{ family }}"><dt><code>{{ op }}</code>{{ name }}</dt><dd>{{ description }}</dd></div>{% endfor %}</dl>
+</section>
+<section class="home-section" aria-labelledby="explore-title"><h2 id="explore-title">Lucruri făcute doar din aceste semne</h2>
+    <div class="tiles">
+        {% if 'arcade' in studio_pages %}<a class="tile tile-games" href="/arcade"><h3>Joacă Snake, scris în Brainfuck</h3><p>Plus X și 0, un labirint, spânzurătoarea și altele. Regulile și adversarul sunt în program.</p><pre aria-hidden="true">################
+#      *       #
+#   oooo@      #
+#   o          #
+#   oo         #
+################</pre></a>{% endif %}
+        {% if 'challenges' in studio_pages %}<a class="tile tile-daily" href="/challenges"><h3>Provocarea zilei</h3><p id="home-daily">Un puzzle nou în fiecare zi. Cât de scurt îl poți rezolva?</p></a>{% endif %}
+        {% if 'convert' in studio_pages %}<a class="tile tile-convert" href="/convert"><h3>Transformă orice text în Brainfuck</h3><p>Sau traduce un program în C, Python, JavaScript ori Ook!</p><pre aria-hidden="true">salut → ++++++++++[&gt;++++++++++&gt;…</pre></a>{% endif %}
+        {% if 'music' in studio_pages %}<a class="tile tile-music" href="/music"><h3>Programe care cântă</h3><p>Fiecare octet e o notă. Modifică bucla și ascultă diferența.</p><span class="notes" aria-hidden="true">{% for h in [3, 3, 4, 5, 5, 4, 3, 2, 1, 1, 2, 3, 3, 2, 2] %}<i class="n{{ h }}"></i>{% endfor %}</span></a>{% endif %}
+        <a class="tile tile-learn" href="/academy"><h3>12 lecții, de la zero</h3><p>Prezici memoria, scrii codul, primești răspunsul pe loc.</p></a>
+        <a class="tile tile-library" href="/library"><h3>Programe cu sursa la vedere</h3><p>Sortare, numere prime, ROT13 și un interpret Brainfuck scris în Brainfuck.</p></a>
+    </div>
+</section>
+<section class="home-section faq" aria-labelledby="faq-title"><h2 id="faq-title">Întrebări frecvente</h2>
+    <div>{% for question, answer in faq %}<details{% if loop.first %} open{% endif %}><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}</div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='home.mjs') }}"></script>{% endblock %}

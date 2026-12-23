@@ -2,7 +2,7 @@
 {% block title %}Autentificare · Brainfuck Lab{% endblock %}
 {% block content %}
 <section class="auth-panel panel">
-<p class="eyebrow">Workspace privat</p><h1>Ideile tale,<br>la locul lor.</h1><p class="helper-text">Intră în lista privată de taskuri. Parola este verificată de un program Brainfuck.</p>
+<h1>Ideile tale,<br>la locul lor.</h1><p class="helper-text">Intră în lista privată de taskuri. Parola este verificată de un program Brainfuck.</p>
 {% if error %}<div class="error-message" role="alert">{{ error }}</div>{% endif %}
 <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="password">Parolă</label><input id="password" type="password" name="password" placeholder="Introdu parola" autocomplete="current-password" required maxlength="1024"><button class="primary-button" type="submit">Intră în workspace →</button></form>
 <p class="helper-text">Vrei să experimentezi? <a href="/lab">Laboratorul este liber, fără cont.</a></p>

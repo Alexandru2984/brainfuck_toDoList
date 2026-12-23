@@ -1,7 +1,7 @@
 export const lessons = [
   {
     id: "cells",
-    title: "01 / Celule și valori",
+    title: "1. Celule și valori",
     intro:
       "Fiecare celulă este un octet: 0–255. Plus și minus schimbă celula aleasă de pointer.",
     explanation:
@@ -14,7 +14,7 @@ export const lessons = [
   },
   {
     id: "pointer",
-    title: "02 / Pointerul",
+    title: "2. Pointerul",
     intro:
       "Semnele > și < schimbă celula activă. Valorile rămân pe bandă când pleci de lângă ele.",
     explanation:
@@ -27,7 +27,7 @@ export const lessons = [
   },
   {
     id: "wrap",
-    title: "03 / Overflow",
+    title: "3. Overflow",
     intro: "Celulele se înfășoară: 0 − 1 devine 255, iar 255 + 1 devine 0.",
     explanation:
       "Emite octetul 255, apoi octetul 0. Sunt octeți binari; outputul nu trebuie să fie text lizibil.",
@@ -39,7 +39,7 @@ export const lessons = [
   },
   {
     id: "input",
-    title: "04 / Citește un octet",
+    title: "4. Citește un octet",
     intro:
       "Virgula ia următorul octet din input. În laborator, textul este mai întâi codificat UTF-8.",
     explanation:
@@ -56,7 +56,7 @@ export const lessons = [
   },
   {
     id: "loops",
-    title: "05 / Prima buclă",
+    title: "5. Prima buclă",
     intro:
       "[ sare după ] dacă celula este zero. ] revine în buclă când celula nu este zero.",
     explanation:
@@ -69,7 +69,7 @@ export const lessons = [
   },
   {
     id: "clear",
-    title: "06 / Curăță o celulă",
+    title: "6. Curăță o celulă",
     intro: "O buclă care scade până la zero este o rutină reutilizabilă.",
     explanation:
       "Citește un octet, curăță celula și emite zero. Trebuie să funcționeze pentru valori diferite.",
@@ -84,7 +84,7 @@ export const lessons = [
   },
   {
     id: "transfer",
-    title: "07 / Mută o valoare",
+    title: "7. Mută o valoare",
     intro: "Un transfer consumă o celulă și acumulează valoarea în alta.",
     explanation:
       "Citește un caracter în celula 0, mută-l în celula 1 și afișează-l. Celula 0 trebuie să rămână zero.",
@@ -99,7 +99,7 @@ export const lessons = [
   },
   {
     id: "copy",
-    title: "08 / Copiază fără pierdere",
+    title: "8. Copiază fără pierdere",
     intro:
       "Pentru a păstra sursa, folosește o celulă temporară și reconstruiește valoarea inițială.",
     explanation:
@@ -115,7 +115,7 @@ export const lessons = [
   },
   {
     id: "digits",
-    title: "09 / Numere și ASCII",
+    title: "9. Numere și ASCII",
     intro:
       "Cifra 3 este octetul 51. Pentru calcule trebuie să distingi cifra afișată de valoarea numerică.",
     explanation:
@@ -132,7 +132,7 @@ export const lessons = [
   },
   {
     id: "multiply",
-    title: "10 / Bucle imbricate",
+    title: "10. Bucle imbricate",
     intro:
       "O buclă poate conține alte bucle. Temporarele te ajută să refaci un operand.",
     explanation: "Înmulțește două cifre al căror produs este cel mult 9.",
@@ -148,7 +148,7 @@ export const lessons = [
   },
   {
     id: "reverse",
-    title: "11 / O stivă pe bandă",
+    title: "11. O stivă pe bandă",
     intro:
       "Poți păstra câte un octet în fiecare celulă și apoi parcurge banda în sens invers.",
     explanation:
@@ -165,7 +165,7 @@ export const lessons = [
   },
   {
     id: "final",
-    title: "12 / Un filtru complet",
+    title: "12. Un filtru complet",
     intro:
       "Acum poți combina input, bucle și aritmetică într-un mic program de prelucrare a textului.",
     explanation:

@@ -1,14 +1,14 @@
 {
-  "id": "/lab",
+  "id": "/",
   "name": "Brainfuck Lab",
   "short_name": "BF Lab",
   "description": "Editor Brainfuck, debugger vizual, exemple și provocări interactive.",
   "lang": "ro",
-  "start_url": "/lab",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0d141b",
-  "theme_color": "#0d141b",
+  "background_color": "#ffb3c1",
+  "theme_color": "#ffb3c1",
   "icons": [
     {"src": "/static/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
     {"src": "/static/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},

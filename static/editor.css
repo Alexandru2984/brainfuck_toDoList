@@ -1,0 +1,113 @@
+/* Painted copy and textarea must share every metric that affects wrapping. */
+.editor-stack {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+.editor-stack:focus-within {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.editor-stack > .editor-paint,
+.editor-stack > textarea {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font: 500 17px/1.65 var(--mono);
+  letter-spacing: 0.06em;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-width: thin;
+}
+.editor-stack > .editor-paint {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  max-height: none;
+  color: var(--muted);
+  scrollbar-color: transparent transparent;
+  pointer-events: none;
+}
+.editor-stack > textarea {
+  position: relative;
+  width: 100%;
+  min-height: 190px;
+  color: transparent;
+  caret-color: var(--text);
+  scrollbar-color: var(--line-strong) transparent;
+  resize: vertical;
+  outline: 0;
+}
+.editor-stack > textarea::selection {
+  background: color-mix(in srgb, var(--ring) 28%, transparent);
+}
+.editor-stack.is-plain > textarea {
+  color: var(--text);
+}
+.op-now,
+.op-pair {
+  color: inherit;
+  border-radius: 3px;
+}
+.op-now {
+  background: var(--text);
+  color: var(--bg);
+}
+.op-pair {
+  background: var(--key-loop);
+  color: var(--text);
+}
+.keypad {
+  display: none;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.key {
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--text);
+  font: 700 23px var(--mono);
+  touch-action: manipulation;
+}
+.key-move {
+  background: var(--key-move);
+}
+.key-math {
+  background: var(--key-math);
+}
+.key-io {
+  background: var(--key-io);
+}
+.key-loop {
+  background: var(--key-loop);
+}
+.key-erase {
+  background: var(--surface);
+  font-size: 18px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .keypad {
+    display: grid;
+  }
+}
+@media (max-width: 460px) {
+  .keypad {
+    gap: 4px;
+  }
+  .key {
+    font-size: 20px;
+  }
+}

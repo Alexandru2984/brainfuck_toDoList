@@ -202,7 +202,7 @@ test("draft opt-in, import/export and theme preference persist", async ({
   );
   await page.click("#theme-toggle");
   const theme = await page.locator("html").getAttribute("data-theme");
-  await page.locator(".debug-options summary").click();
+  await page.locator("#file-drawer summary").click();
   await page.check("#save-draft");
   await page.fill("#code", "++++.");
   await page.fill("#stdin", "do-not-save");
@@ -210,6 +210,7 @@ test("draft opt-in, import/export and theme preference persist", async ({
   await expect(page.locator("#code")).toHaveValue("++++.");
   await expect(page.locator("#stdin")).toHaveValue("");
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  await page.locator("#file-drawer summary").click();
   await page.setInputFiles("#import-code", {
     name: "sample.bf",
     mimeType: "text/plain",
@@ -219,7 +220,6 @@ test("draft opt-in, import/export and theme preference persist", async ({
   const downloadPromise = page.waitForEvent("download");
   await page.click("#download-code");
   expect((await downloadPromise).suggestedFilename()).toBe("program.bf");
-  await page.locator(".debug-options summary").click();
   await page.click("#clear-draft");
   expect(
     await page.evaluate(() => localStorage.getItem("bf-lab-draft-v1")),
