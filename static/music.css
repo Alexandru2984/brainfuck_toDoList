@@ -1,0 +1,72 @@
+.music-stage {
+  padding: clamp(14px, 2.4vw, 28px);
+  border-radius: 28px;
+  background: var(--key-io);
+}
+.music-roll {
+  overflow-x: auto;
+  min-height: 210px;
+  display: grid;
+  align-items: center;
+}
+.roll-track {
+  position: relative;
+  height: 210px;
+  min-width: calc(var(--length) * 7px);
+}
+.roll-track i {
+  position: absolute;
+  left: calc(var(--at) / var(--length) * 100%);
+  width: calc(var(--for) / var(--length) * 100% - 3px);
+  top: calc(var(--pitch) / var(--span) * 100%);
+  height: max(9px, calc(100% / var(--span) - 1px));
+  border-radius: 6px;
+  background: var(--op-io);
+}
+.roll-track .is-playing {
+  background: var(--op-math);
+}
+.music-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  margin-top: 20px;
+}
+.music-bar label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.music-bar select,
+.music-bar input {
+  background: var(--card);
+}
+.music-bar input {
+  width: 96px;
+}
+.music-now {
+  margin-left: auto;
+  min-width: 3ch;
+  font: 700 clamp(26px, 3.4vw, 42px) / 1 var(--display);
+}
+.music-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 56px);
+  margin-bottom: 40px;
+}
+.music-grid label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.music-grid h2 {
+  margin-top: 0;
+}
+@media (max-width: 860px) {
+  .music-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

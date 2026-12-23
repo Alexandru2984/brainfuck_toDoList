@@ -11,6 +11,8 @@ class ExpansionTests(BaseAppTest):
         "challenges",
         "arcade",
         "library",
+        "convert",
+        "music",
         "graphics",
         "optimize",
         "self",

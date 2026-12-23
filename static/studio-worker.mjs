@@ -1,5 +1,6 @@
 import { BrainfuckVM } from "./bf-vm.mjs";
 import { TurboVM } from "./bf-turbo.mjs";
+import { textToBrainfuck } from "./convert.mjs";
 function machine(code, input = "", extra = {}) {
   return new BrainfuckVM(code, input, { history: 0, ...extra });
 }
@@ -45,6 +46,10 @@ function evaluate(code, cases, turbo) {
 }
 self.onmessage = ({ data }) => {
   try {
+    if (data.type === "generate") {
+      self.postMessage({ ok: true, code: textToBrainfuck(data.text) });
+      return;
+    }
     if (data.type === "self") {
       const reference = machine(data.code, data.input || "", {
         cells: 16,

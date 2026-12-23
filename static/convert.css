@@ -1,0 +1,89 @@
+.convert-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3.4vw, 48px);
+  padding: clamp(18px, 3vw, 40px);
+  margin-bottom: 24px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+.convert-text {
+  background: var(--key-move);
+}
+.convert-pair > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.convert-pair h2 {
+  margin-top: 0;
+}
+.convert-pair label {
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.convert-pair textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 190px;
+  background: var(--card);
+}
+.convert-pair .studio-note {
+  margin: 10px 0 0;
+}
+.convert-text .studio-note {
+  color: inherit;
+}
+.convert-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 48px;
+  margin-bottom: 10px;
+}
+.convert-head h3,
+.convert-head p,
+.convert-head label {
+  margin: 0;
+}
+.convert-head p {
+  font-weight: 600;
+}
+.convert-head select {
+  background: var(--card);
+}
+.convert-output {
+  flex: 1;
+  min-height: 190px;
+  max-height: 420px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--card);
+  font: 500 15px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.convert-output.is-source {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.convert-pair .studio-actions {
+  margin-bottom: 0;
+}
+.convert-notes {
+  max-width: 68ch;
+  margin: 40px 0;
+}
+@media (max-width: 860px) {
+  .convert-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .convert-pair textarea,
+  .convert-output {
+    min-height: 130px;
+  }
+}

@@ -21,6 +21,16 @@ PUBLIC_STUDIOS = {
         "Explorează programe Brainfuck cu surse descărcabile, hărți de memorie, explicații și cazuri de test.",
         "Colecție",
     ),
+    "convert": (
+        "Convertor text în Brainfuck",
+        "Transformă orice text în Brainfuck scurt și verificat. Tradu programe în C, Python, JavaScript, Rust, Go, Ook!, Blub sau emoji.",
+        "Unelte",
+    ),
+    "music": (
+        "Muzică scrisă în Brainfuck",
+        "Programe Brainfuck care compun melodii. Modifică bucla, ascultă rezultatul și descarcă-l ca WAV sau MIDI.",
+        "Experimente",
+    ),
     "graphics": (
         "Pixeli și animații în Brainfuck",
         "Programele Brainfuck emit octeți. Urmărește cum devin desene și animații, direct în browser.",

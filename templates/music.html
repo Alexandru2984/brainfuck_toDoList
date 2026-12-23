@@ -1,0 +1,21 @@
+{% extends 'public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='music.css') }}">{% endblock %}
+{% block studio_content %}
+<section class="music-stage">
+    <div class="music-roll" id="music-roll" role="img" aria-label="Notele calculate de program"></div>
+    <div class="music-bar">
+        <button id="music-play" class="primary-button" type="button">Ascultă</button>
+        <label for="music-tune">Piesa <select id="music-tune"></select></label>
+        <label for="music-bpm">Tempo <input id="music-bpm" type="number" min="40" max="240" step="1" value="116"></label>
+        <label for="music-wave">Sunet <select id="music-wave"><option value="triangle">Moale</option><option value="square">Consolă veche</option><option value="sawtooth">Aspru</option><option value="sine">Curat</option></select></label>
+        <output id="music-now" class="music-now" aria-live="off"></output>
+    </div>
+</section>
+<p id="music-status" class="studio-status" role="status"></p>
+<div class="music-grid">
+    <section><p id="music-description"></p><label for="music-code">Programul care compune</label><textarea id="music-code" class="studio-code" maxlength="20000" spellcheck="false" autocapitalize="off"></textarea>
+    <div class="studio-actions"><button id="music-wav" class="ghost-button" type="button">Descarcă WAV</button><button id="music-midi" class="ghost-button" type="button">Descarcă MIDI</button><button id="music-share" class="ghost-button" type="button">Copiază linkul</button></div></section>
+    <section><h2>Cum scrii o melodie</h2><p>Programul emite perechi de octeți: întâi nota, apoi durata. Nota 60 este Do din mijlocul pianului, iar fiecare + urcă un semiton. Nota 0 este pauză.</p><p>Durata se măsoară în șaisprezecimi: 4 înseamnă o pătrime, 16 o notă întreagă.</p><p>Încearcă asta: urcă o gamă cromatică de opt note.</p><pre class="source-preview">+++++++++++++++[&gt;++++&lt;-]++++++++[&gt;.+&gt;++.[-]&lt;&lt;-]</pre></section>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='music-page.mjs') }}"></script>{% endblock %}
