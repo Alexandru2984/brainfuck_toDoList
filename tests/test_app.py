@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from contextlib import closing
 
-os.environ.setdefault("BRAINFUCK_SECRET_KEY", "test-secret")
+os.environ.setdefault("BRAINFUCK_SECRET_KEY", "test-secret-with-enough-entropy-for-checks")
 os.environ.setdefault("BRAINFUCK_PASSWORD", "test-password")
 
 from cryptography.fernet import Fernet, InvalidToken

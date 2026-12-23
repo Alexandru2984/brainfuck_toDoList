@@ -18,7 +18,7 @@ def main():
             {
                 "BRAINFUCK_DB_FILE": str(Path(state) / "preview.db"),
                 "BRAINFUCK_PASSWORD": "browser-test-password",
-                "BRAINFUCK_SECRET_KEY": "isolated-browser-test-secret",
+                "BRAINFUCK_SECRET_KEY": "isolated-browser-test-secret-0123456789",
                 "BRAINFUCK_ENCRYPTION_KEY": "",
                 "BRAINFUCK_COOKIE_SECURE": "0",
                 "BRAINFUCK_SECURITY_HEADERS_ENABLED": "1",

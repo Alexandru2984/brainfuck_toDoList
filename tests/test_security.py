@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from contextlib import closing
 
-os.environ.setdefault("BRAINFUCK_SECRET_KEY", "test-secret")
+os.environ.setdefault("BRAINFUCK_SECRET_KEY", "test-secret-with-enough-entropy-for-checks")
 os.environ.setdefault("BRAINFUCK_PASSWORD", "test-password")
 os.environ.setdefault("BRAINFUCK_MAX_TASK_LENGTH", "12")
 
@@ -95,7 +95,7 @@ class SecurityTests(unittest.TestCase):
     def test_invalid_csrf_returns_error_page(self):
         response = self.client.post("/login", data={"password": "test-password"})
         self.assertEqual(response.status_code, 400)
-        self.assertIn("Cerere invalida", response.get_data(as_text=True))
+        self.assertIn("Cerere invalidă", response.get_data(as_text=True))
 
     def test_brainfuck_output_is_sanitized(self):
         payload = "<script>alert(1)</script><img src=x onerror=alert(1)>"
@@ -116,7 +116,7 @@ class SecurityTests(unittest.TestCase):
         os.unlink(import_db_path)
         env = os.environ.copy()
         env["BRAINFUCK_DB_FILE"] = import_db_path
-        env["BRAINFUCK_SECRET_KEY"] = "test-secret"
+        env["BRAINFUCK_SECRET_KEY"] = "test-secret-with-enough-entropy-for-checks"
         env["BRAINFUCK_PASSWORD"] = "test-password"
 
         subprocess.run(

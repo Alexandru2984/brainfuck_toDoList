@@ -18,6 +18,7 @@ from functools import wraps
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from flask import (
@@ -42,6 +43,9 @@ from generate_login_bf import generate_login_bf
 
 BASE_DIR = Path(__file__).resolve().parent
 CSRF_SESSION_KEY = "_csrf_token"
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+# SQLite INTEGER ceiling; larger path identifiers can never name a row.
+TASK_ID = "<int(max=9223372036854775807):id>"
 PUBLIC_STUDIOS = {
     "academy": (
         "Lecții ghidate de Brainfuck",
@@ -112,7 +116,9 @@ def bool_env(name, default=False):
 
 def build_config():
     password = required_env("BRAINFUCK_PASSWORD")
+    cookie_secure = os.environ.get("BRAINFUCK_COOKIE_SECURE", "1") != "0"
     return {
+        "PASSWORD_LENGTH": len(password),
         "SECRET_KEY": required_env("BRAINFUCK_SECRET_KEY", "SECRET_KEY"),
         "DB_FILE": os.environ.get("BRAINFUCK_DB_FILE", str(BASE_DIR / "todos.db")),
         "LOGIN_BF_CODE": generate_login_bf(password),
@@ -137,13 +143,16 @@ def build_config():
             seconds=int_env("BRAINFUCK_SESSION_LIFETIME_SECONDS", 12 * 60 * 60)
         ),
         "SESSION_COOKIE_HTTPONLY": True,
-        "SESSION_COOKIE_SECURE": os.environ.get("BRAINFUCK_COOKIE_SECURE", "1") != "0",
+        "SESSION_COOKIE_SECURE": cookie_secure,
+        # Sibling applications share the registrable domain and could plant a
+        # Domain=.micutu.com cookie. Browsers reject that for the __Host- prefix.
+        "SESSION_COOKIE_NAME": "__Host-bf_session" if cookie_secure else "bf_session",
+        "SESSION_COOKIE_PATH": "/",
         "SESSION_COOKIE_SAMESITE": os.environ.get("BRAINFUCK_COOKIE_SAMESITE", "Lax"),
         "SECURITY_HEADERS_ENABLED": os.environ.get("BRAINFUCK_SECURITY_HEADERS_ENABLED", "1")
         != "0",
         "TRUST_PROXY": bool_env("BRAINFUCK_TRUST_PROXY", False),
         "PROXY_HOPS": int_env("BRAINFUCK_PROXY_HOPS", 1),
-        "TRUSTED_IP_HEADER": os.environ.get("BRAINFUCK_TRUSTED_IP_HEADER", "CF-Connecting-IP"),
         "LOGIN_MAX_ATTEMPTS": int_env("BRAINFUCK_LOGIN_MAX_ATTEMPTS", 8),
         "LOGIN_WINDOW_SECONDS": int_env("BRAINFUCK_LOGIN_WINDOW_SECONDS", 300),
         # Comma-separated Fernet keys; first encrypts, all can decrypt (rotation).
@@ -225,6 +234,7 @@ def create_app(config_overrides=None):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=0)
 
     configure_logging(app)
+    warn_weak_secrets(app)
     init_db(app.config["DB_FILE"], app.config["SQLITE_TIMEOUT_SECONDS"])
     migrate_storage_encryption(app)
     register_hooks(app)
@@ -242,10 +252,37 @@ def configure_logging(app):
     app.logger.setLevel(os.environ.get("BRAINFUCK_LOG_LEVEL", "INFO"))
 
 
+def warn_weak_secrets(app):
+    """Name the weak setting without logging its value or refusing to start."""
+    if len(app.config["SECRET_KEY"]) < 32:
+        app.logger.warning("weak_configuration setting=BRAINFUCK_SECRET_KEY minimum=32")
+    if app.config.get("PASSWORD_LENGTH", 0) < 12:
+        app.logger.warning("weak_configuration setting=BRAINFUCK_PASSWORD minimum=12")
+
+
+def is_cross_origin_request():
+    """Defense in depth beside CSRF tokens: SameSite does not cover subdomains."""
+    if request.headers.get("Sec-Fetch-Site", "same-origin") not in {"same-origin", "none"}:
+        return True
+    origin = request.headers.get("Origin")
+    if origin is None:
+        return False
+    try:
+        return urlsplit(origin).netloc.casefold() != request.host.casefold()
+    except ValueError:
+        return True
+
+
 def register_hooks(app):
     @app.before_request
     def start_request_timer():
         g.request_started_at = time.perf_counter()
+
+    @app.before_request
+    def reject_cross_origin_mutations():
+        if request.method not in SAFE_METHODS and is_cross_origin_request():
+            current_app.logger.warning("cross_origin_rejected endpoint=%s", request.endpoint)
+            abort(403)
 
     @app.after_request
     def add_security_headers(response):
@@ -271,12 +308,16 @@ def register_hooks(app):
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             response.headers.setdefault("X-Frame-Options", "DENY")
             response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+            if request.endpoint != "static":
+                # Static images stay embeddable for link previews.
+                response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
             if request.is_secure:
                 response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
             response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
             response.headers.setdefault(
                 "Permissions-Policy",
-                "geolocation=(), microphone=(), camera=()",
+                "geolocation=(), microphone=(), camera=(), payment=(), usb=(), serial=(), "
+                "browsing-topics=()",
             )
             response.headers.setdefault(
                 "Content-Security-Policy",
@@ -304,11 +345,28 @@ def register_error_handlers(app):
         return (
             render_template(
                 "error.html",
-                title="Cerere invalida",
-                message="Formularul a expirat sau cererea nu a putut fi validata.",
+                title="Cerere invalidă",
+                message="Formularul a expirat sau cererea nu a putut fi validată.",
             ),
             400,
         )
+
+    @app.errorhandler(403)
+    def forbidden(_error):
+        return render_template(
+            "error.html",
+            title="Cerere respinsă",
+            message="Formularul trebuie trimis chiar din această aplicație.",
+        ), 403
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        body = render_template(
+            "error.html",
+            title="Metodă nepermisă",
+            message="Această adresă nu acceptă operația cerută.",
+        )
+        return body, 405, {"Allow": ", ".join(sorted(error.valid_methods or []))}
 
     @app.errorhandler(413)
     def payload_too_large(_error):
@@ -316,7 +374,7 @@ def register_error_handlers(app):
             render_template(
                 "error.html",
                 title="Input prea mare",
-                message="Task-ul trimis depaseste limita acceptata pentru aplicatie.",
+                message="Textul trimis depășește limita acceptată de aplicație.",
             ),
             413,
         )
@@ -326,8 +384,8 @@ def register_error_handlers(app):
         return (
             render_template(
                 "error.html",
-                title="Prea multe incercari",
-                message="Ai facut prea multe cereri intr-un interval scurt. Reincearca mai tarziu.",
+                title="Prea multe încercări",
+                message="Ai făcut prea multe cereri într-un interval scurt. Reîncearcă mai târziu.",
             ),
             429,
         )
@@ -338,8 +396,8 @@ def register_error_handlers(app):
         return (
             render_template(
                 "error.html",
-                title="Eroare interna",
-                message="Aplicatia a intampinat o problema temporara.",
+                title="Eroare internă",
+                message="Aplicația a întâmpinat o problemă temporară.",
             ),
             500,
         )
@@ -574,10 +632,10 @@ def register_routes(app):
                 return (
                     render_template(
                         "error.html",
-                        title="Prea multe incercari",
+                        title="Prea multe încercări",
                         message=(
-                            "Prea multe incercari de autentificare. "
-                            f"Reincearca in aproximativ {locked_for} secunde."
+                            "Prea multe încercări de autentificare. "
+                            f"Reîncearcă în aproximativ {locked_for} secunde."
                         ),
                     ),
                     429,
@@ -604,7 +662,7 @@ def register_routes(app):
                 csrf_token()
                 return redirect(url_for("index"))
             current_app.logger.warning("failed_login ip=%s", ip)
-            error = "Parola incorecta! (Validat de Brainfuck)"
+            error = "Parolă incorectă! (Validat de Brainfuck)"
         return render_template("login.html", error=error)
 
     @app.route("/logout", methods=["POST"])
@@ -618,6 +676,16 @@ def register_routes(app):
                     (hashlib.sha256(token.encode()).hexdigest(),),
                 )
         session.clear()
+        return redirect(url_for("login"))
+
+    @app.route("/sessions/revoke", methods=["POST"])
+    @login_required
+    def revoke_sessions():
+        validate_csrf()
+        with closing(get_db_connection()) as conn, conn:
+            conn.execute("DELETE FROM auth_sessions")
+        session.clear()
+        current_app.logger.info("sessions_revoked")
         return redirect(url_for("login"))
 
     @app.route("/")
@@ -715,10 +783,10 @@ def register_routes(app):
         validate_csrf()
         with closing(get_db_connection()) as conn, conn:
             if store_task(conn, request.form.get("task", "")):
-                flash("Task adaugat.", "success")
+                flash("Task adăugat.", "success")
         return redirect(url_for("index"))
 
-    @app.route("/edit/<int:id>", methods=["POST"])
+    @app.route(f"/edit/{TASK_ID}", methods=["POST"])
     @login_required
     def edit(id):
         validate_csrf()
@@ -727,7 +795,7 @@ def register_routes(app):
                 flash("Task actualizat.", "success")
         return redirect(url_for("index"))
 
-    @app.route("/toggle/<int:id>", methods=["POST"])
+    @app.route(f"/toggle/{TASK_ID}", methods=["POST"])
     @login_required
     def toggle(id):
         validate_csrf()
@@ -736,14 +804,14 @@ def register_routes(app):
                 abort(404)
         return redirect(url_for("index"))
 
-    @app.route("/delete/<int:id>", methods=["POST"])
+    @app.route(f"/delete/{TASK_ID}", methods=["POST"])
     @login_required
     def delete(id):
         validate_csrf()
         with closing(get_db_connection()) as conn, conn:
             if not conn.execute("DELETE FROM todos WHERE id = ?", (id,)).rowcount:
                 abort(404)
-        flash("Task sters.", "success")
+        flash("Task șters.", "success")
         return redirect(url_for("index"))
 
     @app.route("/clear-completed", methods=["POST"])
@@ -753,7 +821,7 @@ def register_routes(app):
         with closing(get_db_connection()) as conn, conn:
             removed = conn.execute("DELETE FROM todos WHERE done = 1").rowcount
         if removed:
-            flash(f"{removed} task-uri finalizate sterse.", "success")
+            flash(f"{removed} taskuri finalizate șterse.", "success")
         return redirect(url_for("index"))
 
     @app.route("/reorder", methods=["POST"])
@@ -782,7 +850,7 @@ def register_routes(app):
             )
         return ("", 204)
 
-    @app.route("/move/<int:id>", methods=["POST"])
+    @app.route(f"/move/{TASK_ID}", methods=["POST"])
     @login_required
     def move(id):
         validate_csrf()
@@ -804,7 +872,7 @@ def register_routes(app):
                 conn.executemany("UPDATE todos SET position = ? WHERE id = ?", enumerate(ids))
         return redirect(url_for("index"))
 
-    @app.route("/duplicate/<int:id>", methods=["POST"])
+    @app.route(f"/duplicate/{TASK_ID}", methods=["POST"])
     @login_required
     def duplicate(id):
         validate_csrf()
@@ -919,8 +987,22 @@ def client_ip():
         return "unknown"
 
 
+def throttle_key(ip):
+    """Bucket IPv6 by /64: one subscriber controls every address inside it."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if address.version == 6:
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network((address, 64), strict=False))
+    return str(address)
+
+
 def reserve_login_attempt(ip):
     """Reserve a slot in one transaction across all Gunicorn workers."""
+    ip = throttle_key(ip)
     window = current_app.config["LOGIN_WINDOW_SECONDS"]
     now = time.time()
     with closing(get_db_connection()) as conn, conn:
@@ -936,6 +1018,7 @@ def reserve_login_attempt(ip):
 
 
 def clear_login_attempts(ip):
+    ip = throttle_key(ip)
     with closing(get_db_connection()) as conn, conn:
         conn.execute("DELETE FROM login_attempts WHERE ip = ?", (ip,))
 

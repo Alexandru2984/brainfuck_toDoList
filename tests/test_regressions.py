@@ -57,10 +57,10 @@ class AuthRegressionTests(BaseAppTest):
 
     def test_copied_cookie_is_revoked_after_logout(self):
         self.login()
-        stolen = self.client.get_cookie("session").value
+        stolen = self.client.get_cookie(self.app.config["SESSION_COOKIE_NAME"]).value
         self.client.post("/logout", data={"csrf_token": self.token("/")})
         attacker = self.app.test_client()
-        attacker.set_cookie("session", stolen)
+        attacker.set_cookie(self.app.config["SESSION_COOKIE_NAME"], stolen)
         self.assertEqual(attacker.get("/").status_code, 302)
 
     def test_auth_version_change_and_expiry_revoke_sessions(self):
