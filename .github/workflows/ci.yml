@@ -29,15 +29,35 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: PYTHONWARNINGS=error python -m unittest
 
-  browser:
-    # Playwright 1.60 supports Noble; ubuntu-latest can migrate independently.
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      # The converter tests compile their output with the runner's C, Go and Rust.
+      - run: npm test
+
+  browser-shard:
+    # Pinned so a runner migration cannot break the Playwright system packages.
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,16 +65,27 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
+          cache: pip
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install --require-hashes -r requirements.txt
       - run: npm ci --ignore-scripts
-      - run: npm run format:check
-      - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run test:browser -- --fully-parallel --shard=${{ matrix.shard }}/4
+
+  # Branch protection requires a check with exactly this name.
+  browser:
+    needs: [node, browser-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "$NODE" = success && test "$SHARDS" = success
+        env:
+          NODE: ${{ needs.node.result }}
+          SHARDS: ${{ needs.browser-shard.result }}
 
   dependencies:
     runs-on: ubuntu-latest
@@ -71,7 +102,7 @@ jobs:
           node-version: "24"
           cache: npm
       - run: python -m pip install pip-audit==2.9.0 bandit==1.9.4
-      - run: bandit -q app.py bf_interpreter.py generate_login_bf.py
-      - run: pip-audit -r requirements.txt
+      - run: bandit -q app.py bf_interpreter.py generate_login_bf.py site_content.py
+      - run: pip-audit --require-hashes -r requirements.txt
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high

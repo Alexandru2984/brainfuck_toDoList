@@ -1,0 +1,62 @@
+import re
+from html import unescape
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+from tests.test_app import BaseAppTest
+
+ORIGIN = "https://brainfuck.micutu.com"
+
+
+class SeoTests(BaseAppTest):
+    def pages(self):
+        sitemap = self.client.get("/sitemap.xml").get_data(as_text=True)
+        return [url.removeprefix(ORIGIN) for url in re.findall(r"<loc>(.*?)</loc>", sitemap)]
+
+    def test_every_indexed_page_has_unique_complete_metadata(self):
+        pages = self.pages()
+        self.assertGreaterEqual(len(pages), 54)
+        self.assertEqual(len(pages), len(set(pages)))
+        titles, descriptions = {}, {}
+        for path in pages:
+            with self.subTest(page=path):
+                response = self.client.get(path)
+                page = response.get_data(as_text=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn("X-Robots-Tag", response.headers)
+                title = unescape(re.search(r"<title>(.*?)</title>", page).group(1))
+                description = unescape(
+                    re.search(r'<meta name="description" content="(.*?)">', page).group(1)
+                )
+                self.assertTrue(15 <= len(title) <= 75, title)
+                self.assertTrue(25 <= len(description) <= 170, description)
+                self.assertNotIn(title, titles)
+                self.assertNotIn(description, descriptions)
+                titles[title] = descriptions[description] = path
+                self.assertEqual(len(re.findall(r"<h1[ >]", page)), 1)
+                self.assertIn(f'<link rel="canonical" href="{ORIGIN}{path}">', page)
+                self.assertIn('property="og:image"', page)
+                self.assertIn('<html lang="ro"', page)
+
+    def test_internal_links_from_public_pages_resolve(self):
+        found = set()
+        for path in self.pages():
+            page = self.client.get(path).get_data(as_text=True)
+            for link in re.findall(r'(?:href|src)="(/[^"]*)"', page):
+                found.add(unescape(link).split("#")[0])
+        self.assertGreater(len(found), 120)
+        with patch("app.get_db_connection", side_effect=AssertionError("public task query")):
+            for link in sorted(found - {"/tasks"}):
+                with self.subTest(link=link):
+                    response = self.client.get(link)
+                    response.close()
+                    self.assertEqual(response.status_code, 200)
+
+    def test_share_image_matches_its_declared_size(self):
+        page = self.client.get("/").get_data(as_text=True)
+        url = re.search(r'property="og:image" content="(.*?)"', page).group(1)
+        data = Path("." + urlsplit(url).path).read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        size = (int.from_bytes(data[16:20]), int.from_bytes(data[20:24]))
+        self.assertEqual(size, (1200, 630))
