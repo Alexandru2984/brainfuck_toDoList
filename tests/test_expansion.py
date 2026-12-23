@@ -6,7 +6,16 @@ from tests.test_app import BaseAppTest
 
 
 class ExpansionTests(BaseAppTest):
-    pages = ["academy", "challenges", "library", "graphics", "optimize", "self", "terminal"]
+    pages = [
+        "academy",
+        "challenges",
+        "arcade",
+        "library",
+        "graphics",
+        "optimize",
+        "self",
+        "terminal",
+    ]
 
     def test_new_public_pages_have_canonical_metadata_and_no_private_queries(self):
         with patch("app.get_db_connection", side_effect=AssertionError("public task query")):
@@ -44,10 +53,11 @@ from pathlib import Path
 sys.path.insert(0, 'tools')
 from build_algorithms import BUILDERS
 from build_terminal import BUILDERS as TERMINAL_BUILDERS
+from build_arcade import BUILDERS as ARCADE_BUILDERS
 from build_studies import BUILDERS as STUDY_BUILDERS
 from build_self_interpreter import build
 from build_formatter import build as formatter
-for name, builder in (BUILDERS | TERMINAL_BUILDERS | STUDY_BUILDERS).items():
+for name, builder in (BUILDERS | TERMINAL_BUILDERS | ARCADE_BUILDERS | STUDY_BUILDERS).items():
     assert Path('static/programs/'+name+'.bf').read_text() == builder(), name
 assert Path('static/programs/self-interpreter.bf').read_text() == build()
 assert Path('format_task.bf').read_text() == formatter()

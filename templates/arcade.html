@@ -1,0 +1,23 @@
+{% extends 'public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='arcade.css') }}">{% endblock %}
+{% block studio_content %}
+<nav class="arcade-games" id="arcade-games" aria-label="Alege jocul">{% for id, name in [('snake', 'Snake'), ('xo', 'X și 0'), ('maze', 'Labirintul'), ('lights', 'Stinge luminile'), ('sticks', 'Ultimul băț'), ('hangman', 'Spânzurătoarea')] %}<a href="/arcade?game={{ id }}" data-game="{{ id }}">{{ name }}</a>{% endfor %}</nav>
+<div class="arcade">
+    <section class="arcade-stage" aria-labelledby="arcade-title">
+        <div class="arcade-screen" id="arcade-screen" tabindex="-1"></div>
+        <p id="arcade-status" class="arcade-status" role="status"></p>
+        <div class="arcade-controls" id="arcade-controls"></div>
+        <div class="arcade-actions"><button id="arcade-start" class="primary-button" type="button">Joacă</button><button id="arcade-pause" class="ghost-button" type="button" hidden>Pauză</button></div>
+    </section>
+    <section class="arcade-info">
+        <h2 id="arcade-title">Snake</h2>
+        <p id="arcade-description"></p>
+        <p id="arcade-help" class="studio-note"></p>
+        <p id="arcade-record" class="studio-note"></p>
+        <dl class="arcade-meter"><div><dt>Instrucțiuni BF pentru ultima mutare</dt><dd id="arcade-steps">0</dd></div><div><dt>Milisecunde</dt><dd id="arcade-ms">0</dd></div><div><dt>Instrucțiuni în total</dt><dd id="arcade-total">0</dd></div></dl>
+        <details><summary>Outputul brut al programului</summary><pre id="arcade-raw" class="studio-result"></pre><p class="studio-note">Pagina doar colorează acest text și trimite tastele. Regulile, adversarul și tabla sunt calculate de Brainfuck.</p></details>
+        <p><a id="arcade-source" href="/static/programs/arcade-snake.bf" download>Descarcă sursa .bf</a></p>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='arcade.mjs') }}"></script>{% endblock %}

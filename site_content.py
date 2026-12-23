@@ -11,6 +11,11 @@ PUBLIC_STUDIOS = {
         "Rezolvă un puzzle Brainfuck nou în fiecare zi UTC și îmbunătățește recordurile locale de lungime, pași și memorie.",
         "Provocări",
     ),
+    "arcade": (
+        "Jocuri scrise în Brainfuck",
+        "Snake, X și 0, un labirint, spânzurătoarea și altele. Regulile și adversarul sunt programe Brainfuck care rulează în browser.",
+        "Jocuri",
+    ),
     "library": (
         "Algoritmi scriși în Brainfuck",
         "Explorează programe Brainfuck cu surse descărcabile, hărți de memorie, explicații și cazuri de test.",
