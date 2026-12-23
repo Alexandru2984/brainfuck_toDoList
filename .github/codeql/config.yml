@@ -1,0 +1,9 @@
+name: Brainfuck Lab
+queries:
+  - uses: security-extended
+query-filters:
+  # Every message handler belongs to a dedicated Worker. Only the page that
+  # created the Worker can post to it, and such events carry no origin.
+  # Remove this filter if a window or service worker ever listens for messages.
+  - exclude:
+      id: js/missing-origin-check

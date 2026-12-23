@@ -80,5 +80,5 @@ class AssetTests(BaseAppTest):
         for template in Path("templates").glob("*.html"):
             text = template.read_text()
             self.assertIsNone(re.search(r"\s(?:on[a-z]+|style)=", text), template.name)
-            for attributes in re.findall(r"<script([^>]*)>", text):
+            for attributes in re.findall(r"<script([^>]*)>", text, re.IGNORECASE):
                 self.assertTrue("src=" in attributes or "ld+json" in attributes, template.name)
