@@ -98,12 +98,20 @@ function stopWorker() {
 }
 function send(action) {
   if (running || exampleLoad) return;
+  // Turbo keeps no history, so stepping always uses the reference machine.
+  const turbo = $("speed").value === "turbo" && action === "run";
   const identity = JSON.stringify([
     editor.value,
     input.value,
     $("speed").value,
+    turbo,
   ]);
-  if (!worker || identity !== loaded || snapshot?.done) {
+  if (
+    !worker ||
+    identity !== loaded ||
+    snapshot?.done ||
+    snapshot?.state === "error"
+  ) {
     stopWorker();
     newWorker();
     loaded = identity;
@@ -113,7 +121,8 @@ function send(action) {
       code: editor.value,
       input: input.value,
       action,
-      batch: Number($("speed").value),
+      engine: turbo ? "turbo" : "reference",
+      batch: $("speed").value === "1" ? 1 : 10000,
       breakpoints: [...breakpoints],
     });
   } else {

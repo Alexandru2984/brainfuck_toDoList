@@ -1,4 +1,5 @@
 import { BrainfuckVM } from "./bf-vm.mjs";
+import { TurboVM } from "./bf-turbo.mjs";
 let vm = null,
   running = false,
   epoch = 0,
@@ -12,7 +13,9 @@ function report(state, error = "") {
     state,
     error,
     ...(vm ? vm.snapshot() : {}),
-    ...(vm && !running ? { profile: vm.profileSnapshot() } : {}),
+    ...(vm?.profileSnapshot && !running
+      ? { profile: vm.profileSnapshot() }
+      : {}),
     elapsed: elapsed + (running ? performance.now() - started : 0),
   });
 }
@@ -32,6 +35,17 @@ function run() {
   function tick() {
     if (!running || current !== epoch) return;
     try {
+      if (vm instanceof TurboVM) {
+        // Yield often enough for Pause; compiled operations are cheap.
+        const until = performance.now() + 40;
+        while (performance.now() < until && vm.slice(400000));
+        if (vm.done) pause("done");
+        else {
+          report("running");
+          setTimeout(tick, 0);
+        }
+        return;
+      }
       for (let i = 0; i < batch && !vm.done; i++) {
         if (!skipCurrent && breakpoints.has(vm.pc)) {
           lastBreakpoint = vm.pc;
@@ -95,7 +109,10 @@ self.onmessage = ({ data }) => {
       epoch++;
       elapsed = 0;
       vm = null;
-      vm = new BrainfuckVM(data.code, data.input);
+      vm =
+        data.engine === "turbo"
+          ? new TurboVM(data.code, data.input, { output: 65536 })
+          : new BrainfuckVM(data.code, data.input);
       lastBreakpoint = null;
       breakpoints = new Set(data.breakpoints || []);
       batch = data.batch === 1 ? 1 : 10000;
