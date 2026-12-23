@@ -10,12 +10,16 @@
 <meta property="og:description" content="{{ page_description }}">
 <meta property="og:url" content="https://brainfuck.micutu.com{{ page_path }}">
 <meta property="og:image" content="https://brainfuck.micutu.com/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brainfuck Lab: un calculator întreg din opt semne">
+<meta property="og:locale" content="ro_RO">
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('editor.css') }}"><link rel="stylesheet" href="{{ asset('studio.css') }}">{% endblock %}
 {% block content %}
 <div class="studio-intro"><h1>{{ page_title }}</h1><p>{{ page_description }}</p></div>
 <noscript><p class="error-message">Exercițiile interactive au nevoie de JavaScript. Sursele Brainfuck rămân disponibile în colecția de programe.</p></noscript>
 {% block studio_content %}{% endblock %}
 {% endblock %}
-{% block scripts %}<script type="module" src="{{ url_for('static', filename='studio.mjs') }}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('studio.mjs') }}"></script>{% endblock %}

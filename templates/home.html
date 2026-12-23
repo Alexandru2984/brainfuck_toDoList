@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Brainfuck Lab: un calculator întreg din opt semne">
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+{% block head %}<link rel="stylesheet" href="{{ asset('home.css') }}">
 <script type="application/ld+json">{{ {
     '@context': 'https://schema.org',
     '@graph': [
@@ -64,4 +64,4 @@
 </section>
 </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="{{ url_for('static', filename='home.mjs') }}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('home.mjs') }}"></script>{% endblock %}

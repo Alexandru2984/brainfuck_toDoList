@@ -1,3 +1,4 @@
+import { openWorker } from "./trusted.mjs";
 import {
   $,
   node,
@@ -128,10 +129,7 @@ function render(data) {
 function start() {
   if (fetchController || active()) return;
   clearExecution();
-  const current = new Worker(
-    new URL("./terminal-worker.mjs", import.meta.url),
-    { type: "module" },
-  );
+  const current = openWorker("terminal-worker.mjs");
   worker = current;
   state = "running";
   controls();
@@ -263,9 +261,12 @@ async function select(program) {
   controls();
   message("terminal-status", "Se încarcă sursa BF…");
   try {
-    const response = await fetch("/static/programs/" + program.file, {
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      new URL("./programs/" + program.file, import.meta.url),
+      {
+        signal: controller.signal,
+      },
+    );
     if (!response.ok) throw new Error("Sursa BF nu a putut fi încărcată.");
     const code = await response.text();
     if (version !== revision || fetchController !== controller) return;

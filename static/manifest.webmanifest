@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Brainfuck Lab",
   "short_name": "BF Lab",
-  "description": "Editor Brainfuck, debugger vizual, exemple și provocări interactive.",
+  "description": "Editor, debugger, lecții, jocuri și muzică în Brainfuck. Merge și offline.",
   "lang": "ro",
   "start_url": "/",
   "scope": "/",
@@ -12,6 +12,12 @@
   "icons": [
     {"src": "/static/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
     {"src": "/static/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},
+    {"src": "/static/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"},
     {"src": "/static/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Laborator", "url": "/lab"},
+    {"name": "Jocuri", "url": "/arcade"},
+    {"name": "Provocarea zilei", "url": "/challenges"}
   ]
 }

@@ -1,5 +1,5 @@
 {% extends 'public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='terminal.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('terminal.css') }}">{% endblock %}
 {% block studio_content %}
 <section class="panel studio-panel"><h2>O conversație în opt instrucțiuni.</h2><p>Pornește un program, citește promptul și trimite un răspuns. La instrucțiunea <code>,</code>, Brainfuck așteaptă datele tale. Prompturile, validarea, comparațiile și calculele sunt în sursa <code>.bf</code>.</p><p class="studio-note">Codul și inputul rămân în browser. Sesiunile nu se salvează automat. EOF închide inputul și furnizează zero; un octet NUL este tot zero pentru program.</p></section>
 <div class="terminal-grid">
@@ -8,4 +8,4 @@
 </div>
 <p class="studio-note">Limite: 20.000 caractere cod, 30.000 celule, 2 milioane de pași, 4.096 octeți input cumulativ și 64 KiB output. Maximum 10 secunde de calcul activ; așteptarea unui răspuns nu consumă acest timp. EOF este definitiv pentru sesiunea curentă.</p>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='terminal-page.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('terminal-page.mjs') }}"></script>{% endblock %}

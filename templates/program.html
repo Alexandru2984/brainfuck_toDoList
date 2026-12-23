@@ -28,4 +28,4 @@
 <section><h2>Codul sursă</h2><p>{{ source | length }} de caractere. <a href="/static/programs/{{ program.file }}" download>Descarcă {{ program.file }}</a></p><pre class="source-preview" id="program-source" tabindex="0">{{ source }}</pre></section>
 {% if related %}<section><h2>Din aceeași categorie</h2><ul class="related">{% for other in related %}<li><a href="/programs/{{ other.id }}">{{ other.title }}</a><span>{{ other.description }}</span></li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='program-page.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('program-page.mjs') }}"></script>{% endblock %}

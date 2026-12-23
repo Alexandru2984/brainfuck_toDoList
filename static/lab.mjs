@@ -1,3 +1,4 @@
+import { openWorker } from "./trusted.mjs";
 import { renderDebug, resetDebug } from "./lab-debug.mjs";
 import { examples, challenges } from "./catalog.mjs";
 import { LIMITS } from "./bf-vm.mjs";
@@ -63,9 +64,7 @@ function setRunning(value) {
     }, 10000);
 }
 function newWorker() {
-  worker = new Worker(new URL("./bf-worker.mjs", import.meta.url), {
-    type: "module",
-  });
+  worker = openWorker("bf-worker.mjs");
   worker.onmessage = ({ data }) => {
     snapshot = data;
     if (data.state !== "running" && !(data.state === "ready" && running))
@@ -231,9 +230,12 @@ async function loadExample(example) {
   setRunning(false);
   announce(`Se încarcă: ${example.name}…`);
   try {
-    const response = await fetch(`/static/programs/${example.file}`, {
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      new URL("./programs/" + example.file, import.meta.url),
+      {
+        signal: controller.signal,
+      },
+    );
     if (!response.ok) throw new Error();
     const source = await response.text();
     if (exampleLoad !== controller) return;
@@ -301,9 +303,7 @@ function checkChallenge() {
     button = $("verify-challenge");
   button.disabled = true;
   button.textContent = "Verific…";
-  testWorker = new Worker(new URL("./bf-worker.mjs", import.meta.url), {
-    type: "module",
-  });
+  testWorker = openWorker("bf-worker.mjs");
   const timeout = setTimeout(
     () => finish("Verificarea a depășit limita de timp."),
     5000,

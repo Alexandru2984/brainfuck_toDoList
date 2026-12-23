@@ -1,5 +1,5 @@
 {% extends 'public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='arcade.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('arcade.css') }}">{% endblock %}
 {% block studio_content %}
 <nav class="arcade-games" id="arcade-games" aria-label="Alege jocul">{% for id, name in [('snake', 'Snake'), ('xo', 'X și 0'), ('maze', 'Labirintul'), ('lights', 'Stinge luminile'), ('sticks', 'Ultimul băț'), ('hangman', 'Spânzurătoarea')] %}<a href="/arcade?game={{ id }}" data-game="{{ id }}">{{ name }}</a>{% endfor %}</nav>
 <div class="arcade">
@@ -20,4 +20,4 @@
     </section>
 </div>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='arcade.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('arcade.mjs') }}"></script>{% endblock %}

@@ -1,5 +1,6 @@
 import base64
 import csv
+import gzip
 import hashlib
 import hmac
 import io
@@ -32,6 +33,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_from_directory,
     session,
     url_for,
 )
@@ -45,6 +47,17 @@ from site_content import CONVENTIONS, FAQ, INSTRUCTIONS, PUBLIC_STUDIOS, RECIPES
 BASE_DIR = Path(__file__).resolve().parent
 CSRF_SESSION_KEY = "_csrf_token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+PUBLIC_PAGES = {"home", "lab", "program", *PUBLIC_STUDIOS}
+STATIC_ENDPOINTS = {"static", "asset"}
+CONTENT_SECURITY_POLICY = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; "
+    "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; "
+    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; "
+    "require-trusted-types-for 'script'; trusted-types bf-worker"
+)
+PERMISSIONS_POLICY = (
+    "geolocation=(), microphone=(), camera=(), payment=(), usb=(), serial=(), browsing-topics=()"
+)
 # SQLite INTEGER ceiling; larger path identifiers can never name a row.
 TASK_ID = "<int(max=9223372036854775807):id>"
 
@@ -202,6 +215,7 @@ def create_app(config_overrides=None):
     init_db(app.config["DB_FILE"], app.config["SQLITE_TIMEOUT_SECONDS"])
     migrate_storage_encryption(app)
     register_hooks(app)
+    register_assets(app)
     register_error_handlers(app)
     register_routes(app)
     app.jinja_env.globals["csrf_token"] = csrf_token
@@ -237,6 +251,23 @@ def is_cross_origin_request():
         return True
 
 
+def compress_public_page(response):
+    """HTML is sent as no-transform, so the proxies cannot compress it for us.
+
+    Pages rendered for a session contain a CSRF token and stay uncompressed.
+    """
+    if (
+        request.endpoint in PUBLIC_PAGES
+        and response.status_code == 200
+        and response.mimetype == "text/html"
+        and not session
+    ):
+        response.vary.add("Accept-Encoding")
+        if request.accept_encodings["gzip"] > 0:
+            response.set_data(gzip.compress(response.get_data(), 6, mtime=0))
+            response.headers["Content-Encoding"] = "gzip"
+
+
 def register_hooks(app):
     @app.before_request
     def start_request_timer():
@@ -259,45 +290,28 @@ def register_hooks(app):
                 response.status_code,
                 elapsed_ms,
             )
-        if request.endpoint not in {"static", "healthz"}:
+        if request.endpoint not in {*STATIC_ENDPOINTS, "healthz"}:
             # Authenticated todo content must never be cached by the browser,
             # Cloudflare, or any shared proxy in front of the app.
             cache_policy = (
                 "no-store, no-transform" if response.mimetype == "text/html" else "no-store"
             )
             response.headers.setdefault("Cache-Control", cache_policy)
-        if request.endpoint not in {
-            "static",
-            "home",
-            "program",
-            "lab",
-            "robots",
-            "sitemap",
-            *PUBLIC_STUDIOS,
-        }:
+        if request.endpoint not in {*STATIC_ENDPOINTS, *PUBLIC_PAGES, "robots", "sitemap"}:
             response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         if current_app.config.get("SECURITY_HEADERS_ENABLED", True):
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             response.headers.setdefault("X-Frame-Options", "DENY")
             response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
-            if request.endpoint != "static":
+            if request.endpoint not in STATIC_ENDPOINTS:
                 # Static images stay embeddable for link previews.
                 response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
             if request.is_secure:
                 response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
             response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-            response.headers.setdefault(
-                "Permissions-Policy",
-                "geolocation=(), microphone=(), camera=(), payment=(), usb=(), serial=(), "
-                "browsing-topics=()",
-            )
-            response.headers.setdefault(
-                "Content-Security-Policy",
-                "default-src 'self'; script-src 'self'; "
-                "style-src 'self'; worker-src 'self'; img-src 'self' data: blob:; "
-                "font-src 'self' data:; connect-src 'self'; "
-                "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';",
-            )
+            response.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
+            response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        compress_public_page(response)
         return response
 
 
@@ -307,7 +321,7 @@ def register_error_handlers(app):
         return render_template(
             "error.html",
             title="Pagina nu există",
-            message="Adresa nu mai este disponibilă. Revino în laborator sau în workspace.",
+            message="Adresa a fost mutată sau scrisă greșit.",
         ), 404
 
     @app.errorhandler(400)
@@ -521,6 +535,49 @@ def task_metadata():
     ):
         abort(400)
     return int(raw_priority), due or None, ",".join(tags)
+
+
+def static_version(folder):
+    """One fingerprint for the whole folder: relative module imports share its URL."""
+    digest = hashlib.sha256()
+    for path in sorted(Path(folder).rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(folder).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()[:12]
+
+
+def register_assets(app):
+    version = static_version(app.static_folder)
+    app.jinja_env.globals["asset"] = lambda name: f"/assets/{version}/{name}"
+
+    @app.route("/assets/<revision>/<path:filename>")
+    def asset(revision, filename):
+        current = revision == version
+        response = send_from_directory(
+            app.static_folder, filename, max_age=31536000 if current else None
+        )
+        if current:
+            response.cache_control.immutable = True
+        return response
+
+    @app.route("/sw.js")
+    def service_worker():
+        pages = ["/", "/lab", *("/" + name for name in app.jinja_env.globals["studio_pages"])]
+        settings = {"version": version, "pages": sorted(pages)}
+        source = (Path(app.static_folder) / "sw.js").read_text(encoding="utf-8")
+        return Response(
+            f"const SETTINGS = {json.dumps(settings)};\n{source}", mimetype="text/javascript"
+        )
+
+    @app.route("/offline")
+    def offline():
+        return render_template(
+            "error.html",
+            title="Ești offline",
+            message="Pagina aceasta nu a fost încă vizitată pe dispozitivul tău. "
+            "Paginile deja deschise și programele lor merg și fără internet.",
+        )
 
 
 def code_link(code):

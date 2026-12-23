@@ -11,4 +11,4 @@
 <p class="studio-note">Verificările rulează local. Se păstrează numai lecțiile rezolvate, nu codul sau inputurile.</p><button id="lesson-clear-progress" class="ghost-button" type="button">Resetează progresul local</button></section>
 </div></div>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='academy.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('academy.mjs') }}"></script>{% endblock %}

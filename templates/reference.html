@@ -1,5 +1,5 @@
 {% extends 'public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='reference.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('reference.css') }}">{% endblock %}
 {% block studio_content %}
 <nav class="ref-jump" aria-label="Pe această pagină"><a href="#instructiuni">Instrucțiuni</a><a href="#retete">Rețete</a><a href="#conventii">Convenții</a><a href="#ascii">Tabelul ASCII</a><a href="#istorie">Istorie</a></nav>
 <section id="instructiuni"><h2>Cele opt instrucțiuni</h2>
@@ -18,4 +18,4 @@
 </section>
 <section id="istorie"><h2>De unde vine</h2><p>Urban Müller a scris limbajul în 1993, pentru Amiga. Voia un compilator cât mai mic, iar rezultatul a avut 296 de octeți. Mai târziu, alții au coborât sub 200.</p><p>Este Turing-complet: cu destulă memorie, poate calcula orice poate calcula un limbaj obișnuit. De aceea poți scrie în el <a href="/arcade">jocuri</a>, <a href="/music">muzică</a> și chiar <a href="/self">un interpret pentru el însuși</a>.</p></section>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='reference.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('reference.mjs') }}"></script>{% endblock %}

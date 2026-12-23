@@ -14,6 +14,8 @@ export default defineConfig({
     baseURL: origin,
     // A hidden control should fail quickly instead of using the test budget.
     actionTimeout: 7000,
+    // Only offline.spec.mjs opts in; elsewhere requests must stay observable.
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }

@@ -6,8 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
-    "format:check": "prettier --check 'static/*.mjs' 'static/*.js' 'static/*.css' 'tests/**/*.mjs' playwright.config.mjs",
-    "format": "prettier --write 'static/*.mjs' 'static/*.js' 'static/*.css' 'tests/**/*.mjs' playwright.config.mjs"
+    "format:check": "prettier --check 'static/*.mjs' 'static/*.js' 'static/*.css' 'tests/**/*.mjs' 'tools/*.mjs' playwright.config.mjs",
+    "format": "prettier --write 'static/*.mjs' 'static/*.js' 'static/*.css' 'tests/**/*.mjs' 'tools/*.mjs' playwright.config.mjs",
+    "build": "node tools/build_programs.mjs && node tools/render_images.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

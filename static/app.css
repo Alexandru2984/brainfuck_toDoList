@@ -876,3 +876,8 @@ summary {
     transition: none !important;
   }
 }
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

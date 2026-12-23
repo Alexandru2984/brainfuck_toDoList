@@ -1,5 +1,5 @@
 {% extends 'public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='convert.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('convert.css') }}">{% endblock %}
 {% block studio_content %}
 <section class="convert-pair convert-text" aria-labelledby="text-title">
     <div><h2 id="text-title">Text în Brainfuck</h2><label for="text-input">Textul tău</label><textarea id="text-input" rows="4" maxlength="2000" spellcheck="false">Salut, lume!</textarea><p class="studio-note">Până la 2.000 de octeți. Diacriticele și emoji funcționează. Textul rămâne în browser.</p></div>
@@ -11,4 +11,4 @@
 </section>
 <section class="convert-notes"><h2>Cum scurtează programul</h2><p>O buclă pregătește câteva celule cu valori apropiate de literele tale: una pentru majuscule, una pentru litere mici, una pentru spații. Apoi fiecare literă pornește de la cea mai apropiată celulă.</p><p>Convertorul încearcă mii de combinații și păstrează cea mai scurtă găsită. Înainte să ți-o arate, o rulează și compară outputul cu textul tău, octet cu octet.</p></section>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='convert-page.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('convert-page.mjs') }}"></script>{% endblock %}

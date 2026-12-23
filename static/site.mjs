@@ -1,3 +1,4 @@
+import { scriptUrl } from "./trusted.mjs";
 /** Header behaviour shared by every page. The footer links work without it. */
 const header = document.getElementById("site-header");
 const toggle = document.getElementById("menu-toggle");
@@ -35,3 +36,8 @@ document.addEventListener("click", (event) => {
     group.open = false;
   }
 });
+// Visited pages keep working offline. Private routes are never cached.
+if ("serviceWorker" in navigator)
+  addEventListener("load", () =>
+    navigator.serviceWorker.register(scriptUrl("/sw.js")).catch(() => {}),
+  );

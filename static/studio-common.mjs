@@ -1,3 +1,4 @@
+import { openWorker } from "./trusted.mjs";
 import { LIMITS } from "./bf-vm.mjs";
 export const $ = (id) => document.getElementById(id);
 export function node(tag, text, className = "") {
@@ -28,9 +29,7 @@ export function read(key, fallback) {
 }
 export function runJob(data, { timeout = 8000, signal } = {}) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./studio-worker.mjs", import.meta.url), {
-      type: "module",
-    });
+    const worker = openWorker("studio-worker.mjs");
     const cleanup = () => {
       clearTimeout(timer);
       worker.terminate();
@@ -63,7 +62,7 @@ export function runJob(data, { timeout = 8000, signal } = {}) {
 }
 export async function source(file) {
   if (!/^[a-z0-9-]+\.bf$/.test(file)) throw new Error("Fișier invalid.");
-  const response = await fetch("/static/programs/" + file);
+  const response = await fetch(new URL("./programs/" + file, import.meta.url));
   if (!response.ok) throw new Error("Programul nu a putut fi încărcat.");
   const code = await response.text();
   if (code.length > LIMITS.code) throw new Error("Program prea mare.");

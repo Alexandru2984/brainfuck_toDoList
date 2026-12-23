@@ -1,5 +1,5 @@
 {% extends 'public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='progress.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('progress.css') }}">{% endblock %}
 {% block studio_content %}
 <dl class="totals"><div class="total-move"><dt>Lecții</dt><dd id="progress-lessons">0 / 12</dd></div><div class="total-math"><dt>Provocări</dt><dd id="progress-challenges">0 / 20</dd></div><div class="total-io"><dt>Zile la rând</dt><dd id="progress-streak">0</dd></div><div class="total-loop"><dt>Jocuri câștigate</dt><dd id="progress-wins">0</dd></div></dl>
 <p id="progress-streak-note" class="studio-note">Rezolvă provocarea zilei ca să pornești o serie.</p>
@@ -7,4 +7,4 @@
 <section class="progress-data" aria-labelledby="data-title"><h2 id="data-title">Mută progresul pe alt dispozitiv</h2><p>Nu există conturi, așa că totul stă în acest browser. Descarcă un fișier și importă-l în altă parte. Conține doar rezultate, nu și codul tău.</p><div class="studio-actions"><button id="progress-export" class="primary-button" type="button">Exportă</button><label class="file-import button-link ghost-button">Importă<input id="progress-import" class="sr-only" type="file" accept=".json,application/json"></label><button id="progress-reset" class="ghost-button" type="button">Șterge tot</button></div><p id="progress-status" class="studio-status" role="status"></p></section>
 <dialog id="progress-dialog" aria-labelledby="reset-title"><form method="dialog"><h2 id="reset-title">Ștergi tot progresul?</h2><p>Lecțiile, provocările, seriile și recordurile dispar de pe acest dispozitiv. Nu se pot recupera fără un export.</p><div class="studio-actions"><button class="ghost-button" value="cancel" autofocus>Păstrează</button><button class="primary-button" value="reset">Șterge progresul</button></div></form></dialog>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='progress-page.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('progress-page.mjs') }}"></script>{% endblock %}

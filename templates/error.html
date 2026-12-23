@@ -1,3 +1,3 @@
 {% extends 'base.html' %}
 {% block title %}{{ title }} · Brainfuck Lab{% endblock %}
-{% block content %}<section class="auth-panel panel"><h1>{{ title }}</h1><p class="error-copy">{{ message }}</p><a class="button-link primary-button" href="{{ url_for('index') }}">Înapoi la aplicație</a></section>{% endblock %}
+{% block content %}<section class="auth-panel panel"><h1>{{ title }}</h1><p class="error-copy">{{ message }}</p><div class="error-actions"><a class="button-link primary-button" href="/">Pagina principală</a><a class="button-link ghost-button" href="/lab">Laborator</a>{% if session.get('logged_in') %}<a class="button-link ghost-button" href="{{ url_for('index') }}">Taskuri</a>{% endif %}</div></section>{% endblock %}

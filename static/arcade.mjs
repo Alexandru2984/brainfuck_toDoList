@@ -1,3 +1,4 @@
+import { openWorker } from "./trusted.mjs";
 import { games, parseFrame } from "./arcade-data.mjs";
 import { $, node, read, save, source } from "./studio-common.mjs";
 const arrows = {
@@ -251,9 +252,7 @@ async function start() {
   try {
     const code = await source(game.file);
     if (version !== revision) return;
-    worker = new Worker(new URL("./arcade-worker.mjs", import.meta.url), {
-      type: "module",
-    });
+    worker = openWorker("arcade-worker.mjs");
     worker.onmessage = ({ data }) => receive(data);
     worker.onerror = () =>
       receive({ error: "Workerul nu a putut porni. Reîncarcă pagina." });

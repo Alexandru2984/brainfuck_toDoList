@@ -6,4 +6,4 @@
 <label for="library-input">Input de probă</label><textarea id="library-input" rows="3" maxlength="4096" autocomplete="off" spellcheck="false"></textarea><div class="studio-actions"><button id="library-run" class="primary-button" type="button">Rulează programul BF</button><button id="library-test" class="ghost-button" type="button">Verifică exemplele</button><button id="library-stop" class="ghost-button" type="button" disabled>Oprește</button></div><p id="library-status" class="studio-status" role="status"></p><pre id="library-output" class="studio-result" aria-label="Output program">Outputul va apărea aici.</pre><div id="library-results" role="status"></div></section>
 <p class="studio-note">Toate calculele rulează în Worker. Inputul personal nu se salvează și nu este transferat prin linkul spre debugger.</p>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='library.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('library.mjs') }}"></script>{% endblock %}

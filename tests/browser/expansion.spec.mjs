@@ -82,29 +82,43 @@ test("algorithm library executes actual BF and opens large sources in the debugg
     6000,
   );
 });
-for (const width of [320, 390, 768, 1440]) {
-  test(`educational pages keep visible controls within ${width}px`, async ({
+for (const path of [
+  "/",
+  "/lab",
+  "/academy",
+  "/challenges",
+  "/arcade",
+  "/library",
+  "/programs/primes",
+  "/convert",
+  "/music",
+  "/graphics",
+  "/optimize",
+  "/self",
+  "/terminal",
+  "/reference",
+  "/progress",
+]) {
+  test(`${path} keeps visible controls inside every viewport`, async ({
     page,
   }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.setViewportSize({ width, height: 900 });
-    for (const path of [
-      "/academy",
-      "/challenges",
-      "/library",
-      "/graphics",
-      "/optimize",
-      "/self",
-      "/terminal",
-    ]) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
+    // Content Security Policy and Trusted Types violations land here too.
+    page.on("console", (entry) => {
+      if (entry.type() === "error") errors.push(entry.text());
+    });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         `${path} overflow at ${width}`,
       ).toBeLessThanOrEqual(width + 1);
-      const primary = page.locator("main .primary-button:visible").first();
+      const primary = page
+        .locator("main .primary-button:visible, main .recipes a:visible")
+        .first();
       await expect(primary).toBeVisible();
       const box = await primary.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);

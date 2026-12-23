@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Brainfuck Lab">
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('editor.css') }}"><link rel="stylesheet" href="{{ asset('lab.css') }}">{% endblock %}
 {% block content %}
 <section id="playground" class="playground" aria-labelledby="playground-title">
     <div class="lab-heading"><h1 id="playground-title">Laborator Brainfuck</h1><p>Scrie, rulează și urmărește fiecare pas. Codul și inputul rămân în browser.</p></div>
@@ -58,4 +58,4 @@
 <section id="challenges" class="challenge-section" aria-labelledby="challenges-title"><div class="section-heading"><h2 id="challenges-title">De la „A” la „aha!”</h2><span id="challenge-progress">0 / 20 rezolvate</span></div><div class="challenge-card"><div><label for="challenge-select">Alege provocarea</label><select id="challenge-select"></select><p id="challenge-prompt"></p><details id="challenge-hint-details"><summary>Am nevoie de un indiciu</summary><p id="challenge-hint" class="helper-text"></p></details></div><div class="challenge-actions"><button id="load-challenge" class="ghost-button" type="button">Începe în editor</button><button id="verify-challenge" class="primary-button" type="button">Verifică soluția</button><span class="field-hint">Verifică programul curent pe mai multe inputuri. Progresul se păstrează local.</span></div><div id="test-results" role="status" aria-live="polite"></div></div></section>
 <dialog id="share-dialog" class="share-dialog"><h2>Link către programul tău</h2><p id="share-message">Linkul include doar codul, fără input.</p><label for="share-url" class="sr-only">Linkul programului</label><input id="share-url" type="text" readonly><p class="field-hint">Codul stă în fragmentul URL, nu într-o bază de date. Nu include secrete în programele partajate.</p><button id="close-share" class="primary-button" type="button">Gata</button></dialog>
 {% endblock %}
-{% block scripts %}<script type="module" src="{{ url_for('static', filename='lab.mjs') }}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('lab.mjs') }}"></script>{% endblock %}

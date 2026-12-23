@@ -1,5 +1,5 @@
 {% extends 'public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='music.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('music.css') }}">{% endblock %}
 {% block studio_content %}
 <section class="music-stage">
     <div class="music-roll" id="music-roll" role="img" aria-label="Notele calculate de program"></div>
@@ -18,4 +18,4 @@
     <section><h2>Cum scrii o melodie</h2><p>Programul emite perechi de octeți: întâi nota, apoi durata. Nota 60 este Do din mijlocul pianului, iar fiecare + urcă un semiton. Nota 0 este pauză.</p><p>Durata se măsoară în șaisprezecimi: 4 înseamnă o pătrime, 16 o notă întreagă.</p><p>Încearcă asta: urcă o gamă cromatică de opt note.</p><pre class="source-preview">+++++++++++++++[&gt;++++&lt;-]++++++++[&gt;.+&gt;++.[-]&lt;&lt;-]</pre></section>
 </div>
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='music-page.mjs') }}"></script>{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('music-page.mjs') }}"></script>{% endblock %}
