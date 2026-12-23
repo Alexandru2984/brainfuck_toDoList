@@ -1,5 +1,6 @@
 """Isolated HTTP server for browser checks; never open a production database."""
 
+import logging
 import os
 import signal
 import sys
@@ -30,7 +31,9 @@ def main():
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from app import app
 
-        app.run(host="127.0.0.1", port=38173, debug=False, use_reloader=False)
+        logging.getLogger("werkzeug").setLevel(logging.ERROR)
+        port = int(os.environ.get("BF_TEST_PORT", "38173"))
+        app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)
 
 
 if __name__ == "__main__":

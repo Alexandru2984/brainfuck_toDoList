@@ -1,4 +1,7 @@
 import { defineConfig } from "@playwright/test";
+// Separate ports let independent shards run side by side on one machine.
+const port = Number(process.env.BF_TEST_PORT || 38173);
+const origin = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "./tests/browser",
   timeout: 30000,
@@ -8,7 +11,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:38173",
+    baseURL: origin,
     trace: "retain-on-failure",
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
@@ -36,7 +39,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "python3 tests/serve_preview.py",
-    url: "http://127.0.0.1:38173/healthz",
+    env: { ...process.env, BF_TEST_PORT: String(port) },
+    url: origin + "/healthz",
     reuseExistingServer: false,
     timeout: 15000,
   },
