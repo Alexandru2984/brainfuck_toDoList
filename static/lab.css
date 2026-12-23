@@ -458,3 +458,12 @@
     flex: 1 1 42%;
   }
 }
+#speed {
+  width: 106px;
+  padding-inline: 10px 4px;
+}
+@media (max-width: 640px) {
+  #speed {
+    width: 100%;
+  }
+}
