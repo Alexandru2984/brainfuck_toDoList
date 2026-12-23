@@ -119,6 +119,20 @@ body {
   font: 16px/1.6 var(--sans);
   overflow-x: clip;
 }
+dialog {
+  width: min(540px, calc(100vw - 32px));
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: #1d1216b3;
+}
+dialog h2 {
+  margin-top: 0;
+}
 a {
   color: var(--accent);
   text-underline-offset: 4px;

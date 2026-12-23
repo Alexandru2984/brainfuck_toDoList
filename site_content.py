@@ -51,6 +51,16 @@ PUBLIC_STUDIOS = {
         "Conversează cu programe Brainfuck: input în timpul execuției, calculator pe octeți, conversii zecimale și joc text. Direct în browser.",
         "Experimente",
     ),
+    "reference": (
+        "Referință Brainfuck",
+        "Cele opt instrucțiuni, convențiile care diferă între interpretoare, rețete gata de rulat și tabelul ASCII.",
+        "Unelte",
+    ),
+    "progress": (
+        "Progresul tău",
+        "Lecții, provocări, serii și realizări, păstrate numai pe dispozitivul tău. Le poți exporta și importa.",
+        "Unelte",
+    ),
 }
 
 # (operator, family, name, description); the family selects its colour everywhere.
@@ -93,4 +103,107 @@ FAQ = [
         "De la prima lecție. Pornești cu o singură celulă și o singură instrucțiune, iar "
         "fiecare exercițiu îți spune imediat dacă a funcționat.",
     ),
+]
+
+# (title, snippet, explanation, setup, epilogue, output bytes). The page runs
+# setup + snippet + epilogue, and the test suite checks the bytes.
+RECIPES = [
+    (
+        "Golește celula",
+        "[-]",
+        "Scade până la zero. Merge pentru orice valoare.",
+        "+++++",
+        ".",
+        [0],
+    ),
+    (
+        "Mută valoarea la dreapta",
+        "[->+<]",
+        "Celula de plecare rămâne zero. Dacă destinația nu era goală, valorile se adună.",
+        "+++++",
+        ".>.",
+        [0, 5],
+    ),
+    (
+        "Copiază o celulă",
+        "[->+>+<<]>>[-<<+>>]<<",
+        "Orice citire în buclă distruge valoarea, așa că ai nevoie de o celulă temporară ca să o refaci.",
+        "+++++",
+        ".>.>.",
+        [5, 5, 0],
+    ),
+    (
+        "Scade o celulă din alta",
+        ">[-<->]<",
+        "Celula 0 devine a − b, iar celula 1 devine zero. Sub zero, rezultatul reia de la 255.",
+        "+++++>++<",
+        ".",
+        [3],
+    ),
+    (
+        "Înmulțește cu o constantă",
+        "[->+++++++<]",
+        "Aici cu 7. Numărul de plusuri din buclă este factorul.",
+        "+++++",
+        ">.",
+        [35],
+    ),
+    (
+        "Construiește un număr mare",
+        "++++++++[>++++++++<-]>+",
+        "8 × 8 + 1 = 65, adică litera A, în 23 de semne în loc de 65.",
+        "",
+        ".",
+        [65],
+    ),
+    (
+        "Transformă o cifră în număr",
+        ">++++++[<-------->-]<",
+        "Cifrele încep în ASCII la 48. Scazi de șase ori câte 8.",
+        ",",
+        ".",
+        [7],
+    ),
+    (
+        "Dacă nu este zero",
+        "[[-]>+<]",
+        "Bucla se execută cel mult o dată, pentru că celula se golește imediat. Pune acțiunea în locul lui >+<.",
+        "+++++",
+        ">.",
+        [1],
+    ),
+    (
+        "Dacă da, altfel",
+        ">+<[[-]>-<]>[-<+>]<",
+        "Negare logică: 0 devine 1, orice altceva devine 0. Celula din dreapta ține ramura „altfel”.",
+        "",
+        ".",
+        [1],
+    ),
+    (
+        "Citește tot inputul",
+        ",[.,]",
+        "Prelucrează fiecare octet până la sfârșit. Aici, bucla doar îl afișează.",
+        "",
+        "",
+        [55],
+    ),
+    (
+        "Caută primul zero",
+        "[>]",
+        "Mută pointerul la dreapta până găsește o celulă goală. Cu [<] cauți spre stânga.",
+        "+>+>+<<",
+        "+++.",
+        [3],
+    ),
+]
+
+# Conventions are not standardised; the last column is what this site does.
+CONVENTIONS = [
+    ("Mărimea celulei", "8 biți, uneori 16 sau 32", "8 biți: 255 + 1 = 0"),
+    ("Lungimea benzii", "De obicei 30.000 de celule", "30.000 de celule"),
+    ("Capătul benzii", "Eroare, oprire sau continuare", "Circulară: la stânga lui 0 este 29.999"),
+    ("Sfârșitul inputului", "0, −1 (255) sau celulă neschimbată", "Scrie 0"),
+    ("Text", "Un caracter pe octet", "UTF-8: ș are 2 octeți, 🧠 are 4"),
+    ("Alte caractere", "Comentarii, se ignoră", "Comentarii, se ignoră"),
 ]

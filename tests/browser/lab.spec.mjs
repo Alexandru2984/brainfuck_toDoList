@@ -23,7 +23,7 @@ test("real Worker runs examples, UTF-8, challenges and step debugging", async ({
   await page.click("#verify-challenge");
   await expect(page.locator(".test-result.pass")).toHaveCount(4);
   await expect(page.locator("#challenge-progress")).toHaveText(
-    "1 / 8 rezolvate",
+    "1 / 20 rezolvate",
   );
   await page.click("#reset");
   await page.fill("#code", "+>++.");

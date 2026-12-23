@@ -1,0 +1,1223 @@
+[
+ {
+  "id": "primes",
+  "title": "Numere prime",
+  "category": "Aritmetică",
+  "file": "primes.bf",
+  "input": "50",
+  "turbo": true,
+  "description": "Găsește toate numerele prime până la limita ta, cel mult 255.",
+  "domain": "Un număr zecimal între 0 și 255. Sub 2 nu există numere prime, deci outputul este gol.",
+  "explanation": [
+   "Pentru fiecare candidat, programul încearcă divizorii de la 2 în sus și numără restul prin scăderi repetate.",
+   "Limita 255 cere în jur de 15,8 miliarde de pași. Turbo îi parcurge comprimând buclele simple."
+  ],
+  "memory": [
+   "30: limita",
+   "31: candidat",
+   "32: divizor",
+   "33: rest",
+   "34: prim?"
+  ],
+  "cases": [
+   {
+    "input": "20",
+    "expected": "2 3 5 7 11 13 17 19 "
+   },
+   {
+    "input": "2",
+    "expected": "2 "
+   },
+   {
+    "input": "1",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "fizzbuzz",
+  "title": "FizzBuzz",
+  "category": "Fundamente",
+  "file": "fizzbuzz.bf",
+  "input": "",
+  "turbo": true,
+  "description": "Clasicul interviului, de la 1 la 100, în opt instrucțiuni.",
+  "domain": "Fără input. Afișează 100 de linii.",
+  "explanation": [
+   "Două contoare coboară de la 3 și de la 5. Când ajung la zero scriu cuvântul și o iau de la capăt, deci nu e nevoie de împărțire.",
+   "Un indicator reține dacă s-a scris un cuvânt. Dacă nu, programul afișează numărul."
+  ],
+  "memory": [
+   "30: linii rămase",
+   "31: numărul",
+   "32: până la Fizz",
+   "33: până la Buzz"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz\n46\n47\nFizz\n49\nBuzz\nFizz\n52\n53\nFizz\nBuzz\n56\nFizz\n58\n59\nFizzBuzz\n61\n62\nFizz\n64\nBuzz\nFizz\n67\n68\nFizz\nBuzz\n71\nFizz\n73\n74\nFizzBuzz\n76\n77\nFizz\n79\nBuzz\nFizz\n82\n83\nFizz\nBuzz\n86\nFizz\n88\n89\nFizzBuzz\n91\n92\nFizz\n94\nBuzz\nFizz\n97\n98\nFizz\nBuzz\n"
+   }
+  ]
+ },
+ {
+  "id": "fibonacci-long",
+  "title": "Fibonacci cu șase cifre",
+  "category": "Aritmetică",
+  "file": "fibonacci-long.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Primii 30 de termeni, adunați cifră cu cifră, ca pe hârtie.",
+  "domain": "Fără input. Ultimul termen afișat este 514229.",
+  "explanation": [
+   "O celulă ține cel mult 255, așa că fiecare număr ocupă șase celule, una pentru fiecare cifră.",
+   "Adunarea merge de la unități spre stânga. Când o cifră trece de 9, transportul ajunge la următoarea."
+  ],
+  "memory": [
+   "30–35: cifrele lui a",
+   "36–41: cifrele lui b",
+   "42: termeni rămași",
+   "43: transport"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 "
+   }
+  ]
+ },
+ {
+  "id": "gcd",
+  "title": "Cel mai mare divizor comun",
+  "category": "Aritmetică",
+  "file": "gcd.bf",
+  "input": "84\n36\n",
+  "turbo": false,
+  "description": "Algoritmul lui Euclid, prin scăderi repetate.",
+  "domain": "Două numere între 0 și 255, câte unul pe linie.",
+  "explanation": [
+   "Cât timp b nu este zero, programul scade b din a. Când a devine mai mic, cele două își schimbă locul.",
+   "Când b ajunge la zero, a este răspunsul."
+  ],
+  "memory": [
+   "30: a",
+   "31: b",
+   "5–8: temporare"
+  ],
+  "cases": [
+   {
+    "input": "84\n36\n",
+    "expected": "12"
+   },
+   {
+    "input": "17\n5\n",
+    "expected": "1"
+   },
+   {
+    "input": "7\n0\n",
+    "expected": "7"
+   },
+   {
+    "input": "255\n85\n",
+    "expected": "85"
+   }
+  ]
+ },
+ {
+  "id": "binary",
+  "title": "Zecimal în binar",
+  "category": "Aritmetică",
+  "file": "binary.bf",
+  "input": "202",
+  "turbo": true,
+  "description": "Scrie un octet ca opt cifre de 0 și 1.",
+  "domain": "Un număr zecimal între 0 și 255.",
+  "explanation": [
+   "Programul compară valoarea cu 128, 64, 32 și așa mai departe. Dacă încape, scrie 1 și o scade; altfel scrie 0."
+  ],
+  "memory": [
+   "30: valoarea",
+   "31: bitul curent",
+   "7: puterea lui 2"
+  ],
+  "cases": [
+   {
+    "input": "202",
+    "expected": "11001010"
+   },
+   {
+    "input": "0",
+    "expected": "00000000"
+   },
+   {
+    "input": "255",
+    "expected": "11111111"
+   }
+  ]
+ },
+ {
+  "id": "sort-text",
+  "title": "Sortează literele",
+  "category": "Text",
+  "file": "sort-text.bf",
+  "input": "brainfuck",
+  "turbo": true,
+  "description": "Pune octeții unui text în ordine, fără nicio comparație.",
+  "domain": "Cel mult 40 de octeți ASCII, fără NUL. Restul se ignoră.",
+  "explanation": [
+   "Toate literele scad cu 1 în același timp. Cele care ajung la zero sunt cele mai mici, deci se afișează primele.",
+   "Este ideea din „sleep sort”, cu un contor în loc de ceas."
+  ],
+  "memory": [
+   "31: lungime",
+   "34: nivelul curent",
+   "40+: textul, câte 4 celule pe literă"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "abcfiknru"
+   },
+   {
+    "input": "3120",
+    "expected": "0123"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "palindrome",
+  "title": "Palindrom",
+  "category": "Text",
+  "file": "palindrome.bf",
+  "input": "racecar",
+  "turbo": false,
+  "description": "Spune dacă textul se citește la fel în ambele sensuri.",
+  "domain": "Cel mult 40 de octeți ASCII. Literele mari și mici diferă, iar spațiile contează.",
+  "explanation": [
+   "Doi indici pornesc din capete și citesc câte o literă. O singură nepotrivire schimbă răspunsul în NU."
+  ],
+  "memory": [
+   "31: lungime",
+   "32: din față",
+   "33: din spate",
+   "36: rezultat",
+   "40+: textul"
+  ],
+  "cases": [
+   {
+    "input": "racecar",
+    "expected": "DA"
+   },
+   {
+    "input": "abba",
+    "expected": "DA"
+   },
+   {
+    "input": "brain",
+    "expected": "NU"
+   },
+   {
+    "input": "",
+    "expected": "DA"
+   }
+  ]
+ },
+ {
+  "id": "brackets",
+  "title": "Paranteze echilibrate",
+  "category": "Text",
+  "file": "brackets.bf",
+  "input": "(()())",
+  "turbo": false,
+  "description": "Verifică perechile de paranteze rotunde dintr-un text.",
+  "domain": "Text fără NUL, cu cel mult 255 de paranteze deschise simultan.",
+  "explanation": [
+   "Adâncimea crește la ( și scade la ). Dacă o închidere apare la adâncimea zero, textul este greșit.",
+   "La final, adâncimea trebuie să fie din nou zero."
+  ],
+  "memory": [
+   "30: caracter",
+   "31: adâncime",
+   "32: valid?"
+  ],
+  "cases": [
+   {
+    "input": "(()())",
+    "expected": "CORECT"
+   },
+   {
+    "input": "())(",
+    "expected": "GRESIT"
+   },
+   {
+    "input": "((",
+    "expected": "GRESIT"
+   },
+   {
+    "input": "f(x)",
+    "expected": "CORECT"
+   }
+  ]
+ },
+ {
+  "id": "collatz",
+  "title": "Șirul lui Collatz",
+  "category": "Aritmetică",
+  "file": "collatz.bf",
+  "input": "6",
+  "turbo": false,
+  "description": "Par: împarte la 2. Impar: înmulțește cu 3 și adună 1.",
+  "domain": "Porniri al căror drum rămâne sub 256, de exemplu 1–26. Numărul 27 urcă până la 9232 și nu încape într-un octet.",
+  "explanation": [
+   "Împărțirea la 2 numără perechile, iar un bit care alternează reține paritatea.",
+   "Nimeni nu a demonstrat că șirul ajunge mereu la 1. Aici poți doar să te convingi pe câteva exemple."
+  ],
+  "memory": [
+   "30: valoarea",
+   "31: jumătatea",
+   "32: impar?",
+   "33: continuă?"
+  ],
+  "cases": [
+   {
+    "input": "6",
+    "expected": "6 3 10 5 16 8 4 2 1 "
+   },
+   {
+    "input": "1",
+    "expected": "1 "
+   },
+   {
+    "input": "15",
+    "expected": "15 46 23 70 35 106 53 160 80 40 20 10 5 16 8 4 2 1 "
+   }
+  ]
+ },
+ {
+  "id": "squares",
+  "title": "Pătrate perfecte",
+  "category": "Aritmetică",
+  "file": "squares.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Pătratele de la 1 la 225, fără nicio înmulțire.",
+  "domain": "Fără input. Se oprește la 15² = 225, ultimul pătrat care încape într-un octet.",
+  "explanation": [
+   "Diferența dintre două pătrate vecine este mereu un număr impar: 1, 3, 5, 7. Programul doar le adună."
+  ],
+  "memory": [
+   "30: termeni rămași",
+   "31: pătratul",
+   "32: următorul număr impar"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "1 4 9 16 25 36 49 64 81 100 121 144 169 196 225 "
+   }
+  ]
+ },
+ {
+  "id": "vowels",
+  "title": "Numără vocalele",
+  "category": "Text",
+  "file": "vowels.bf",
+  "input": "Laborator Brainfuck",
+  "turbo": true,
+  "description": "Compară fiecare literă cu a, e, i, o, u și ține scorul.",
+  "domain": "Text ASCII fără NUL, cu cel mult 255 de vocale. Literele cu diacritice nu se numără.",
+  "explanation": [
+   "Zece comparații pe caracter, câte una pentru fiecare vocală mică și mare."
+  ],
+  "memory": [
+   "30: caracter",
+   "31: vocale găsite"
+  ],
+  "cases": [
+   {
+    "input": "Laborator Brainfuck",
+    "expected": "7"
+   },
+   {
+    "input": "xyz",
+    "expected": "0"
+   },
+   {
+    "input": "AEIOU",
+    "expected": "5"
+   }
+  ]
+ },
+ {
+  "id": "hexdump",
+  "title": "Hexdump",
+  "category": "Text",
+  "file": "hexdump.bf",
+  "input": "Hi 🧠",
+  "turbo": true,
+  "description": "Arată octeții din spatele oricărui text, inclusiv emoji.",
+  "domain": "Orice text fără NUL. Un emoji ocupă patru octeți UTF-8.",
+  "explanation": [
+   "Octetul se împarte la 16 prin numărare. Câtul și restul devin cele două cifre, iar valorile peste 9 sar la litere."
+  ],
+  "memory": [
+   "30: octet",
+   "31: prima cifră hex",
+   "5: a doua cifră hex"
+  ],
+  "cases": [
+   {
+    "input": "Hi 🧠",
+    "expected": "48 69 20 F0 9F A7 A0 "
+   },
+   {
+    "input": "AZ",
+    "expected": "41 5A "
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "times-table",
+  "title": "Tabla înmulțirii",
+  "category": "Aritmetică",
+  "file": "times-table.bf",
+  "input": "7",
+  "turbo": false,
+  "description": "Zece rânduri cu înmulțiri pentru numărul ales.",
+  "domain": "Un număr între 0 și 25, ca rezultatul să rămână sub 256.",
+  "explanation": [
+   "Produsul nu se recalculează: la fiecare rând se mai adună o dată baza."
+  ],
+  "memory": [
+   "30: baza",
+   "31: factorul",
+   "32: produsul",
+   "33: rânduri rămase"
+  ],
+  "cases": [
+   {
+    "input": "7",
+    "expected": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n"
+   },
+   {
+    "input": "25",
+    "expected": "25 x 1 = 25\n25 x 2 = 50\n25 x 3 = 75\n25 x 4 = 100\n25 x 5 = 125\n25 x 6 = 150\n25 x 7 = 175\n25 x 8 = 200\n25 x 9 = 225\n25 x 10 = 250\n"
+   }
+  ]
+ },
+ {
+  "id": "tree",
+  "title": "Brad din steluțe",
+  "category": "Fundamente",
+  "file": "tree.bf",
+  "input": "5",
+  "turbo": false,
+  "description": "Desenează un brad de înălțimea aleasă.",
+  "domain": "O cifră între 1 și 9. Pentru 0 nu se desenează nimic.",
+  "explanation": [
+   "Pe fiecare rând sunt cu un spațiu mai puțin și cu două steluțe mai mult. La final vine trunchiul."
+  ],
+  "memory": [
+   "30: rânduri rămase",
+   "31: steluțe",
+   "32: spații",
+   "33: înălțimea"
+  ],
+  "cases": [
+   {
+    "input": "3",
+    "expected": "  *\n ***\n*****\n  |\n"
+   },
+   {
+    "input": "1",
+    "expected": "*\n|\n"
+   },
+   {
+    "input": "0",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "run-length",
+  "title": "Compresie RLE",
+  "category": "Text",
+  "file": "run-length.bf",
+  "input": "aaabbc",
+  "turbo": false,
+  "description": "Înlocuiește literele repetate cu litera și numărul lor.",
+  "domain": "Text fără NUL, cu cel mult 255 de repetări la rând.",
+  "explanation": [
+   "Cât timp caracterul rămâne același crește un contor. Când se schimbă, programul scrie perechea și începe una nouă."
+  ],
+  "memory": [
+   "30: caracter",
+   "31: caracterul anterior",
+   "32: repetări"
+  ],
+  "cases": [
+   {
+    "input": "aaabbc",
+    "expected": "a3b2c1"
+   },
+   {
+    "input": "aaaaaaaaaaaa",
+    "expected": "a12"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "morse",
+  "title": "Text în cod Morse",
+  "category": "Text",
+  "file": "morse.bf",
+  "input": "SOS BF",
+  "turbo": true,
+  "description": "Traduce literele în puncte și linii.",
+  "domain": "Litere ASCII și spații. Celelalte caractere se ignoră.",
+  "explanation": [
+   "Literele mici devin mari, apoi o serie de 26 de comparații alege semnalul potrivit.",
+   "Spațiul dintre cuvinte devine o bară oblică."
+  ],
+  "memory": [
+   "30: caracter",
+   "31: punct",
+   "32: linie",
+   "33: spațiu"
+  ],
+  "cases": [
+   {
+    "input": "SOS BF",
+    "expected": "... --- ... / -... ..-. "
+   },
+   {
+    "input": "sos",
+    "expected": "... --- ... "
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "quine",
+  "title": "Quine",
+  "category": "Fundamente",
+  "file": "quine.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Un program care își afișează exact propriul cod sursă.",
+  "domain": "Fără input. Outputul este identic cu sursa, caracter cu caracter.",
+  "explanation": [
+   "Prima parte pune în memorie codul celei de-a doua, câte un număr pe instrucțiune.",
+   "A doua parte citește memoria de două ori: întâi scrie instrucțiunile care au creat datele, apoi pe sine."
+  ],
+  "memory": [
+   "1+: codul nucleului, câte o celulă pe instrucțiune",
+   "Restul: temporare"
+  ],
+  "cases": []
+ },
+ {
+  "id": "fibonacci",
+  "title": "Fibonacci",
+  "category": "Aritmetică",
+  "file": "fibonacci.bf",
+  "input": "6",
+  "turbo": false,
+  "description": "Calculează F(n) prin adunare repetată și schimbarea registrelor.",
+  "domain": "O cifră n între 0 și 6. F(0)=0, F(1)=1; rezultatul încape într-o cifră.",
+  "explanation": [
+   "Două celule păstrează termenii consecutivi. Fiecare iterație construiește suma și schimbă rolurile valorilor.",
+   "La final se adaugă offsetul ASCII 48 pentru afișare."
+  ],
+  "memory": [
+   "0: n rămas",
+   "1: F(n)",
+   "2: următorul termen",
+   "3–4: temporare"
+  ],
+  "cases": [
+   {
+    "input": "0",
+    "expected": "0"
+   },
+   {
+    "input": "1",
+    "expected": "1"
+   },
+   {
+    "input": "4",
+    "expected": "3"
+   },
+   {
+    "input": "6",
+    "expected": "8"
+   }
+  ]
+ },
+ {
+  "id": "division",
+  "title": "Împărțire cu rest",
+  "category": "Aritmetică",
+  "file": "division.bf",
+  "input": "92",
+  "turbo": false,
+  "description": "Scade divizorul cât timp restul îl poate acoperi.",
+  "domain": "Două cifre: deîmpărțit 0–9, divizor 1–9. Output: cât, spațiu, rest. Divizorul zero produce ?.",
+  "explanation": [
+   "Comparația păstrează operanzii. Fiecare scădere mărește câtul cu unu.",
+   "O ramură separată tratează divizorul zero fără buclă infinită."
+  ],
+  "memory": [
+   "0: rest",
+   "1: divizor",
+   "2: cât",
+   "5: comparație"
+  ],
+  "cases": [
+   {
+    "input": "92",
+    "expected": "4 1"
+   },
+   {
+    "input": "03",
+    "expected": "0 0"
+   },
+   {
+    "input": "99",
+    "expected": "1 0"
+   },
+   {
+    "input": "10",
+    "expected": "?"
+   }
+  ]
+ },
+ {
+  "id": "sort-pair",
+  "title": "Sortarea a două cifre",
+  "category": "Aritmetică",
+  "file": "sort-pair.bf",
+  "input": "72",
+  "turbo": false,
+  "description": "Compară și schimbă două cifre pentru ordine crescătoare.",
+  "domain": "Exact două cifre ASCII 0–9. Outputul păstrează ambele cifre, inclusiv zero.",
+  "explanation": [
+   "Cifrele sunt convertite în valori numerice și comparate fără distrugerea operanzilor.",
+   "Dacă prima este mai mare sau egală, un registru temporar permite schimbul."
+  ],
+  "memory": [
+   "0: prima cifră",
+   "1: a doua cifră",
+   "3: schimb temporar",
+   "5: rezultat comparație"
+  ],
+  "cases": [
+   {
+    "input": "72",
+    "expected": "27"
+   },
+   {
+    "input": "00",
+    "expected": "00"
+   },
+   {
+    "input": "97",
+    "expected": "79"
+   },
+   {
+    "input": "70",
+    "expected": "07"
+   }
+  ]
+ },
+ {
+  "id": "calculator",
+  "title": "Calculator cu o cifră",
+  "category": "Aritmetică",
+  "file": "calculator.bf",
+  "input": "2*3",
+  "turbo": false,
+  "description": "Parsează o expresie și execută +, − sau × în Brainfuck.",
+  "domain": "Format a+b, a-b sau a*b, cu cifre 0–9 și rezultat 0–9. Operatorul necunoscut produce ?.",
+  "explanation": [
+   "Operatorul selectează o ramură BF. Înmulțirea folosește adunare repetată.",
+   "Nu este parser de expresii generale: domeniul este intenționat mic și vizibil."
+  ],
+  "memory": [
+   "0: operand / rezultat",
+   "1: operator ASCII",
+   "2: al doilea operand",
+   "3–4: acumulare",
+   "6: operator recunoscut"
+  ],
+  "cases": [
+   {
+    "input": "2+3",
+    "expected": "5"
+   },
+   {
+    "input": "8-3",
+    "expected": "5"
+   },
+   {
+    "input": "2*3",
+    "expected": "6"
+   },
+   {
+    "input": "0*9",
+    "expected": "0"
+   },
+   {
+    "input": "1/2",
+    "expected": "?"
+   }
+  ]
+ },
+ {
+  "id": "rot13",
+  "title": "ROT13",
+  "category": "Text",
+  "file": "rot13.bf",
+  "input": "Hello, World!",
+  "turbo": false,
+  "description": "Transformă literele ASCII printr-o tabelă de substituție parcursă în BF.",
+  "domain": "Texte scurte, fără NUL. A–Z și a–z sunt rotite; ceilalți octeți se păstrează. Bugetul de pași limitează lungimea.",
+  "explanation": [
+   "Programul construiește tabela în memorie la pornire și face căutarea fiecărui octet numai în Brainfuck.",
+   "ROT13 este o substituție reversibilă, nu criptografie. UTF-8 din afara ASCII se păstrează octet cu octet."
+  ],
+  "memory": [
+   "0: input",
+   "1: output",
+   "2: index normalizat",
+   "32+: tabelă, contoare și marcaje"
+  ],
+  "cases": [
+   {
+    "input": "Ab",
+    "expected": "No"
+   },
+   {
+    "input": "Nn",
+    "expected": "Aa"
+   },
+   {
+    "input": "!?",
+    "expected": "!?"
+   },
+   {
+    "input": "Zz",
+    "expected": "Mm"
+   }
+  ]
+ },
+ {
+  "id": "guess",
+  "title": "Ghicește cifra",
+  "category": "Jocuri",
+  "file": "guess.bf",
+  "input": "1579",
+  "turbo": false,
+  "description": "Un mic joc text cu feedback pentru fiecare încercare.",
+  "domain": "Cifre consecutive 0–9, fără separatori. Ținta din sursa BF este 7. EOF încheie rundele.",
+  "explanation": [
+   "Brainfuck compară fiecare cifră cu ținta și alege feedbackul: MAI MARE, MAI MIC sau CORECT.",
+   "Ținta este vizibilă în sursă: acesta este un exercițiu de ramificare, nu un concurs cu secret ascuns."
+  ],
+  "memory": [
+   "0: încercare",
+   "1: ținta 7",
+   "2: comparație",
+   "14: text afișat"
+  ],
+  "cases": [
+   {
+    "input": "5",
+    "expected": "MAI MARE\n"
+   },
+   {
+    "input": "7",
+    "expected": "CORECT\n"
+   },
+   {
+    "input": "9",
+    "expected": "MAI MIC\n"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "parity",
+  "title": "Par sau impar?",
+  "category": "Aritmetică",
+  "file": "parity.bf",
+  "input": "9",
+  "turbo": false,
+  "description": "Un bit alternant urmărește paritatea unei cifre.",
+  "domain": "O cifră ASCII 0–9; output PAR sau IMPAR.",
+  "explanation": [
+   "La fiecare decrementare se inversează un indicator 0/1.",
+   "După consumarea cifrei, indicatorul selectează mesajul."
+  ],
+  "memory": [
+   "0: contor",
+   "1: paritate",
+   "14: text"
+  ],
+  "cases": [
+   {
+    "input": "0",
+    "expected": "PAR"
+   },
+   {
+    "input": "2",
+    "expected": "PAR"
+   },
+   {
+    "input": "7",
+    "expected": "IMPAR"
+   },
+   {
+    "input": "9",
+    "expected": "IMPAR"
+   }
+  ]
+ },
+ {
+  "id": "caesar",
+  "title": "Caesar +1",
+  "category": "Text",
+  "file": "caesar.bf",
+  "input": "xyz",
+  "turbo": false,
+  "description": "Deplasează literele mici cu o poziție, cu revenire z → a.",
+  "domain": "Numai litere ASCII a–z, până la EOF. Fără NUL în text.",
+  "explanation": [
+   "O comparație tratează z separat, apoi incrementarea produce caracterul următor.",
+   "Este un exemplu de filtru BF, nu o metodă de protecție a datelor."
+  ],
+  "memory": [
+   "0: caracter",
+   "16+: temporare de comparație"
+  ],
+  "cases": [
+   {
+    "input": "xyz",
+    "expected": "yza"
+   },
+   {
+    "input": "abc",
+    "expected": "bcd"
+   },
+   {
+    "input": "z",
+    "expected": "a"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "hello",
+  "title": "Hello, World!",
+  "category": "Fundamente",
+  "file": "hello.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Bucle imbricate construiesc valorile ASCII. Un clasic cu doar opt instrucțiuni.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Bucle imbricate construiesc valorile ASCII. Un clasic cu doar opt instrucțiuni.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "Hello World!\n"
+   }
+  ]
+ },
+ {
+  "id": "echo",
+  "title": "Ecou",
+  "category": "Fundamente",
+  "file": "echo.bf",
+  "input": "Salut, Brainfuck!",
+  "turbo": false,
+  "description": "Citește și afișează fiecare octet până la EOF. Încearcă și text în română.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Citește și afișează fiecare octet până la EOF. Încearcă și text în română.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "Salut, Brainfuck!",
+    "expected": "Salut, Brainfuck!"
+   }
+  ]
+ },
+ {
+  "id": "sum",
+  "title": "Adună două cifre",
+  "category": "Aritmetică",
+  "file": "sum.bf",
+  "input": "23",
+  "turbo": false,
+  "description": "Două cifre ASCII intră, suma iese. Pentru rezultat de o cifră: 2 + 3 → 5.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Două cifre ASCII intră, suma iese. Pentru rezultat de o cifră: 2 + 3 → 5.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "23",
+    "expected": "5"
+   }
+  ]
+ },
+ {
+  "id": "multiply",
+  "title": "Înmulțește",
+  "category": "Aritmetică",
+  "file": "multiply.bf",
+  "input": "23",
+  "turbo": false,
+  "description": "Adunare repetată, fără operator de înmulțire. Produsul trebuie să încapă într-o cifră.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Adunare repetată, fără operator de înmulțire. Produsul trebuie să încapă într-o cifră.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "23",
+    "expected": "6"
+   }
+  ]
+ },
+ {
+  "id": "reverse",
+  "title": "Oglinda",
+  "category": "Fundamente",
+  "file": "reverse.bf",
+  "input": "brainfuck",
+  "turbo": false,
+  "description": "Păstrează octeții pe bandă, apoi îi citește invers. Folosește text ASCII: inversează octeți, nu caractere Unicode.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Păstrează octeții pe bandă, apoi îi citește invers. Folosește text ASCII: inversează octeți, nu caractere Unicode.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "kcufniarb"
+   }
+  ]
+ },
+ {
+  "id": "count",
+  "title": "Numără octeții",
+  "category": "Aritmetică",
+  "file": "count.bf",
+  "input": "brainfuck",
+  "turbo": false,
+  "description": "Un contor pentru texte de până la 9 octeți. Vezi cum crește celula 1.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Un contor pentru texte de până la 9 octeți. Vezi cum crește celula 1.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "9"
+   }
+  ]
+ },
+ {
+  "id": "upper",
+  "title": "Litere mari",
+  "category": "Fundamente",
+  "file": "upper.bf",
+  "input": "brainfuck",
+  "turbo": false,
+  "description": "Transformă literele mici a–z în A–Z scăzând 32. Acest exemplu acceptă doar a–z.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Transformă literele mici a–z în A–Z scăzând 32. Acest exemplu acceptă doar a–z.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "BRAINFUCK"
+   }
+  ]
+ },
+ {
+  "id": "alphabet",
+  "title": "Alfabetul",
+  "category": "Fundamente",
+  "file": "alphabet.bf",
+  "input": "",
+  "turbo": false,
+  "description": "De la a la z: un exercițiu simplu de incrementare și output.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "De la a la z: un exercițiu simplu de incrementare și output.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "abcdefghijklmnopqrstuvwxyz"
+   }
+  ]
+ },
+ {
+  "id": "bytes",
+  "title": "Toți octeții",
+  "category": "Fundamente",
+  "file": "bytes.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Valorile de la 1 la 255, apoi overflow la 0. Comută outputul pe HEX.",
+  "domain": "Fără input; output binar 1–255.",
+  "explanation": [
+   "Valorile de la 1 la 255, apoi overflow la 0. Comută outputul pe HEX.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": []
+ },
+ {
+  "id": "transfer",
+  "title": "Transfer de memorie",
+  "category": "Fundamente",
+  "file": "transfer.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Mută valoarea 8 din celula 0 în celula 1. Rulează pas cu pas și urmărește banda.",
+  "domain": "Inputul de exemplu și semantica descrisă în fișa programului.",
+  "explanation": [
+   "Mută valoarea 8 din celula 0 în celula 1. Rulează pas cu pas și urmărește banda.",
+   "Deschide sursa în debugger și urmărește pointerul, celulele și buclele."
+  ],
+  "memory": [
+   "0: celulă de lucru",
+   "Celule vecine: contoare sau temporare"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "terminal-echo",
+  "title": "Ecou în conversație",
+  "category": "Terminal",
+  "file": "terminal-echo.bf",
+  "input": "Salut, 🧠",
+  "turbo": false,
+  "description": "Trimite text în mai multe reprize; Brainfuck îl afișează imediat.",
+  "domain": "Text UTF-8 fără NUL. EOF sau NUL încheie ecoul. Fără LF automat implicit.",
+  "explanation": [
+   "Promptul este emis de instrucțiunile . din fișierul BF, apoi , așteaptă următorul octet.",
+   "UTF-8 trece octet cu octet; închiderea fluxului scrie zero și încheie bucla."
+  ],
+  "memory": [
+   "0: octet citit",
+   "14: prompt și mesaj final"
+  ],
+  "cases": [
+   {
+    "input": "Salut, 🧠",
+    "expected": "Ecou UTF-8. EOF pentru stop.\nSalut, 🧠\nGata.\n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-decimal",
+  "title": "De la cifre la octet",
+  "category": "Terminal",
+  "file": "terminal-decimal.bf",
+  "input": "007\n",
+  "turbo": false,
+  "description": "Parsează și afișează un număr zecimal complet, exclusiv în BF.",
+  "domain": "1–3 cifre ASCII, valoare 0–255, urmate de LF sau EOF. Spațiile și CR sunt invalide.",
+  "explanation": [
+   "Fiecare cifră actualizează valoarea prin înmulțire cu zece și adunare, numai după validare.",
+   "Overflow-ul este respins înainte de calcul. Afișarea separă sute, zeci și unități în BF."
+  ],
+  "memory": [
+   "0: caracter",
+   "1: valoare",
+   "2: validare",
+   "3: cifre",
+   "33: valoare păstrată"
+  ],
+  "cases": [
+   {
+    "input": "007\n",
+    "expected": "Numar (0..255): Valoare: 7\n"
+   },
+   {
+    "input": "255\n",
+    "expected": "Numar (0..255): Valoare: 255\n"
+   },
+   {
+    "input": "256\n",
+    "expected": "Numar (0..255): Input invalid.\n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-calculator",
+  "title": "Calculator pe octeți",
+  "category": "Terminal",
+  "file": "terminal-calculator.bf",
+  "input": "255\n+\n1\n",
+  "turbo": false,
+  "description": "Răspunde pe rând la trei prompturi: A, operator și B.",
+  "domain": "A și B: 0–255, 1–3 cifre ASCII. Operator: +, - sau *. Fiecare răspuns pe o linie LF. Rezultatul este modulo 256.",
+  "explanation": [
+   "Cele trei prompturi, selecția operatorului, înmulțirea și conversia în cifre rulează în BF.",
+   "Celulele sunt octeți: 255 + 1 devine 0, iar 0 - 1 devine 255. Inputul invalid oprește calculul."
+  ],
+  "memory": [
+   "32: A / rezultat",
+   "33: operator",
+   "34: B",
+   "35: validare",
+   "0–3: înmulțire"
+  ],
+  "cases": [
+   {
+    "input": "255\n+\n1\n",
+    "expected": "A (0..255): Operator (+ - *): B (0..255): Rezultat mod 256: 0\n"
+   },
+   {
+    "input": "12\n*\n3\n",
+    "expected": "A (0..255): Operator (+ - *): B (0..255): Rezultat mod 256: 36\n"
+   },
+   {
+    "input": "256\n",
+    "expected": "A (0..255): Input invalid sau incomplet.\n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-bytes",
+  "title": "Ce octeți are textul?",
+  "category": "Terminal",
+  "file": "terminal-bytes.bf",
+  "input": "🧠",
+  "turbo": false,
+  "description": "Vezi cum textul UTF-8 devine numere zecimale, câte unul pentru fiecare octet.",
+  "domain": "Text fără NUL; EOF sau NUL încheie fluxul. Textele lungi pot atinge bugetul de pași înaintea limitei de input.",
+  "explanation": [
+   "Browserul codifică textul în UTF-8. Programul BF face conversia fiecărui octet în cifre zecimale.",
+   "Un caracter poate avea mai mulți octeți: 🧠 devine 240 159 167 160."
+  ],
+  "memory": [
+   "32: octet păstrat",
+   "0: unități",
+   "10: zeci",
+   "11: sute",
+   "13: contor"
+  ],
+  "cases": [
+   {
+    "input": "🧠",
+    "expected": "Text UTF-8. EOF pentru stop.\n240 159 167 160 \n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-guess",
+  "title": "Cinci încercări în BF",
+  "category": "Terminal",
+  "file": "terminal-guess.bf",
+  "input": "2\n100\n37\n",
+  "turbo": false,
+  "description": "Un joc text cu numere 0–255 și feedback după fiecare încercare.",
+  "domain": "Cel mult cinci linii cu 1–3 cifre ASCII. Ținta este 37 în sursa BF. Inputul invalid consumă o încercare; EOF/NUL încheie jocul.",
+  "explanation": [
+   "Brainfuck validează linia, compară numerele și alege MAI MARE, MAI MIC sau CORECT.",
+   "Ținta este vizibilă și poate fi schimbată în sursă. Jocul se oprește la răspuns corect, EOF sau cinci încercări."
+  ],
+  "memory": [
+   "32: încercări rămase",
+   "33: ținta 37",
+   "34: încercare",
+   "35: validare",
+   "37: egalitate"
+  ],
+  "cases": [
+   {
+    "input": "37\n",
+    "expected": "Ghici numarul 0..255. Ai 5 incercari.\nNumar (0..255): CORECT\nSfarsit de joc.\n"
+   }
+  ]
+ }
+]

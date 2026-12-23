@@ -1,0 +1,21 @@
+{% extends 'public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='reference.css') }}">{% endblock %}
+{% block studio_content %}
+<nav class="ref-jump" aria-label="Pe această pagină"><a href="#instructiuni">Instrucțiuni</a><a href="#retete">Rețete</a><a href="#conventii">Convenții</a><a href="#ascii">Tabelul ASCII</a><a href="#istorie">Istorie</a></nav>
+<section id="instructiuni"><h2>Cele opt instrucțiuni</h2>
+    <div class="studio-table-wrap"><table class="studio-table"><thead><tr><th scope="col">Semn</th><th scope="col">Nume</th><th scope="col">Ce face</th><th scope="col">În C</th></tr></thead><tbody>{% set c = {'>': '++p;', '<': '--p;', '+': '++*p;', '-': '--*p;', '.': 'putchar(*p);', ',': '*p = getchar();', '[': 'while (*p) {', ']': '}'} %}{% for op, family, name, description in instructions %}<tr><td><code class="ref-op ref-{{ family }}">{{ op }}</code></td><td>{{ name }}</td><td>{{ description }}</td><td><code>{{ c[op] }}</code></td></tr>{% endfor %}</tbody></table></div>
+    <p>Orice alt caracter este comentariu. Atenție la punctuația din comentarii: un punct sau o virgulă din text se execută.</p>
+</section>
+<section id="retete"><h2>Rețete</h2><p>Bucăți pe care le vei folosi mereu. Toate pornesc cu pointerul pe celula de lucru, notată 0, iar celulele vecine sunt goale.</p>
+    <div class="recipes">{% for title, code, note, setup, epilogue, output in recipes %}<article><h3>{{ title }}</h3><pre class="recipe" tabindex="0">{{ code }}</pre><p>{{ note }}</p><a href="{{ code_link(setup + code + epilogue) }}">Încearcă în laborator<span class="sr-only">: {{ title }}</span></a></article>{% endfor %}</div>
+</section>
+<section id="conventii"><h2>Unde diferă interpretoarele</h2><p>Brainfuck nu are un standard oficial. Dacă un program merge aici și nu merge în altă parte, cauza este aproape sigur în acest tabel.</p>
+    <div class="studio-table-wrap"><table class="studio-table"><thead><tr><th scope="col">Aspect</th><th scope="col">În general</th><th scope="col">Aici</th></tr></thead><tbody>{% for aspect, common, here in conventions %}<tr><th scope="row">{{ aspect }}</th><td>{{ common }}</td><td>{{ here }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section id="ascii"><h2>Tabelul ASCII</h2><p>Ca să afișezi un caracter, celula trebuie să conțină numărul lui. Pentru orice text mai lung, <a href="/convert">convertorul</a> scrie programul în locul tău.</p>
+    <div class="ascii">{% for code in range(32, 127) %}<span><b>{{ '␠' if code == 32 else '%c' % code }}</b>{{ code }}</span>{% endfor %}</div>
+    <p>Alte valori utile: 0 este sfârșitul inputului, 9 este tab, iar 10 este rândul nou.</p>
+</section>
+<section id="istorie"><h2>De unde vine</h2><p>Urban Müller a scris limbajul în 1993, pentru Amiga. Voia un compilator cât mai mic, iar rezultatul a avut 296 de octeți. Mai târziu, alții au coborât sub 200.</p><p>Este Turing-complet: cu destulă memorie, poate calcula orice poate calcula un limbaj obișnuit. De aceea poți scrie în el <a href="/arcade">jocuri</a>, <a href="/music">muzică</a> și chiar <a href="/self">un interpret pentru el însuși</a>.</p></section>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='reference.mjs') }}"></script>{% endblock %}

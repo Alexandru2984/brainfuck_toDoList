@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { BrainfuckVM, LIMITS } from "../static/bf-vm.mjs";
 import { examples, challenges } from "../static/catalog.mjs";
+import { solutions } from "./challenge-solutions.mjs";
 const decode = (bytes) => new TextDecoder().decode(bytes);
 const source = async (file) =>
   (
@@ -36,7 +37,8 @@ for (const challenge of challenges) {
     const code =
       challenge.id === "letter"
         ? "+".repeat(65) + "."
-        : await source(examples.find((e) => e.id === challenge.id).file);
+        : (solutions[challenge.id] ??
+          (await source(examples.find((e) => e.id === challenge.id).file)));
     for (const sample of challenge.cases)
       assert.equal(
         decode(new BrainfuckVM(code, sample.input).run()),

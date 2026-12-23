@@ -12,32 +12,21 @@ let current,
   code = "",
   revision = 0,
   controller;
+/** Cards arrive as HTML, so the list also works without JavaScript. */
 function cards() {
   const query = $("library-search").value.trim().toLocaleLowerCase("ro"),
     category = $("library-category").value;
-  const selected = library.filter(
-    (p) =>
-      (category === "Toate" || p.category === category) &&
-      `${p.title} ${p.description}`.toLocaleLowerCase("ro").includes(query),
-  );
-  $("library-count").textContent =
-    `${selected.length} / ${library.length} programe Brainfuck`;
-  $("library-cards").replaceChildren(
-    ...selected.map((p) => {
-      const card = node("article", undefined, "library-card");
-      const button = node("button", "Deschide", "ghost-button");
-      button.type = "button";
-      button.dataset.program = p.id;
-      button.addEventListener("click", () => select(p, true));
-      card.append(
-        node("p", p.category, "library-tag"),
-        node("h2", p.title),
-        node("p", p.description),
-        button,
-      );
-      return card;
-    }),
-  );
+  let shown = 0;
+  for (const card of $("library-cards").children) {
+    card.hidden = !(
+      (category === "Toate" || card.dataset.category === category) &&
+      card.textContent.toLocaleLowerCase("ro").includes(query)
+    );
+    if (!card.hidden) shown++;
+  }
+  $("library-count").textContent = shown
+    ? `${shown} din ${library.length} de programe`
+    : "Niciun program nu se potrivește. Încearcă alt cuvânt sau altă categorie.";
 }
 async function select(program, scroll = false) {
   controller?.abort();
@@ -128,6 +117,14 @@ async function execute(testing) {
     $("library-stop").disabled = true;
   }
 }
+$("library-cards").addEventListener("click", (event) => {
+  const id = event.target.closest("[data-program]")?.dataset.program;
+  if (id)
+    select(
+      library.find((program) => program.id === id),
+      true,
+    );
+});
 $("library-search").addEventListener("input", cards);
 $("library-category").addEventListener("change", cards);
 $("library-run").addEventListener("click", () => execute(false));
@@ -137,6 +134,9 @@ $("library-download").addEventListener("click", () => {
   if (code) download(current.file, code);
 });
 window.addEventListener("pagehide", () => controller?.abort());
+const wanted = new URLSearchParams(location.search).get("category");
+if ([...$("library-category").options].some((o) => o.value === wanted))
+  $("library-category").value = wanted;
 cards();
 select(
   library.find(

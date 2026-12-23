@@ -1,7 +1,15 @@
+import base64
+import html
+import json
+import re
 import subprocess
 import sys
+from pathlib import Path
 from unittest.mock import patch
 
+from app import code_link
+from bf_interpreter import run_bf
+from site_content import RECIPES
 from tests.test_app import BaseAppTest
 
 
@@ -17,6 +25,8 @@ class ExpansionTests(BaseAppTest):
         "optimize",
         "self",
         "terminal",
+        "reference",
+        "progress",
     ]
 
     def test_new_public_pages_have_canonical_metadata_and_no_private_queries(self):
@@ -32,6 +42,46 @@ class ExpansionTests(BaseAppTest):
                         'rel="canonical" href="https://brainfuck.micutu.com/' + name + '"',
                         response.get_data(as_text=True),
                     )
+
+    def test_every_program_has_an_indexable_page_with_its_source(self):
+        programs = json.loads(Path("data/programs.json").read_text())
+        sitemap = self.client.get("/sitemap.xml").get_data(as_text=True)
+        library = self.client.get("/library").get_data(as_text=True)
+        self.assertEqual(len(programs), 40)
+        with patch("app.get_db_connection", side_effect=AssertionError("public task query")):
+            for program in programs:
+                with self.subTest(program=program["id"]):
+                    path = "/programs/" + program["id"]
+                    response = self.client.get(path)
+                    page = response.get_data(as_text=True)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertNotIn("X-Robots-Tag", response.headers)
+                    self.assertNotIn("Set-Cookie", response.headers)
+                    self.assertIn('href="https://brainfuck.micutu.com' + path + '"', page)
+                    source = Path("static/programs", program["file"]).read_text().strip()
+                    self.assertIn(html.escape(source), page)
+                    self.assertIn(path + "<", sitemap)
+                    self.assertIn('href="' + path + '"', library)
+        for missing in ("nope", "..%2f..%2fapp.py", "Primes"):
+            self.assertEqual(self.client.get("/programs/" + missing).status_code, 404)
+
+    def test_structured_data_is_valid_json(self):
+        for path in ("/", "/programs/quine", "/programs/fizzbuzz"):
+            page = self.client.get(path).get_data(as_text=True)
+            blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+            self.assertEqual(len(blocks), 1)
+            self.assertEqual(json.loads(blocks[0])["@context"], "https://schema.org")
+
+    def test_reference_recipes_do_what_they_say(self):
+        page = self.client.get("/reference").get_data(as_text=True)
+        for title, code, _note, setup, epilogue, expected in RECIPES:
+            with self.subTest(recipe=title):
+                output = run_bf(setup + code + epilogue, "7")
+                self.assertEqual([ord(char) for char in output], expected)
+                self.assertIn(html.escape(code_link(setup + code + epilogue)), page)
+        payload = code_link("+.").split("#code=")[1]
+        decoded = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+        self.assertEqual(json.loads(decoded), {"v": 1, "code": "+."})
 
     def test_public_program_pages_are_get_only(self):
         for name in self.pages:
