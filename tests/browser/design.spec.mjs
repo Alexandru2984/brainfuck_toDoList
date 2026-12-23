@@ -84,7 +84,10 @@ test("editor colours code, matches brackets and accepts keypad input", async ({
 });
 test("painted code wraps exactly like the textarea", async ({ page }) => {
   await page.goto("/lab");
-  await page.fill("#code", "+[>.,<-] text ".repeat(60));
+  const source = "+[>.,<-] text ".repeat(60);
+  await page.fill("#code", source);
+  // The overlay repaints on the next animation frame.
+  await expect(page.locator(".editor-paint")).toHaveText(source.trim());
   const heights = await page.evaluate(() => [
     document.querySelector(".editor-paint").scrollHeight,
     document.querySelector("#code").scrollHeight,
