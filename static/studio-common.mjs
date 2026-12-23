@@ -121,7 +121,7 @@ export function showCases(target, results) {
       row.append(
         node(
           "p",
-          `${result.pass ? "✓" : "×"} Caz ${i + 1} · input ${JSON.stringify(result.input)}${result.error ? " · " + result.error : ` · ${result.steps} pași · ${result.cells} celule`}`,
+          `${result.pass ? "✓" : "×"} Caz ${i + 1} · input ${JSON.stringify(result.input)}${result.error ? " · " + result.error : ` · ${result.steps.toLocaleString("ro-RO")} pași${result.cells ? ` · ${result.cells} celule` : ""}`}`,
         ),
       );
       if (!result.pass && result.actual && result.expected) {

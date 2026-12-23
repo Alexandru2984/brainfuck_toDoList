@@ -94,8 +94,13 @@ async function execute(testing) {
   try {
     const result = await runJob(
       testing
-        ? { type: "evaluate", code, cases: current.cases }
-        : { type: "run", code, input: $("library-input").value },
+        ? { type: "evaluate", code, cases: current.cases, turbo: true }
+        : {
+            type: "run",
+            code,
+            input: $("library-input").value,
+            turbo: true,
+          },
       { signal: controller.signal },
     );
     if (version !== revision) return;
@@ -112,7 +117,7 @@ async function execute(testing) {
         : "∅ — output gol";
       message(
         "library-status",
-        `${result.steps.toLocaleString("ro-RO")} pași · ${result.cells} celule distincte · ${result.output.length} octeți.`,
+        `${result.steps.toLocaleString("ro-RO")} pași · ${result.output.length} octeți.`,
       );
     }
   } catch (error) {

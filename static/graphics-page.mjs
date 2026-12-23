@@ -130,7 +130,7 @@ $("graphics-run").addEventListener("click", async () => {
   message("graphics-status", "Programul Brainfuck calculează pixelii…");
   try {
     const data = await runJob(
-      { type: "run", code, input },
+      { type: "run", code, input, turbo: true },
       { signal: controller.signal },
     );
     if (

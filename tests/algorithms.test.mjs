@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { library } from "../static/library-data.mjs";
 import { BrainfuckVM } from "../static/bf-vm.mjs";
+import { TurboVM } from "../static/bf-turbo.mjs";
 const sources = new Map(
   library.map((p) => [
     p.id,
@@ -13,20 +14,24 @@ const sources = new Map(
   ]),
 );
 function execute(name, input) {
-  const vm = new BrainfuckVM(sources.get(name), input, { history: 0 });
+  const vm = new TurboVM(sources.get(name), input);
   return new TextDecoder().decode(vm.run());
 }
 for (const p of library)
   test("library references: " + p.id, () => {
     for (const sample of p.cases) {
-      const vm = new BrainfuckVM(sources.get(p.id), sample.input, {
-        history: 0,
-        steps: 500000,
-      });
+      const code = sources.get(p.id);
+      const vm = p.turbo
+        ? new TurboVM(code, sample.input)
+        : new BrainfuckVM(code, sample.input, { history: 0, steps: 2000000 });
       const bytes = vm.run();
       assert.deepEqual(
         [...bytes],
-        sample.expectedBytes ?? [...new TextEncoder().encode(sample.expected)],
+        sample.expectedBytes ?? [
+          ...new TextEncoder().encode(
+            sample.expectedSource ? code : sample.expected,
+          ),
+        ],
       );
     }
     assert.ok(p.memory.length && p.explanation.length && p.domain);
@@ -70,4 +75,52 @@ test("ROT13 preserves printable ASCII outside letters and roundtrips UTF-8", () 
   }
   assert.equal(execute("rot13", "Salut, 🧠"), "Fnyhg, 🧠");
   assert.equal(execute("rot13", "Hello, World!"), "Uryyb, Jbeyq!");
+});
+const prime = (n) => {
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return n > 1;
+};
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+test("numeric studies agree with independent JavaScript implementations", () => {
+  for (const limit of [0, 1, 2, 3, 4, 30, 97, 98])
+    assert.equal(
+      execute("primes", String(limit)),
+      Array.from({ length: limit + 1 }, (_, n) => n)
+        .filter(prime)
+        .map((n) => n + " ")
+        .join(""),
+    );
+  for (let n = 0; n < 256; n++)
+    assert.equal(execute("binary", String(n)), n.toString(2).padStart(8, "0"));
+  for (const a of [0, 1, 2, 12, 35, 128, 255])
+    for (const b of [0, 1, 6, 49, 64, 254, 255])
+      if (a || b)
+        assert.equal(execute("gcd", `${a}\n${b}\n`), String(gcd(a, b)));
+  for (let start = 1; start < 256; start++) {
+    const path = [start];
+    while (path.at(-1) !== 1) {
+      const n = path.at(-1);
+      path.push(n % 2 ? 3 * n + 1 : n / 2);
+    }
+    if (Math.max(...path) < 256)
+      assert.equal(execute("collatz", String(start)), path.join(" ") + " ");
+  }
+});
+test("text studies handle limits, UTF-8 and mixed case", () => {
+  const long = "zyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJ";
+  assert.equal(
+    execute("sort-text", long),
+    [...long.slice(0, 40)].sort().join(""),
+  );
+  assert.equal(execute("palindrome", "Abba"), "NU");
+  assert.equal(execute("palindrome", "a".repeat(40)), "DA");
+  assert.equal(execute("run-length", "a".repeat(255) + "b"), "a255b1");
+  assert.equal(
+    execute("hexdump", "ăȘ~"),
+    [...new TextEncoder().encode("ăȘ~")]
+      .map((b) => b.toString(16).toUpperCase().padStart(2, "0") + " ")
+      .join(""),
+  );
+  assert.equal(execute("morse", "aZ é"), ".- --.. / ");
+  assert.equal(execute("vowels", "aeiou AEIOU bcd"), "10");
 });

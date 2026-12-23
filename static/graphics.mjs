@@ -1,5 +1,35 @@
 export const graphicPrograms = [
   {
+    id: "rule90",
+    name: "Triunghiul lui Sierpiński",
+    file: "pixels-rule90.bf",
+    width: 32,
+    height: 32,
+    frames: 1,
+    description:
+      "Regula 90: o celulă trăiește numai dacă are exact un vecin viu pe rândul anterior. Din asta iese un fractal.",
+  },
+  {
+    id: "life",
+    name: "Game of Life",
+    file: "pixels-life.bf",
+    width: 16,
+    height: 16,
+    frames: 8,
+    description:
+      "Jocul vieții al lui Conway: un glider și un blinker pe o tablă care se închide în cerc. BF numără vecinii fiecăreia dintre cele 256 de celule, în 3,4 miliarde de pași.",
+  },
+  {
+    id: "rule30",
+    name: "Regula 30",
+    file: "pixels-rule30.bf",
+    width: 32,
+    height: 32,
+    frames: 1,
+    description:
+      "Un automat cu o singură dimensiune. Fiecare rând se calculează din cel de deasupra după opt reguli și devine imprevizibil.",
+  },
+  {
     id: "gradient",
     name: "Gradient",
     file: "pixels-gradient.bf",

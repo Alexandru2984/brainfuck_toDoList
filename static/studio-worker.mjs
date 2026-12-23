@@ -1,4 +1,5 @@
 import { BrainfuckVM } from "./bf-vm.mjs";
+import { TurboVM } from "./bf-turbo.mjs";
 function machine(code, input = "", extra = {}) {
   return new BrainfuckVM(code, input, { history: 0, ...extra });
 }
@@ -6,22 +7,23 @@ function metrics(vm) {
   return {
     steps: vm.steps,
     cells: vm.distinctCells,
-    instructions: vm.code.length,
+    instructions: vm.program?.instructions ?? vm.code.length,
   };
 }
-function evaluate(code, cases) {
+function evaluate(code, cases, turbo) {
   if (!Array.isArray(cases) || !cases.length || cases.length > 8)
     throw new Error("Sunt permise 1–8 cazuri.");
   return cases.map((sample) => {
     try {
-      const vm = machine(code, sample.input || "", {
-        steps: 500000,
-        output: 4096,
-      });
+      const vm = turbo
+        ? new TurboVM(code, sample.input || "")
+        : machine(code, sample.input || "", { steps: 500000, output: 4096 });
       const actual = vm.run();
       const expected = sample.expectedBytes
         ? Uint8Array.from(sample.expectedBytes)
-        : new TextEncoder().encode(sample.expected || "");
+        : new TextEncoder().encode(
+            sample.expectedSource ? code.trim() : sample.expected || "",
+          );
       const memory = Object.entries(sample.memory || {}).every(
         ([cell, value]) => vm.tape[Number(cell)] === value,
       );
@@ -139,7 +141,7 @@ self.onmessage = ({ data }) => {
       return;
     }
     if (data.type === "evaluate") {
-      const results = evaluate(data.code, data.cases);
+      const results = evaluate(data.code, data.cases, data.turbo);
       self.postMessage({
         ok: true,
         results,
@@ -148,6 +150,17 @@ self.onmessage = ({ data }) => {
       return;
     }
     if (data.type === "run" || data.type === "inspect") {
+      if (data.turbo) {
+        const vm = new TurboVM(data.code, data.input || "", { output: 65536 });
+        const output = [...vm.run()];
+        self.postMessage({
+          ok: true,
+          output,
+          steps: vm.steps,
+          instructions: vm.program.instructions,
+        });
+        return;
+      }
       const vm = machine(data.code, data.input || "");
       const output = vm.run();
       self.postMessage({

@@ -8,10 +8,11 @@ from contextlib import contextmanager
 
 
 class Program:
-    def __init__(self):
+    def __init__(self, temporaries=range(16, 30)):
         self.parts = []
         self.ptr = 0
         self.used = set()
+        self.temporaries = temporaries
 
     def move(self, cell):
         delta = cell - self.ptr
@@ -36,7 +37,7 @@ class Program:
 
     @contextmanager
     def temporary(self, count=1):
-        cells = [i for i in range(16, 30) if i not in self.used][:count]
+        cells = [i for i in self.temporaries if i not in self.used][:count]
         if len(cells) != count:
             raise RuntimeError("Temporary register budget exceeded")
         self.used.update(cells)
@@ -94,6 +95,10 @@ class Program:
             self.copy(source, flag)
             self.loop(flag, lambda: (self.clear(flag), body(), self.clear(flag)))
 
+    def when(self, flag, body):
+        """Run once and consume the flag; needs no temporary registers."""
+        self.loop(flag, lambda: (self.clear(flag), body(), self.clear(flag)))
+
     def greater_equal(self, left, right, target):
         """Unsigned byte comparison; operands remain unchanged."""
         with self.temporary(2) as (a, b):
@@ -126,6 +131,70 @@ class Program:
         for byte in text.encode("utf-8"):
             self.set(cell, byte)
             self.output(cell)
+
+    def accumulate(self, source, target):
+        """target += source, restoring source through one temporary."""
+        with self.temporary() as (temp,):
+            self.clear(temp)
+            self.loop(source, lambda: (self.add(source, -1), self.add(target), self.add(temp)))
+            self.transfer(temp, source, replace=False)
+
+    def toggle(self, cell):
+        """Exchange 0 and 1."""
+        with self.temporary() as (temp,):
+            self.set(temp, 1)
+            self.loop(cell, lambda: (self.add(cell, -1), self.add(temp, -1)))
+            self.transfer(temp, cell, replace=False)
+
+    def text(self, value, cells=(1, 2, 3, 4)):
+        """Emit text from one relative cell or a small bank, whichever is shorter.
+
+        The bank holds newline, punctuation, capitals and lower case, so most
+        neighbouring characters are only a few increments apart.
+        """
+        data = value.encode("utf-8")
+
+        def emit(program, values):
+            for byte in data:
+                cell = min(
+                    values,
+                    key=lambda c: abs(byte - values[c]) + abs(c - program.ptr),
+                )
+                program.add(cell, byte - values[cell])
+                program.output(cell)
+                values[cell] = byte
+
+        def single(program):
+            program.clear(cells[0])
+            emit(program, {cells[0]: 0})
+            program.clear(cells[0])
+
+        def bank(program):
+            for cell in cells:
+                program.clear(cell)
+            counter, low, upper, lower = cells
+            program.add(counter, 8)
+
+            def fill():
+                program.add(low, 4)
+                program.add(upper, 9)
+                program.add(lower, 13)
+                program.add(counter, -1)
+
+            program.loop(counter, fill)
+            emit(program, {counter: 0, low: 32, upper: 72, lower: 104})
+            for cell in cells:
+                program.clear(cell)
+
+        candidates = []
+        for build in (single, bank):
+            trial = Program()
+            trial.ptr = self.ptr
+            build(trial)
+            candidates.append(trial)
+        best = min(candidates, key=lambda trial: len("".join(trial.parts)))
+        self.parts.extend(best.parts)
+        self.ptr = best.ptr
 
     def array(self, base, index, value, write=False):
         """Indexed access using BF counters, breadcrumbs and a carried byte.

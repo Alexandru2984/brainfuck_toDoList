@@ -5,6 +5,10 @@ test("BF graphics renders exact pixels, exports PNG and respects reduced motion"
   await page.goto("/graphics");
   await expect(page.locator("#graphics-code")).not.toHaveValue("");
   await page.click("#graphics-run");
+  await expect(page.locator("#graphics-status")).toContainText("1024 pixeli");
+  await page.selectOption("#graphics-example", "gradient");
+  await expect(page.locator("#graphics-status")).toContainText("încărcat");
+  await page.click("#graphics-run");
   await expect(page.locator("#graphics-status")).toContainText("256 pixeli");
   const pixels = await page.locator("#graphics-canvas").evaluate((canvas) => ({
     width: canvas.width,
@@ -36,7 +40,7 @@ test("BF graphics renders exact pixels, exports PNG and respects reduced motion"
   await expect(page.locator("#graphics-status")).toContainText(
     "Dimensiuni permise",
   );
-  await page.route("**/pixels-gradient.bf", async (route) => {
+  await page.route("**/pixels-rule90.bf", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 400));
     await route.continue();
   });

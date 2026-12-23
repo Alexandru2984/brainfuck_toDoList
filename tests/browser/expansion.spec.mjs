@@ -66,7 +66,7 @@ test("algorithm library executes actual BF and opens large sources in the debugg
   page,
 }) => {
   await page.goto("/library?program=division");
-  await expect(page.locator("#library-cards article")).toHaveCount(23);
+  await expect(page.locator("#library-cards article")).toHaveCount(40);
   await expect(page.locator("#library-title")).toHaveText("Împărțire cu rest");
   await page.fill("#library-input", "92");
   await page.click("#library-run");
@@ -133,4 +133,19 @@ test("shared programs remain inert and cannot inject markup in any educational e
     expect(await page.evaluate(() => window.injected)).toBeUndefined();
   }
   expect(errors).toEqual([]);
+});
+test("turbo runs programs beyond the reference limit and stepping stays exact", async ({
+  page,
+}) => {
+  await page.goto("/lab?program=primes");
+  await expect(page.locator("#speed")).toHaveValue("turbo");
+  await page.click("#run");
+  await expect(page.locator("#output")).toContainText("41 43 47");
+  await page.goto("/lab");
+  await page.fill("#code", "+++[>++<-]>.");
+  await page.selectOption("#speed", "turbo");
+  await page.click("#step");
+  await expect(page.locator("#metric-steps")).toHaveText("1");
+  await page.click("#run");
+  await expect(page.locator("#metric-steps")).toHaveText("24");
 });

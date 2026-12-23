@@ -1,4 +1,5 @@
 import { examples } from "./catalog.mjs";
+import { studies } from "./studies-data.mjs";
 import { terminalPrograms } from "./terminal-data.mjs";
 const known = {
   hello: "Hello World!\n",
@@ -225,4 +226,9 @@ export const algorithms = [
     ],
   },
 ];
-export const library = [...algorithms, ...originals, ...terminalPrograms];
+export const library = [
+  ...studies,
+  ...algorithms,
+  ...originals,
+  ...terminalPrograms,
+];

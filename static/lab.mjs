@@ -227,6 +227,7 @@ async function loadExample(example) {
   exampleLoad = controller;
   // Apply defaults before the request; subsequent user input must survive it.
   input.value = example.input || "";
+  if (example.turbo) $("speed").value = "turbo";
   setRunning(false);
   announce(`Se încarcă: ${example.name}…`);
   try {
