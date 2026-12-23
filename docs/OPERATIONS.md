@@ -9,6 +9,21 @@ scope. Do not reload unrelated application services. The live Nginx vhost is
 certificate renewal remain required. The global Cloudflare IP list is managed
 separately; the app trusts one Nginx-normalized X-Forwarded-For hop.
 
+## Push-triggered deployment
+
+A push to `main` calls the host webhook, which runs `git pull --ff-only` in the
+live working tree and restarts `brainfuck-canary`. It does not wait for CI, install
+Python packages, or touch Nginx and systemd. After a change to `requirements.txt`:
+
+```sh
+cd /srv/canary/brainfuck.micutu.com
+sudo venv/bin/python -m pip install --require-hashes -r app/requirements.txt
+sudo systemctl restart brainfuck-canary
+```
+
+To roll back, revert the commit and push; the same hook deploys the revert.
+Sessions created before 23 December 2026 end once, because the cookie was renamed.
+
 ## Backup and restore
 
 Use SQLite's backup API, not a plain copy of an open WAL database. Store backups
@@ -81,7 +96,7 @@ Browser code runs locally and makes no execution requests to the VPS.
 
 ## Educational expansion boundaries
 
-All seven educational pages are GET-only and never query private task content or
+All educational pages are GET-only and never query private task content or
 execute submitted programs on the server. Browser jobs use bounded Workers and
 an eight-second watchdog; editor runs retain their ten-second watchdog. There
 are no new production dependencies, migrations, accounts or vendors.

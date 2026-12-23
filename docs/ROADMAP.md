@@ -68,3 +68,18 @@ memorie, UTF-8/HEX, export binar, import și partajare fără autorun. Cinci pro
 noi execută prompturi, parsare zecimală, calculator pe octeți, inspectarea
 octeților și joc de ghicit în BF. Colecția ajunge la 23 de programe. Planul și
 verificările sunt în [INTERACTIVE.md](INTERACTIVE.md).
+
+## Delivered on 23 December 2026
+
+Public home page and new visual identity, highlighted editor with a touch keypad,
+Turbo engine, seventeen more programs, six BF games, music, converter, reference,
+program pages, twelve more challenges, progress with export, offline support, and
+the fixes in the [security review](audits/2026-12-23-security-review.md).
+
+Ideas not implemented, most useful first:
+
+1. An English version. It would open the site to most people who search for BF.
+2. Deploying only after CI passes.
+3. Off-host encrypted backups and alert delivery.
+4. Moderated sharing of community programs and high scores. It needs accounts or
+   another abuse control, so it was left out deliberately.

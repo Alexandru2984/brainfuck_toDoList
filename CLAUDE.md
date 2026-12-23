@@ -28,7 +28,7 @@ Gunicorn → `brainfuck-canary.service`. The Git root is `app/`.
   `python tools/build_formatter.py`. Allowlisted classes, no inline styles.
 - `static/bf-vm.mjs`, `bf-worker.mjs`: bounded public browser execution; never
   expose a server route that executes arbitrary Brainfuck submissions.
-- `static/programs/*.bf`: runnable examples; `catalog.mjs`: descriptions,
+- `static/programs/*.bf`: runnable sources; `catalog.mjs`: descriptions,
   challenges and expected outputs. Keep examples and cases verified together.
 - `tests/`: Python regressions, Node byte-machine tests, Playwright user flows.
 
@@ -56,7 +56,9 @@ compared against historical verifiers in memory, without exposing values.
   cases execute in the Worker. Persist only completion IDs.
 - `daily.mjs`: pure deterministic UTC puzzle and score functions;
   `daily-page.mjs`: UI and capped local numeric records, never source/input.
-- `library-data.mjs`: domains, maps and cases for twenty-three public programs.
+- `library-data.mjs`, `studies-data.mjs`: domains, maps and cases for forty
+  programs. `turbo: true` marks sources beyond the reference step limit. Run
+  `node tools/build_programs.mjs` after edits; `/programs/<id>` reads its JSON.
 - `studio-worker.mjs`: bounded run/evaluate/compare/self jobs;
   `studio-common.mjs`: cancellation, watchdog, text-only rendering and share.
 - `graphics.mjs`: numeric frame decoding/palettes only. BF produces pixel data.
@@ -73,6 +75,20 @@ compared against historical verifiers in memory, without exposing values.
   UTF-8 input, explicit EOF and bounded interactive execution. Never convert an
   empty open stream to zero. Waiting consumes no steps or active compute budget.
   Source fetches/imports must not overwrite subsequent edits or running code.
+
+- `bf-turbo.mjs`: optimizing engine without history. Any change must keep output,
+  steps, pointer and tape identical to `bf-vm.mjs` (`tests/turbo.test.mjs`).
+- `build_arcade.py`, `arcade-*.mjs`: games in BF. Never move a rule, an opponent
+  decision or a frame into JavaScript; the page draws glyphs and sends keys.
+- `convert.mjs`, `music.mjs`, `progress.mjs`: pure, DOM-free and tested in Node.
+- `trusted.mjs`: the only Trusted Types policy. Create Workers with `openWorker`.
+- `sw.js`: public pages and versioned assets only, always fetched without cookies.
+- `site_content.py`: public copy, `PUBLIC_STUDIOS`, recipes. Templates use
+  `asset('file')`, never a bare `/static/` URL for scripts, styles or fonts.
+- The CSP lives in `app.py` and is repeated in `deploy/nginx-…example`; a test
+  keeps them equal. Challenge solutions stay in `tests/`, not in `static/`.
+- CI: keep the job names `python (…)`, `browser` and `dependencies`; branch
+  protection requires them.
 
 History is a bounded circular delta log. Undo must restore profiling, input and
 output. Keep public educational routes GET-only and free of task DB queries.

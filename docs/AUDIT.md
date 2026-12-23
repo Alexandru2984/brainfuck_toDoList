@@ -1,5 +1,7 @@
 # Audit de securitate — 4 noiembrie 2026
 
+Continuare: [security review, 23 December 2026](audits/2026-12-23-security-review.md).
+
 Audit de cod și configurație locală, cu reproduceri pe date sintetice. Nu este o
 garanție de absență a vulnerabilităților și nu include un pentest asupra altor
 servicii de pe VPS. Nu au fost afișate parole, chei sau taskuri private.
@@ -25,7 +27,8 @@ servicii de pe VPS. Nu au fost afișate parole, chei sau taskuri private.
 
 - Git este în `app/`; două fișiere aveau modificări locale de reordonare.
   Patch-ul inițial și backupul consistent SQLite sunt păstrate separat, cu mod 600,
-  în `/home/micu/brainfuck-review-20261104/`.
+  în `/home/micu/brainfuck-review-20261104/` (șters pe 23 decembrie 2026, la
+  cererea proprietarului; copiile bazei de date nu conțineau taskuri).
 - Gunicorn: trei workers, bind exclusiv `127.0.0.1:34623`, serviciul
   `brainfuck-canary.service`. SQLite separat de cod, director 700 / fișier 600.
 - systemd are deja sandboxing, limită de memorie, privilegii restrânse și acces

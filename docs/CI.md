@@ -66,3 +66,10 @@ controlului vizibil, iar cele șase fluxuri de terminal se execută în ambele
 proiecte browser. Versiunile dependențelor, runnerul Ubuntu 24.04 și joburile CI
 rămân aceleași. Aceste commituri de funcții nu sunt încă publicate; validarea
 remote a noii versiuni rămâne de făcut după push.
+
+## Structure since 23 December 2026
+
+`python (3.13)`, `python (3.14)`, `browser` and `dependencies` are required by
+branch protection. `browser` only aggregates `node` and the four `browser-shard`
+jobs, so the shard count can change without touching repository settings. Python
+packages install with `--require-hashes`. CodeQL runs in its own workflow.

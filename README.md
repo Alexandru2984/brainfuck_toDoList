@@ -5,8 +5,8 @@ laboratory runs real Brainfuck programs locally in a Web Worker. Python provides
 HTTP, authenticated storage and sessions; JavaScript provides the editor and the
 byte machine. There is no frontend framework or production Node dependency.
 
-- Public laboratory: `/lab` (anonymous `/` redirects here).
-- Private workspace: `/tasks` (existing authenticated `/` links still work).
+- Public home page: `/`. Laboratory: `/lab`.
+- Private workspace: `/tasks`.
 - Operational endpoint: `/healthz`.
 
 ## Public laboratory
@@ -16,15 +16,18 @@ byte machine. There is no frontend framework or production Node dependency.
 - Run, pause, reset, single step, slow execution and instruction breakpoints.
 - Visual memory tape, current instruction, pointer, steps, execution time and
   output byte count. UTF-8 and hexadecimal output; binary output download.
-- Ten runnable `.bf` examples and eight challenges with multiple input cases,
+- Ten starter examples and twenty challenges with multiple input cases,
   hints and local progress. Challenge results are educational, not a leaderboard.
 - Code-only share links in the URL fragment. Input is excluded and shared code
   never runs automatically. Fragment contents are visible to anyone receiving
   the link; do not put secrets in shared programs.
 - Optional local code drafts. Input is never persisted. Progress and theme are
   stored on the device; storage failures do not prevent using the lab.
-- Responsive light/dark themes, system preference, keyboard navigation and
-  reduced motion. No external fonts, analytics or runtime CDN dependencies.
+- Syntax colours, matching brackets and an on-screen Brainfuck keypad on touch
+  devices. Responsive light/dark themes, keyboard navigation, reduced motion.
+- Self-hosted fonts (OFL). No analytics or runtime CDN dependencies.
+- An optional Turbo engine that compiles loops for programs needing billions of
+  steps. It has no history, breakpoints or profile.
 
 Machine semantics: 30,000 cells, unsigned 8-bit values, wrapping pointer and
 cells, UTF-8 input bytes, EOF writes zero. Echo-style loops consequently stop at
@@ -64,8 +67,11 @@ stored without encryption.** The formatter is generated reproducibly by
 - Login attempt reservation is atomic across workers. Only the configured
   right-most proxy hop controls the client IP; raw CF-Connecting-IP and
   X-Forwarded-Host are ignored. Keep Gunicorn bound to loopback.
-- Secure, HttpOnly, SameSite cookies; Trusted Hosts; strict CSP without inline
-  scripts/styles; no-store dynamic pages and noindex private routes.
+- Secure, HttpOnly, SameSite cookies with the `__Host-` prefix; Origin and
+  Fetch Metadata checks on mutations; Trusted Hosts; strict CSP with Trusted
+  Types and no inline scripts/styles; no-store pages and noindex private routes.
+- IPv6 login attempts are counted per /64. "Sign out everywhere" revokes every
+  session.
 - HTML also sends `no-transform`: Cloudflare leaves the document intact rather
   than injecting Web Analytics or JavaScript Detections into the editor. WAF
   configuration is unchanged. Robots remains separate so the existing
@@ -76,7 +82,8 @@ stored without encryption.** The formatter is generated reproducibly by
 - Request/form/task/interpreter/collection limits bound resource consumption.
   Healthchecks fail when the actual task table cannot be read.
 
-Read [the audit](docs/AUDIT.md) for findings and residual risks and
+Read the [November audit](docs/AUDIT.md) and the
+[December review](docs/audits/2026-12-23-security-review.md) for findings and residual risks, and
 [the roadmap](docs/ROADMAP.md) for the completed scope and future ideas.
 
 ## Development
@@ -118,8 +125,15 @@ local Chromium executable; CI installs the matching Playwright browser.
 GitHub Actions checks Python 3.13/3.14, formatting, the byte machine, browser
 flows, Python dependency advisories and npm advisories. Actions are pinned to
 commit SHAs, credentials are not persisted, and token permissions are read-only.
-Dependabot proposes weekly dependency/action updates. No CI deployment secrets
-or automatic production deploy are configured.
+Dependabot proposes grouped weekly updates and CodeQL scans pushes, pull requests
+and a weekly schedule. Browser tests run in four shards; the `browser` job
+aggregates them because branch protection requires that name.
+
+`requirements.in` lists direct dependencies. `requirements.txt` is the full lock
+with hashes; regenerate it with `pip-compile --generate-hashes requirements.in`.
+
+**A push to `main` deploys.** A host webhook pulls the branch and restarts the
+service. It does not wait for CI and does not install Python packages.
 
 ## Production
 
@@ -149,8 +163,12 @@ restart only `brainfuck-canary` and reload Nginx. Check `/healthz`, `/lab`,
 `/robots.txt`, `/sitemap.xml` and unauthenticated `/tasks` through the public
 hostname. See [operations](docs/OPERATIONS.md) for recovery and monitoring.
 
-The manifest supports home-screen shortcuts; offline execution and caching of
-private pages are not implemented.
+Static files are served from `/assets/<version>/`, where the version is a hash of
+the `static/` folder computed at startup. Relative module imports inherit it, so
+one deploy never mixes files from two revisions. `/static/` keeps stable URLs.
+
+The site can be installed. A service worker keeps visited public pages working
+offline; it stores them without cookies and never handles private routes.
 
 ## Learn and experiment
 
@@ -158,13 +176,22 @@ The expanded public site includes:
 
 | Route | What you can do |
 | --- | --- |
-| `/academy` | Twelve guided lessons, predictions executed by the VM, hints, editable exercises, reference sources and local completion progress. |
-| `/challenges` | A deterministic UTC daily puzzle, date archive, code golf metrics and separate local records for BF length, steps and distinct cells. |
-| `/library` | Twenty-three runnable programs with input domains, memory maps, explanations, verified examples and downloadable BF source. |
-| `/graphics` | Five BF pixel/animation programs, editable source, bounded frame sizes, grayscale/green palettes, manual playback and PNG export. |
-| `/optimize` | Explained BF-to-BF transformations, editable A/B programs and full-state comparisons on up to eight inputs. |
-| `/self` | A real BF self-interpreter: parser, dispatch, indexed virtual memory and bracket matching written entirely in BF. |
-| `/terminal` | Incremental input, explicit EOF, pause/resume, UTF-8/HEX, binary export and five BF programs: echo, decimal parsing, byte calculator, byte inspector and guessing game. |
+| `/academy` | Twelve guided lessons with predictions, hints, exercises and local progress. |
+| `/challenges` | A deterministic UTC daily puzzle, archive and code golf records. |
+| `/arcade` | Snake, tic-tac-toe, a maze, Lights Out, Nim and hangman. Rules, opponents and frames are BF. |
+| `/library`, `/programs/<id>` | Forty programs with domains, memory maps, verified examples and source. |
+| `/convert` | Text to short, verified BF; BF to C, Python, JavaScript, Rust or Go; Ook!, Blub, Trollscript and emoji both ways. |
+| `/music` | BF programs that emit notes, with a piano roll, WAV and MIDI export. |
+| `/graphics` | Eight pixel and animation programs, including Game of Life and Rule 30. |
+| `/optimize` | Explained BF-to-BF transformations and full-state A/B comparison. |
+| `/self` | A BF self-interpreter written entirely in BF. |
+| `/terminal` | Conversational BF programs with incremental input and explicit EOF. |
+| `/reference` | Instructions, runnable recipes, interpreter differences and ASCII. |
+| `/progress` | Achievements, streaks, export, import and reset of local progress. |
+
+Arcade protocol: byte 12 starts a frame and the rest is text. The page sends one
+byte per move (one per tick for Snake) and draws the glyphs. Music protocol: pairs
+of bytes, a MIDI note (0 is a rest) and a length in sixteenths.
 
 The laboratory also supports reverse stepping, a timeline covering the latest
 20,000 instructions, changed-cell highlighting and execution profiles for
@@ -199,6 +226,9 @@ python tools/build_formatter.py
 python tools/build_algorithms.py
 python tools/build_self_interpreter.py
 python tools/build_terminal.py
+python tools/build_arcade.py
+python tools/build_studies.py
+npm run build   # data/programs.json, share card and icons
 ```
 
 Generators run only during development. Generated `.bf` executes in the byte
