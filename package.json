@@ -11,7 +11,7 @@
     "build": "node tools/build_programs.mjs && node tools/build_english.mjs && node tools/render_images.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
-    "prettier": "3.10.2"
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3"
   }
 }
