@@ -17,6 +17,9 @@ ExecStart=/usr/bin/rclone copy --include todos-*.db /srv/backups/brainfuck ${REM
 # Download everything again and compare it with the copies that passed the restore test.
 ExecStart=/usr/bin/rclone check --one-way --download --include todos-*.db /srv/backups/brainfuck ${REMOTE}
 ExecStart=/usr/bin/rclone delete --min-age 30d --include todos-*.db ${REMOTE}
+# The web service reports a late backup through /healthz when this file gets old.
+StateDirectory=brainfuck-offsite
+ExecStart=/usr/bin/touch /var/lib/brainfuck-offsite/verified
 TimeoutStartSec=10min
 Nice=10
 UMask=0077

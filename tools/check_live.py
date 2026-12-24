@@ -57,7 +57,10 @@ def problems(base, version=None):
 
     try:
         status, _, body = fetch(base + "/healthz")
-        expect(status == 200 and json.loads(body)["status"] == "ok", f"/healthz: {status}")
+        health = json.loads(body) if status == 200 else {}
+        expect(health.get("status") == "ok", f"/healthz: {status}")
+        # Reasons are only in the service log: outdated packages or a late backup.
+        expect(health.get("maintenance", "ok") == "ok", "/healthz: maintenance is due")
         for path, text in PAGES.items():
             status, headers, body = fetch(base + path)
             expect(status == 200 and text in body, f"{path}: {status} or unexpected content")

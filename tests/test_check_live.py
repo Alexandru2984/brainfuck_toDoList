@@ -1,12 +1,17 @@
 import contextlib
 import io
+import os
+import tempfile
 import threading
+import time
 import unittest
+from importlib import metadata
+from pathlib import Path
 from unittest.mock import patch
 
 from werkzeug.serving import WSGIRequestHandler, make_server
 
-from app import static_version
+from app import outdated_packages, static_version
 from tests.test_app import BaseAppTest
 from tools import check_live
 
@@ -57,6 +62,35 @@ class LiveCheckTest(BaseAppTest):
                 self.assertTrue(any(path in line for line in check_live.problems(self.base)))
         self.broken = {}
         self.assertIn("expected 0123", check_live.problems(self.base, "0123")[0])
+
+    def test_due_maintenance_is_an_alert_but_not_an_outage(self):
+        marker = Path(self.db_file + ".marker")
+        self.addCleanup(marker.unlink, missing_ok=True)
+        self.app.config["BACKUP_MARKER"] = str(marker)
+        for age, due in ((None, True), (31 * 3600, True), (29 * 3600, False)):
+            if age is not None:
+                marker.touch()
+                os.utime(marker, (time.time() - age,) * 2)
+            with self.subTest(age=age), self.assertLogs(self.app.logger) as logs:
+                self.app.logger.info("start")
+                response = self.client.get("/healthz")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json["maintenance"], "due" if due else "ok")
+                self.assertEqual(any("reasons=backup" in line for line in logs.output), due)
+                found = check_live.problems(self.base)
+                self.assertEqual(found, ["/healthz: maintenance is due"] if due else [])
+
+    def test_packages_that_differ_from_the_lock_are_noticed(self):
+        self.assertEqual(outdated_packages("requirements.txt"), [])
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as lock:
+            current = metadata.version("flask")
+            lock.write(
+                f"flask=={current} \\\n    --hash=sha256:00\nwerkzeug==0.1\nmissing-one==1\n"
+            )
+            lock.flush()
+            self.assertEqual(outdated_packages(lock.name), ["werkzeug", "missing-one"])
+        self.app.config["OUTDATED_PACKAGES"] = ["werkzeug"]
+        self.assertEqual(check_live.problems(self.base), ["/healthz: maintenance is due"])
 
     def test_an_unreachable_or_outdated_site_fails_after_every_attempt(self):
         with patch.object(check_live, "static_version", return_value="f" * 12):

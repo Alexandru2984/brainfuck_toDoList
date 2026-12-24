@@ -10,6 +10,7 @@ import logging
 import math
 import mimetypes
 import os
+import re
 import secrets
 import socket
 import sqlite3
@@ -19,6 +20,7 @@ from datetime import date, datetime, timedelta
 from functools import wraps
 from html import escape, unescape
 from html.parser import HTMLParser
+from importlib import metadata
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -57,6 +59,8 @@ from site_content import (
 BASE_DIR = Path(__file__).resolve().parent
 CSRF_SESSION_KEY = "_csrf_token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+# The backup runs daily; the margin covers a slow or retried run.
+MAX_BACKUP_AGE_SECONDS = 30 * 60 * 60
 PUBLIC_PAGES = {
     prefix + name
     for prefix in ("", "en_")
@@ -148,7 +152,37 @@ def build_config():
         "LOGIN_WINDOW_SECONDS": int_env("BRAINFUCK_LOGIN_WINDOW_SECONDS", 300),
         # Comma-separated Fernet keys; first encrypts, all can decrypt (rotation).
         "ENCRYPTION_KEY": os.environ.get("BRAINFUCK_ENCRYPTION_KEY", ""),
+        # Touched after every verified off-server backup; unset means not checked.
+        "BACKUP_MARKER": os.environ.get("BRAINFUCK_BACKUP_MARKER", ""),
+        "OUTDATED_PACKAGES": outdated_packages(BASE_DIR / "requirements.txt"),
     }
+
+
+def outdated_packages(lock):
+    """Names whose installed version differs from the lock file."""
+
+    def installed(name):
+        try:
+            return metadata.version(name)
+        except metadata.PackageNotFoundError:
+            return None
+
+    pins = re.findall(r"^([\w.-]+)==([^\s;\\]+)", Path(lock).read_text(), re.MULTILINE)
+    return [name for name, version in pins if installed(name) != version]
+
+
+def maintenance_due():
+    """Problems that do not affect visitors but need the operator."""
+    due = ["packages"] if current_app.config["OUTDATED_PACKAGES"] else []
+    marker = current_app.config["BACKUP_MARKER"]
+    if marker:
+        try:
+            age = time.time() - Path(marker).stat().st_mtime
+        except OSError:
+            age = None
+        if age is None or age > MAX_BACKUP_AGE_SECONDS:
+            due.append("backup")
+    return due
 
 
 def build_fernet(encryption_key, secret_key):
@@ -757,7 +791,10 @@ def register_routes(app):
         except sqlite3.Error:
             current_app.logger.exception("healthcheck database query failed")
             return jsonify({"status": "error", "database": "unavailable"}), 503
-        return jsonify({"status": "ok", "database": "ok"})
+        due = maintenance_due()
+        if due:
+            current_app.logger.warning("maintenance_due reasons=%s", ",".join(due))
+        return jsonify({"status": "ok", "database": "ok", "maintenance": "due" if due else "ok"})
 
     @app.route("/login", methods=["GET", "POST"])
     def login():

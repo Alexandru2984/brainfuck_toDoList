@@ -50,7 +50,7 @@ class SecurityTests(unittest.TestCase):
     def test_healthcheck_and_security_headers(self):
         response = self.client.get("/healthz")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json, {"database": "ok", "status": "ok"})
+        self.assertEqual(response.json, {"database": "ok", "status": "ok", "maintenance": "ok"})
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
 

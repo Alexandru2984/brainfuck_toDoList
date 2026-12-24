@@ -1,7 +1,7 @@
 [Unit]
 Description=Brainfuck TODO Flask service (Brainfuck Lab)
-After=network-online.target
-Wants=network-online.target
+After=network-online.target brainfuck-packages.service
+Wants=network-online.target brainfuck-packages.service
 
 [Service]
 Type=simple
@@ -12,6 +12,7 @@ EnvironmentFile=/etc/brainfuck/brainfuck.env
 Environment="PATH=/srv/canary/brainfuck.micutu.com/venv/bin"
 Environment="PYTHONDONTWRITEBYTECODE=1"
 Environment="BRAINFUCK_DB_FILE=/srv/canary/brainfuck.micutu.com/state/todos.db"
+Environment="BRAINFUCK_BACKUP_MARKER=/var/lib/brainfuck-offsite/verified"
 ExecStart=/srv/canary/brainfuck.micutu.com/venv/bin/python -m gunicorn --workers 3 --bind 127.0.0.1:34623 --timeout 30 --no-control-socket app:app
 Restart=on-failure
 RestartSec=3
@@ -27,6 +28,7 @@ PrivateDevices=yes
 ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/srv/canary/brainfuck.micutu.com/state
+InaccessiblePaths=-/srv/backups
 ProtectClock=yes
 ProtectKernelLogs=yes
 ProtectKernelTunables=yes
