@@ -1,0 +1,36 @@
+name: Monitor
+
+# GitHub emails the owner when a run fails.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  # After a push to main has passed CI, wait for that version to be live.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/monitor.yml, tools/check_live.py]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/check_live.py https://brainfuck.micutu.com $MODE
+        env:
+          MODE: ${{ github.event_name == 'workflow_run' && '--published' || '' }}
