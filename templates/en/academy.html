@@ -1,0 +1,14 @@
+{% extends 'en/public.html' %}
+{% block studio_content %}
+<p class="studio-progress" id="lesson-progress">12 lessons: from your first cell to processing text.</p>
+<div class="studio-grid"><nav id="lesson-nav" class="studio-nav" aria-label="Brainfuck lessons"></nav><div>
+<section class="panel studio-panel"><h2 id="lesson-title">Cells, pointer and loops</h2><div id="lesson-copy" class="lesson-copy"><p>The course covers values, the pointer, overflow, input/output, loops, copying, arithmetic and text.</p></div>
+<h3>Predict the memory</h3><p id="prediction-question">Which value ends up in this cell?</p><pre id="prediction-code" class="source-preview"></pre><div class="prediction-form"><label class="sr-only" for="prediction-answer">Value from 0 to 255</label><input id="prediction-answer" type="number" min="0" max="255" placeholder="0–255"><button id="prediction-check" class="ghost-button" type="button">Check prediction</button></div><p id="prediction-status" class="studio-status" role="status"></p></section>
+<section class="panel studio-panel"><label for="lesson-code">Your solution</label><textarea id="lesson-code" class="studio-code" maxlength="20000" spellcheck="false" autocapitalize="off"></textarea>
+<div class="studio-actions"><button id="lesson-check" class="primary-button" type="button">Check exercise</button><button id="lesson-reset" class="ghost-button" type="button">Restart exercise</button></div><p id="lesson-status" class="studio-status" role="status"></p><div id="lesson-results" role="status"></div>
+<details><summary>A hint</summary><p id="lesson-hint"></p></details><details><summary>See a solution and download the source</summary><pre id="lesson-solution" class="source-preview"></pre><button id="lesson-solution-load" class="ghost-button" type="button">Load the solution into the editor</button><button id="lesson-download" class="ghost-button" type="button">Download .bf</button></details>
+<div class="studio-actions"><a id="lesson-lab" class="button-link ghost-button" href="/en/lab">Open the code in the debugger →</a><button id="lesson-next" class="ghost-button" type="button">Next lesson →</button></div>
+<p class="studio-note">Checks run locally. Only the lessons you solved are saved, never your code or inputs.</p><button id="lesson-clear-progress" class="ghost-button" type="button">Reset local progress</button></section>
+</div></div>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/academy.mjs') }}"></script>{% endblock %}

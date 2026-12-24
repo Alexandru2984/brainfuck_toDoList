@@ -1,0 +1,3 @@
+{% extends 'en/base.html' %}
+{% block title %}{{ title }} · Brainfuck Lab{% endblock %}
+{% block content %}<section class="auth-panel panel"><h1>{{ title }}</h1><p class="error-copy">{{ message }}</p><div class="error-actions"><a class="button-link primary-button" href="/en/">Home page</a><a class="button-link ghost-button" href="/en/lab">Lab</a>{% if session.get('logged_in') %}<a class="button-link ghost-button" href="{{ url_for('index') }}">Tasks</a>{% endif %}</div></section>{% endblock %}

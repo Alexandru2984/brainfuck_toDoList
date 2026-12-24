@@ -1,0 +1,67 @@
+{% extends 'en/base.html' %}
+{% block title %}Brainfuck Lab: online editor, lessons and games in Brainfuck{% endblock %}
+{% block metadata %}
+<meta name="description" content="Learn Brainfuck online: an editor with a debugger, interactive lessons, games and music written in eight instructions. Free, no account.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://brainfuck.micutu.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Brainfuck Lab">
+<meta property="og:title" content="An entire computer from eight symbols">
+<meta property="og:description" content="Editor, debugger, lessons, games and music in Brainfuck. Right in your browser.">
+<meta property="og:url" content="https://brainfuck.micutu.com/en/">
+<meta property="og:image" content="https://brainfuck.micutu.com/static/og-card-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brainfuck Lab: an entire computer from eight symbols">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('home.css') }}">
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {'@type': 'WebSite', 'name': 'Brainfuck Lab', 'url': 'https://brainfuck.micutu.com/en/', 'inLanguage': 'en'},
+        {'@type': 'WebApplication', 'name': 'Brainfuck Lab', 'url': 'https://brainfuck.micutu.com/en/lab', 'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Web', 'inLanguage': 'en', 'isAccessibleForFree': true, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'RON'}},
+        {'@type': 'FAQPage', 'mainEntity': faq_entities},
+    ],
+} | tojson }}</script>{% endblock %}
+{% block main %}
+<section class="hero"><div class="wrap hero-grid">
+    <div class="hero-copy"><h1>An entire computer from eight symbols</h1>
+        <p>This is Brainfuck. A tape of cells, a pointer and eight instructions. Press the keys and see what happens.</p>
+        <div class="hero-actions"><a class="button-link primary-button" href="/en/lab">Open the lab</a>{% if 'academy' in studio_pages %}<a class="button-link ghost-button" href="/en/academy">Take the first lesson</a>{% endif %}</div>
+    </div>
+    <div class="machine" id="machine" role="group" aria-label="Interactive Brainfuck machine">
+        <div class="machine-tape" id="machine-tape" aria-hidden="true">{% for value in [0, 72, 105, 0, 0, 0, 0] %}<span{% if loop.index0 == 2 %} class="is-current"{% endif %}><small>{{ loop.index0 }}</small>{{ value }}</span>{% endfor %}</div>
+        <pre class="machine-code" id="machine-code" aria-label="Current program">++++++++[&gt;+++++++++&gt;+++++++++++++&lt;&lt;-]&gt;.&gt;+.</pre>
+        <p class="machine-out"><span>Output</span><output id="machine-output">Hi</output></p>
+        <div class="machine-keys">{% for op, family, name, description in instructions %}<button type="button" class="key key-{{ family }}" data-op="{{ op }}" aria-label="{{ op }} {{ name }}" title="{{ description }}">{{ op }}</button>{% endfor %}</div>
+        <p class="machine-note" id="machine-note" role="status">A real program writes “Hi” in 238 steps.</p>
+        <div class="machine-actions"><button type="button" class="ghost-button" id="machine-play">Run</button><button type="button" class="ghost-button" id="machine-clear">Clear</button><a class="button-link ghost-button" id="machine-lab" href="/en/lab">Continue in the lab</a></div>
+    </div>
+</div></section>
+<div class="wrap">
+<section class="home-section" aria-labelledby="signs-title"><h2 id="signs-title">The whole language fits here</h2>
+    <dl class="signs">{% for op, family, name, description in instructions %}<div class="sign sign-{{ family }}"><dt><code>{{ op }}</code>{{ name }}</dt><dd>{{ description }}</dd></div>{% endfor %}</dl>
+</section>
+<section class="home-section" aria-labelledby="explore-title"><h2 id="explore-title">Things made only of these symbols</h2>
+    <div class="tiles">
+        {% if 'arcade' in studio_pages %}<a class="tile tile-games" href="/en/arcade"><h3>Play Snake, written in Brainfuck</h3><p>Plus tic-tac-toe, a maze, hangman and more. The rules and the opponent are in the program.</p><pre aria-hidden="true">################
+#      *       #
+#   oooo@      #
+#   o          #
+#   oo         #
+################</pre></a>{% endif %}
+        {% if 'challenges' in studio_pages %}<a class="tile tile-daily" href="/en/challenges"><h3>Daily challenge</h3><p id="home-daily">A new puzzle every day. How short can you make it?</p></a>{% endif %}
+        {% if 'convert' in studio_pages %}<a class="tile tile-convert" href="/en/convert"><h3>Turn any text into Brainfuck</h3><p>Or translate a program into C, Python, JavaScript or Ook!</p><pre aria-hidden="true">hello → ++++++++++[&gt;++++++++++&gt;…</pre></a>{% endif %}
+        {% if 'music' in studio_pages %}<a class="tile tile-music" href="/en/music"><h3>Programs that sing</h3><p>Every byte is a note. Change the loop and hear the difference.</p><span class="notes" aria-hidden="true">{% for h in [3, 3, 4, 5, 5, 4, 3, 2, 1, 1, 2, 3, 3, 2, 2] %}<i class="n{{ h }}"></i>{% endfor %}</span></a>{% endif %}
+        <a class="tile tile-learn" href="/en/academy"><h3>12 lessons, from zero</h3><p>Predict the memory, write the code, get an answer on the spot.</p></a>
+        <a class="tile tile-library" href="/en/library"><h3>Programs with their source in view</h3><p>Sorting, prime numbers, ROT13 and a Brainfuck interpreter written in Brainfuck.</p></a>
+    </div>
+</section>
+<section class="home-section faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+    <div>{% for question, answer in faq %}<details{% if loop.first %} open{% endif %}><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}</div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('en/home.mjs') }}"></script>{% endblock %}

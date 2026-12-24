@@ -236,7 +236,7 @@ export const studies = [
     title: "Numără vocalele",
     category: "Text",
     file: "vowels.bf",
-    input: "Laborator Brainfuck",
+    input: "Programe in Brainfuck",
     turbo: true,
     description: "Compară fiecare literă cu a, e, i, o, u și ține scorul.",
     domain:
@@ -246,7 +246,7 @@ export const studies = [
       "Zece comparații pe caracter, câte una pentru fiecare vocală mică și mare.",
     ],
     cases: [
-      { input: "Laborator Brainfuck", expected: "7" },
+      { input: "Programe in Brainfuck", expected: "7" },
       { input: "xyz", expected: "0" },
       { input: "AEIOU", expected: "5" },
     ],

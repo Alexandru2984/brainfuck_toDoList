@@ -1,0 +1,21 @@
+{% extends 'en/public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('reference.css') }}">{% endblock %}
+{% block studio_content %}
+<nav class="ref-jump" aria-label="On this page"><a href="#instructiuni">Instructions</a><a href="#retete">Recipes</a><a href="#conventii">Conventions</a><a href="#ascii">ASCII table</a><a href="#istorie">History</a></nav>
+<section id="instructiuni"><h2>The eight instructions</h2>
+    <div class="studio-table-wrap"><table class="studio-table"><thead><tr><th scope="col">Symbol</th><th scope="col">Name</th><th scope="col">What it does</th><th scope="col">In C</th></tr></thead><tbody>{% set c = {'>': '++p;', '<': '--p;', '+': '++*p;', '-': '--*p;', '.': 'putchar(*p);', ',': '*p = getchar();', '[': 'while (*p) {', ']': '}'} %}{% for op, family, name, description in instructions %}<tr><td><code class="ref-op ref-{{ family }}">{{ op }}</code></td><td>{{ name }}</td><td>{{ description }}</td><td><code>{{ c[op] }}</code></td></tr>{% endfor %}</tbody></table></div>
+    <p>Any other character is a comment. Mind the punctuation in your comments: a full stop or a comma in the text gets executed.</p>
+</section>
+<section id="retete"><h2>Recipes</h2><p>Pieces you will use all the time. They all start with the pointer on the working cell, called 0, and with empty cells next to it.</p>
+    <div class="recipes">{% for title, code, note, setup, epilogue, output in recipes %}<article><h3>{{ title }}</h3><pre class="recipe" tabindex="0">{{ code }}</pre><p>{{ note }}</p><a href="{{ code_link(setup + code + epilogue) }}">Try it in the lab<span class="sr-only">: {{ title }}</span></a></article>{% endfor %}</div>
+</section>
+<section id="conventii"><h2>Where interpreters differ</h2><p>Brainfuck has no official standard. If a program works here and not elsewhere, the cause is almost certainly in this table.</p>
+    <div class="studio-table-wrap"><table class="studio-table"><thead><tr><th scope="col">Aspect</th><th scope="col">In general</th><th scope="col">Here</th></tr></thead><tbody>{% for aspect, common, here in conventions %}<tr><th scope="row">{{ aspect }}</th><td>{{ common }}</td><td>{{ here }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section id="ascii"><h2>ASCII table</h2><p>To print a character, the cell must hold its number. For any longer text, <a href="/en/convert">the converter</a> writes the program for you.</p>
+    <div class="ascii">{% for code in range(32, 127) %}<span><b>{{ '␠' if code == 32 else '%c' % code }}</b>{{ code }}</span>{% endfor %}</div>
+    <p>Other useful values: 0 is the end of input, 9 is a tab and 10 is a new line.</p>
+</section>
+<section id="istorie"><h2>Where it comes from</h2><p>Urban Müller wrote the language in 1993, for the Amiga. He wanted the smallest possible compiler, and it came out at 296 bytes. Others later went below 200.</p><p>It is Turing-complete: with enough memory, it can compute anything an ordinary language can. That is why you can use it to write <a href="/en/arcade">games</a>, <a href="/en/music">music</a> and even <a href="/en/self">an interpreter for itself</a>.</p></section>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('reference.mjs') }}"></script>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'en/public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('music.css') }}">{% endblock %}
+{% block studio_content %}
+<section class="music-stage">
+    <div class="music-roll" id="music-roll" role="img" aria-label="The notes computed by the program"></div>
+    <div class="music-bar">
+        <button id="music-play" class="primary-button" type="button">Listen</button>
+        <label for="music-tune">Tune <select id="music-tune"></select></label>
+        <label for="music-bpm">Tempo <input id="music-bpm" type="number" min="40" max="240" step="1" value="116"></label>
+        <label for="music-wave">Sound <select id="music-wave"><option value="triangle">Soft</option><option value="square">Old console</option><option value="sawtooth">Harsh</option><option value="sine">Pure</option></select></label>
+        <output id="music-now" class="music-now" aria-live="off"></output>
+    </div>
+</section>
+<p id="music-status" class="studio-status" role="status"></p>
+<div class="music-grid">
+    <section><p id="music-description"></p><label for="music-code">The program that composes</label><textarea id="music-code" class="studio-code" maxlength="20000" spellcheck="false" autocapitalize="off"></textarea>
+    <div class="studio-actions"><button id="music-wav" class="ghost-button" type="button">Download WAV</button><button id="music-midi" class="ghost-button" type="button">Download MIDI</button><button id="music-share" class="ghost-button" type="button">Copy link</button></div></section>
+    <section><h2>How to write a tune</h2><p>The program emits pairs of bytes: first the note, then its length. Note 60 is middle C on the piano, and each + goes up one semitone. Note 0 is a rest.</p><p>Length is measured in sixteenths: 4 is a quarter note, 16 a whole note.</p><p>Try this: climb a chromatic scale of eight notes.</p><pre class="source-preview">+++++++++++++++[&gt;++++&lt;-]++++++++[&gt;.+&gt;++.[-]&lt;&lt;-]</pre></section>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/music-page.mjs') }}"></script>{% endblock %}

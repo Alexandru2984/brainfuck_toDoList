@@ -1,0 +1,52 @@
+{
+  "id": "/en/",
+  "name": "Brainfuck Lab",
+  "short_name": "BF Lab",
+  "description": "Editor, debugger, lessons, games and music in Brainfuck. Works offline too.",
+  "lang": "en",
+  "start_url": "/en/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffb3c1",
+  "theme_color": "#ffb3c1",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lab",
+      "url": "/en/lab"
+    },
+    {
+      "name": "Games",
+      "url": "/en/arcade"
+    },
+    {
+      "name": "Daily challenge",
+      "url": "/en/challenges"
+    }
+  ]
+}

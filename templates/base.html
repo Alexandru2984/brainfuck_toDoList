@@ -23,6 +23,9 @@
     <title>{% block title %}Brainfuck Lab{% endblock %}</title>
     <meta name="theme-color" content="#ffb3c1">
     {% block metadata %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+    {% for code, path in language_links().items() %}<link rel="alternate" hreflang="{{ code }}" href="https://brainfuck.micutu.com{{ path }}">
+    {% if code == 'en' %}<link rel="alternate" hreflang="x-default" href="https://brainfuck.micutu.com{{ path }}">{% endif %}
+    {% endfor %}
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('icon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -43,6 +46,7 @@
             {% if session.get('logged_in') %}<a href="/tasks"{% if request.path == '/tasks' %} aria-current="page"{% endif %}>Taskuri</a>
             <form action="{{ url_for('logout') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost-button" type="submit">Ieșire</button></form>{% endif %}
         </nav>
+        {% for code, path in language_links().items() if not request.path == path %}<a class="icon-button language-link" href="{{ path }}" hreflang="{{ code }}" lang="{{ code }}" aria-label="{{ languages[code] }}">{{ code|upper }}</a>{% endfor %}
         <button type="button" id="theme-toggle" class="icon-button" aria-label="Comută tema">☾</button>
         <a class="menu-toggle button-link ghost-button" id="menu-toggle" href="#footer-nav" role="button" aria-controls="site-nav">Meniu</a>
     </div>

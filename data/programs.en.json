@@ -1,0 +1,1223 @@
+[
+ {
+  "id": "primes",
+  "title": "Prime numbers",
+  "category": "Arithmetic",
+  "file": "primes.bf",
+  "input": "50",
+  "turbo": true,
+  "description": "Finds every prime number up to your limit, 255 at most.",
+  "domain": "A decimal number from 0 to 255. There are no primes below 2, so the output is empty.",
+  "explanation": [
+   "For each candidate, the program tries the divisors from 2 upwards and finds the remainder by repeated subtraction.",
+   "The limit 255 takes about 15.8 billion steps. Turbo gets through them by compressing the simple loops."
+  ],
+  "memory": [
+   "30: the limit",
+   "31: candidate",
+   "32: divisor",
+   "33: remainder",
+   "34: prime?"
+  ],
+  "cases": [
+   {
+    "input": "20",
+    "expected": "2 3 5 7 11 13 17 19 "
+   },
+   {
+    "input": "2",
+    "expected": "2 "
+   },
+   {
+    "input": "1",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "fizzbuzz",
+  "title": "FizzBuzz",
+  "category": "Basics",
+  "file": "fizzbuzz.bf",
+  "input": "",
+  "turbo": true,
+  "description": "The interview classic, from 1 to 100, in eight instructions.",
+  "domain": "No input. Prints 100 lines.",
+  "explanation": [
+   "Two counters go down from 3 and from 5. At zero they write their word and start over, so no division is needed.",
+   "A flag remembers whether a word was written. If not, the program prints the number."
+  ],
+  "memory": [
+   "30: lines left",
+   "31: the number",
+   "32: until Fizz",
+   "33: until Buzz"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz\n46\n47\nFizz\n49\nBuzz\nFizz\n52\n53\nFizz\nBuzz\n56\nFizz\n58\n59\nFizzBuzz\n61\n62\nFizz\n64\nBuzz\nFizz\n67\n68\nFizz\nBuzz\n71\nFizz\n73\n74\nFizzBuzz\n76\n77\nFizz\n79\nBuzz\nFizz\n82\n83\nFizz\nBuzz\n86\nFizz\n88\n89\nFizzBuzz\n91\n92\nFizz\n94\nBuzz\nFizz\n97\n98\nFizz\nBuzz\n"
+   }
+  ]
+ },
+ {
+  "id": "fibonacci-long",
+  "title": "Six-digit Fibonacci",
+  "category": "Arithmetic",
+  "file": "fibonacci-long.bf",
+  "input": "",
+  "turbo": false,
+  "description": "The first 30 terms, added digit by digit, as on paper.",
+  "domain": "No input. The last term printed is 514229.",
+  "explanation": [
+   "A cell holds at most 255, so each number takes six cells, one for each digit.",
+   "The addition goes from the units to the left. When a digit goes past 9, the carry moves to the next one."
+  ],
+  "memory": [
+   "30–35: digits of a",
+   "36–41: digits of b",
+   "42: terms left",
+   "43: carry"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 "
+   }
+  ]
+ },
+ {
+  "id": "gcd",
+  "title": "Greatest common divisor",
+  "category": "Arithmetic",
+  "file": "gcd.bf",
+  "input": "84\n36\n",
+  "turbo": false,
+  "description": "Euclid’s algorithm, by repeated subtraction.",
+  "domain": "Two numbers from 0 to 255, one per line.",
+  "explanation": [
+   "While b is not zero, the program subtracts b from a. When a becomes smaller, the two swap places.",
+   "When b reaches zero, a is the answer."
+  ],
+  "memory": [
+   "30: a",
+   "31: b",
+   "5–8: temporaries"
+  ],
+  "cases": [
+   {
+    "input": "84\n36\n",
+    "expected": "12"
+   },
+   {
+    "input": "17\n5\n",
+    "expected": "1"
+   },
+   {
+    "input": "7\n0\n",
+    "expected": "7"
+   },
+   {
+    "input": "255\n85\n",
+    "expected": "85"
+   }
+  ]
+ },
+ {
+  "id": "binary",
+  "title": "Decimal to binary",
+  "category": "Arithmetic",
+  "file": "binary.bf",
+  "input": "202",
+  "turbo": true,
+  "description": "Writes a byte as eight digits of 0 and 1.",
+  "domain": "A decimal number from 0 to 255.",
+  "explanation": [
+   "The program compares the value with 128, 64, 32 and so on. If it fits, it writes 1 and subtracts it; otherwise it writes 0."
+  ],
+  "memory": [
+   "30: the value",
+   "31: current bit",
+   "7: power of 2"
+  ],
+  "cases": [
+   {
+    "input": "202",
+    "expected": "11001010"
+   },
+   {
+    "input": "0",
+    "expected": "00000000"
+   },
+   {
+    "input": "255",
+    "expected": "11111111"
+   }
+  ]
+ },
+ {
+  "id": "sort-text",
+  "title": "Sort the letters",
+  "category": "Text",
+  "file": "sort-text.bf",
+  "input": "brainfuck",
+  "turbo": true,
+  "description": "Puts the bytes of a text in order, without a single comparison.",
+  "domain": "At most 40 ASCII bytes, without NUL. The rest is ignored.",
+  "explanation": [
+   "All letters go down by 1 at the same time. The ones that reach zero are the smallest, so they are printed first.",
+   "It is the idea behind “sleep sort”, with a counter instead of a clock."
+  ],
+  "memory": [
+   "31: length",
+   "34: current level",
+   "40+: the text, 4 cells per letter"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "abcfiknru"
+   },
+   {
+    "input": "3120",
+    "expected": "0123"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "palindrome",
+  "title": "Palindrom",
+  "category": "Text",
+  "file": "palindrome-en.bf",
+  "input": "racecar",
+  "turbo": false,
+  "description": "Tells whether the text reads the same in both directions.",
+  "domain": "At most 40 ASCII bytes. Upper and lower case differ, and spaces count.",
+  "explanation": [
+   "Two indices start at the ends and read one letter each. A single mismatch changes the answer to NO."
+  ],
+  "memory": [
+   "31: length",
+   "32: from the front",
+   "33: from the back",
+   "36: result",
+   "40+: the text"
+  ],
+  "cases": [
+   {
+    "input": "racecar",
+    "expected": "YES"
+   },
+   {
+    "input": "abba",
+    "expected": "YES"
+   },
+   {
+    "input": "brain",
+    "expected": "NO"
+   },
+   {
+    "input": "",
+    "expected": "YES"
+   }
+  ]
+ },
+ {
+  "id": "brackets",
+  "title": "Balanced brackets",
+  "category": "Text",
+  "file": "brackets-en.bf",
+  "input": "(()())",
+  "turbo": false,
+  "description": "Checks the pairs of round brackets in a text.",
+  "domain": "Text without NUL, with at most 255 brackets open at once.",
+  "explanation": [
+   "The depth goes up at ( and down at ). If a closing one appears at depth zero, the text is wrong.",
+   "At the end, the depth must be zero again."
+  ],
+  "memory": [
+   "30: character",
+   "31: depth",
+   "32: valid?"
+  ],
+  "cases": [
+   {
+    "input": "(()())",
+    "expected": "VALID"
+   },
+   {
+    "input": "())(",
+    "expected": "INVALID"
+   },
+   {
+    "input": "((",
+    "expected": "INVALID"
+   },
+   {
+    "input": "f(x)",
+    "expected": "VALID"
+   }
+  ]
+ },
+ {
+  "id": "collatz",
+  "title": "Collatz sequence",
+  "category": "Arithmetic",
+  "file": "collatz.bf",
+  "input": "6",
+  "turbo": false,
+  "description": "Even: divide by 2. Odd: multiply by 3 and add 1.",
+  "domain": "Starting numbers whose path stays below 256, for example 1–26. The number 27 climbs to 9232 and does not fit in a byte.",
+  "explanation": [
+   "Dividing by 2 counts the pairs, and an alternating bit keeps the parity.",
+   "Nobody has proved that the sequence always reaches 1. Here you can only convince yourself on a few examples."
+  ],
+  "memory": [
+   "30: the value",
+   "31: the half",
+   "32: odd?",
+   "33: continue?"
+  ],
+  "cases": [
+   {
+    "input": "6",
+    "expected": "6 3 10 5 16 8 4 2 1 "
+   },
+   {
+    "input": "1",
+    "expected": "1 "
+   },
+   {
+    "input": "15",
+    "expected": "15 46 23 70 35 106 53 160 80 40 20 10 5 16 8 4 2 1 "
+   }
+  ]
+ },
+ {
+  "id": "squares",
+  "title": "Perfect squares",
+  "category": "Arithmetic",
+  "file": "squares.bf",
+  "input": "",
+  "turbo": false,
+  "description": "The squares from 1 to 225, without any multiplication.",
+  "domain": "No input. It stops at 15² = 225, the last square that fits in a byte.",
+  "explanation": [
+   "The difference between two neighbouring squares is always an odd number: 1, 3, 5, 7. The program just adds them."
+  ],
+  "memory": [
+   "30: terms left",
+   "31: the square",
+   "32: next odd number"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "1 4 9 16 25 36 49 64 81 100 121 144 169 196 225 "
+   }
+  ]
+ },
+ {
+  "id": "vowels",
+  "title": "Count the vowels",
+  "category": "Text",
+  "file": "vowels.bf",
+  "input": "Programming in Brainfuck",
+  "turbo": true,
+  "description": "Compares each letter with a, e, i, o, u and keeps score.",
+  "domain": "ASCII text without NUL, with at most 255 vowels. Accented letters are not counted.",
+  "explanation": [
+   "Ten comparisons per character, one for each lower- and upper-case vowel."
+  ],
+  "memory": [
+   "30: character",
+   "31: vowels found"
+  ],
+  "cases": [
+   {
+    "input": "Programming in Brainfuck",
+    "expected": "7"
+   },
+   {
+    "input": "xyz",
+    "expected": "0"
+   },
+   {
+    "input": "AEIOU",
+    "expected": "5"
+   }
+  ]
+ },
+ {
+  "id": "hexdump",
+  "title": "Hexdump",
+  "category": "Text",
+  "file": "hexdump.bf",
+  "input": "Hi 🧠",
+  "turbo": true,
+  "description": "Shows the bytes behind any text, including emoji.",
+  "domain": "Any text without NUL. An emoji takes four UTF-8 bytes.",
+  "explanation": [
+   "The byte is divided by 16 by counting. The quotient and remainder become the two digits, and values above 9 jump to letters."
+  ],
+  "memory": [
+   "30: byte",
+   "31: first hex digit",
+   "5: second hex digit"
+  ],
+  "cases": [
+   {
+    "input": "Hi 🧠",
+    "expected": "48 69 20 F0 9F A7 A0 "
+   },
+   {
+    "input": "AZ",
+    "expected": "41 5A "
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "times-table",
+  "title": "Times table",
+  "category": "Arithmetic",
+  "file": "times-table.bf",
+  "input": "7",
+  "turbo": false,
+  "description": "Ten rows of multiplications for the number you choose.",
+  "domain": "A number from 0 to 25, so that the result stays below 256.",
+  "explanation": [
+   "The product is not recomputed: each row adds the base once more."
+  ],
+  "memory": [
+   "30: the base",
+   "31: the factor",
+   "32: the product",
+   "33: rows left"
+  ],
+  "cases": [
+   {
+    "input": "7",
+    "expected": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n"
+   },
+   {
+    "input": "25",
+    "expected": "25 x 1 = 25\n25 x 2 = 50\n25 x 3 = 75\n25 x 4 = 100\n25 x 5 = 125\n25 x 6 = 150\n25 x 7 = 175\n25 x 8 = 200\n25 x 9 = 225\n25 x 10 = 250\n"
+   }
+  ]
+ },
+ {
+  "id": "tree",
+  "title": "Tree of asterisks",
+  "category": "Basics",
+  "file": "tree.bf",
+  "input": "5",
+  "turbo": false,
+  "description": "Draws a fir tree of the height you choose.",
+  "domain": "A digit from 1 to 9. For 0 nothing is drawn.",
+  "explanation": [
+   "Each row has one space fewer and two asterisks more. The trunk comes at the end."
+  ],
+  "memory": [
+   "30: rows left",
+   "31: asterisks",
+   "32: spaces",
+   "33: the height"
+  ],
+  "cases": [
+   {
+    "input": "3",
+    "expected": "  *\n ***\n*****\n  |\n"
+   },
+   {
+    "input": "1",
+    "expected": "*\n|\n"
+   },
+   {
+    "input": "0",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "run-length",
+  "title": "RLE compression",
+  "category": "Text",
+  "file": "run-length.bf",
+  "input": "aaabbc",
+  "turbo": false,
+  "description": "Replaces repeated letters with the letter and their count.",
+  "domain": "Text without NUL, with at most 255 repeats in a row.",
+  "explanation": [
+   "While the character stays the same, a counter goes up. When it changes, the program writes the pair and starts a new one."
+  ],
+  "memory": [
+   "30: character",
+   "31: previous character",
+   "32: repeats"
+  ],
+  "cases": [
+   {
+    "input": "aaabbc",
+    "expected": "a3b2c1"
+   },
+   {
+    "input": "aaaaaaaaaaaa",
+    "expected": "a12"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "morse",
+  "title": "Text to Morse code",
+  "category": "Text",
+  "file": "morse.bf",
+  "input": "SOS BF",
+  "turbo": true,
+  "description": "Translates letters into dots and dashes.",
+  "domain": "ASCII letters and spaces. Other characters are ignored.",
+  "explanation": [
+   "Lower case becomes upper case, then a series of 26 comparisons picks the right signal.",
+   "The space between words becomes a slash."
+  ],
+  "memory": [
+   "30: character",
+   "31: dot",
+   "32: dash",
+   "33: space"
+  ],
+  "cases": [
+   {
+    "input": "SOS BF",
+    "expected": "... --- ... / -... ..-. "
+   },
+   {
+    "input": "sos",
+    "expected": "... --- ... "
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "quine",
+  "title": "Quine",
+  "category": "Basics",
+  "file": "quine.bf",
+  "input": "",
+  "turbo": false,
+  "description": "A program that prints exactly its own source code.",
+  "domain": "No input. The output is identical to the source, character by character.",
+  "explanation": [
+   "The first part puts the code of the second one in memory, one number per instruction.",
+   "The second part reads the memory twice: first it writes the instructions that created the data, then itself."
+  ],
+  "memory": [
+   "1+: the kernel’s code, one cell per instruction",
+   "The rest: temporaries"
+  ],
+  "cases": []
+ },
+ {
+  "id": "fibonacci",
+  "title": "Fibonacci",
+  "category": "Arithmetic",
+  "file": "fibonacci.bf",
+  "input": "6",
+  "turbo": false,
+  "description": "Computes F(n) by repeated addition and swapping registers.",
+  "domain": "A digit n from 0 to 6. F(0)=0, F(1)=1; the result fits in one digit.",
+  "explanation": [
+   "Two cells hold the consecutive terms. Each iteration builds the sum and swaps their roles.",
+   "At the end the ASCII offset 48 is added for printing."
+  ],
+  "memory": [
+   "0: n remaining",
+   "1: F(n)",
+   "2: next term",
+   "3–4: temporaries"
+  ],
+  "cases": [
+   {
+    "input": "0",
+    "expected": "0"
+   },
+   {
+    "input": "1",
+    "expected": "1"
+   },
+   {
+    "input": "4",
+    "expected": "3"
+   },
+   {
+    "input": "6",
+    "expected": "8"
+   }
+  ]
+ },
+ {
+  "id": "division",
+  "title": "Division with remainder",
+  "category": "Arithmetic",
+  "file": "division.bf",
+  "input": "92",
+  "turbo": false,
+  "description": "Subtracts the divisor for as long as the remainder can cover it.",
+  "domain": "Two digits: dividend 0–9, divisor 1–9. Output: quotient, space, remainder. A zero divisor gives ?.",
+  "explanation": [
+   "The comparison keeps its operands. Each subtraction adds one to the quotient.",
+   "A separate branch handles the zero divisor without an endless loop."
+  ],
+  "memory": [
+   "0: remainder",
+   "1: divisor",
+   "2: quotient",
+   "5: comparison"
+  ],
+  "cases": [
+   {
+    "input": "92",
+    "expected": "4 1"
+   },
+   {
+    "input": "03",
+    "expected": "0 0"
+   },
+   {
+    "input": "99",
+    "expected": "1 0"
+   },
+   {
+    "input": "10",
+    "expected": "?"
+   }
+  ]
+ },
+ {
+  "id": "sort-pair",
+  "title": "Sort two digits",
+  "category": "Arithmetic",
+  "file": "sort-pair.bf",
+  "input": "72",
+  "turbo": false,
+  "description": "Compares and swaps two digits into ascending order.",
+  "domain": "Exactly two ASCII digits 0–9. The output keeps both digits, including zero.",
+  "explanation": [
+   "The digits are turned into numbers and compared without destroying the operands.",
+   "If the first is greater or equal, a temporary register makes the swap possible."
+  ],
+  "memory": [
+   "0: first digit",
+   "1: second digit",
+   "3: swap temporary",
+   "5: comparison result"
+  ],
+  "cases": [
+   {
+    "input": "72",
+    "expected": "27"
+   },
+   {
+    "input": "00",
+    "expected": "00"
+   },
+   {
+    "input": "97",
+    "expected": "79"
+   },
+   {
+    "input": "70",
+    "expected": "07"
+   }
+  ]
+ },
+ {
+  "id": "calculator",
+  "title": "One-digit calculator",
+  "category": "Arithmetic",
+  "file": "calculator.bf",
+  "input": "2*3",
+  "turbo": false,
+  "description": "Parses an expression and computes +, − or × in Brainfuck.",
+  "domain": "Format a+b, a-b or a*b, with digits 0–9 and a result from 0–9. An unknown operator gives ?.",
+  "explanation": [
+   "The operator selects a BF branch. Multiplication uses repeated addition.",
+   "It is not a general expression parser: the domain is small and visible on purpose."
+  ],
+  "memory": [
+   "0: operand / result",
+   "1: ASCII operator",
+   "2: second operand",
+   "3–4: accumulation",
+   "6: operator recognised"
+  ],
+  "cases": [
+   {
+    "input": "2+3",
+    "expected": "5"
+   },
+   {
+    "input": "8-3",
+    "expected": "5"
+   },
+   {
+    "input": "2*3",
+    "expected": "6"
+   },
+   {
+    "input": "0*9",
+    "expected": "0"
+   },
+   {
+    "input": "1/2",
+    "expected": "?"
+   }
+  ]
+ },
+ {
+  "id": "rot13",
+  "title": "ROT13",
+  "category": "Text",
+  "file": "rot13.bf",
+  "input": "Hello, World!",
+  "turbo": false,
+  "description": "Transforms ASCII letters through a substitution table walked in BF.",
+  "domain": "Short texts without NUL. A–Z and a–z are rotated; other bytes are kept. The step budget limits the length.",
+  "explanation": [
+   "The program builds the table in memory at the start and looks up every byte in Brainfuck alone.",
+   "ROT13 is a reversible substitution, not cryptography. Non-ASCII UTF-8 is kept byte by byte."
+  ],
+  "memory": [
+   "0: input",
+   "1: output",
+   "2: normalised index",
+   "32+: table, counters and markers"
+  ],
+  "cases": [
+   {
+    "input": "Ab",
+    "expected": "No"
+   },
+   {
+    "input": "Nn",
+    "expected": "Aa"
+   },
+   {
+    "input": "!?",
+    "expected": "!?"
+   },
+   {
+    "input": "Zz",
+    "expected": "Mm"
+   }
+  ]
+ },
+ {
+  "id": "guess",
+  "title": "Guess the digit",
+  "category": "Games",
+  "file": "guess-en.bf",
+  "input": "1579",
+  "turbo": false,
+  "description": "A small text game with feedback on every guess.",
+  "domain": "Consecutive digits 0–9, without separators. The target in the BF source is 7. EOF ends the rounds.",
+  "explanation": [
+   "Brainfuck compares each digit with the target and picks the feedback: HIGHER, LOWER or CORRECT.",
+   "The target is visible in the source: this is an exercise in branching, not a contest with a hidden secret."
+  ],
+  "memory": [
+   "0: guess",
+   "1: target 7",
+   "2: comparison",
+   "14: printed text"
+  ],
+  "cases": [
+   {
+    "input": "5",
+    "expected": "HIGHER\n"
+   },
+   {
+    "input": "7",
+    "expected": "CORRECT\n"
+   },
+   {
+    "input": "9",
+    "expected": "LOWER\n"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "parity",
+  "title": "Odd or even?",
+  "category": "Arithmetic",
+  "file": "parity-en.bf",
+  "input": "9",
+  "turbo": false,
+  "description": "An alternating bit tracks the parity of a digit.",
+  "domain": "One ASCII digit 0–9; output EVEN or ODD.",
+  "explanation": [
+   "Each decrement flips a 0/1 flag.",
+   "Once the digit is used up, the flag selects the message."
+  ],
+  "memory": [
+   "0: counter",
+   "1: parity",
+   "14: text"
+  ],
+  "cases": [
+   {
+    "input": "0",
+    "expected": "EVEN"
+   },
+   {
+    "input": "2",
+    "expected": "EVEN"
+   },
+   {
+    "input": "7",
+    "expected": "ODD"
+   },
+   {
+    "input": "9",
+    "expected": "ODD"
+   }
+  ]
+ },
+ {
+  "id": "caesar",
+  "title": "Caesar +1",
+  "category": "Text",
+  "file": "caesar.bf",
+  "input": "xyz",
+  "turbo": false,
+  "description": "Shifts lower-case letters by one position, wrapping z → a.",
+  "domain": "Only ASCII letters a–z, until EOF. No NUL in the text.",
+  "explanation": [
+   "A comparison handles z separately, then the increment produces the next character.",
+   "It is an example of a BF filter, not a way to protect data."
+  ],
+  "memory": [
+   "0: character",
+   "16+: comparison temporaries"
+  ],
+  "cases": [
+   {
+    "input": "xyz",
+    "expected": "yza"
+   },
+   {
+    "input": "abc",
+    "expected": "bcd"
+   },
+   {
+    "input": "z",
+    "expected": "a"
+   },
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "hello",
+  "title": "Hello, World!",
+  "category": "Basics",
+  "file": "hello.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Nested loops build the ASCII values. A classic in just eight instructions.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Nested loops build the ASCII values. A classic in just eight instructions.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "Hello World!\n"
+   }
+  ]
+ },
+ {
+  "id": "echo",
+  "title": "Echo",
+  "category": "Basics",
+  "file": "echo.bf",
+  "input": "Hello, Brainfuck!",
+  "turbo": false,
+  "description": "Reads and prints every byte until EOF. Try text with accents too.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Reads and prints every byte until EOF. Try text with accents too.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "Hello, Brainfuck!",
+    "expected": "Hello, Brainfuck!"
+   }
+  ]
+ },
+ {
+  "id": "sum",
+  "title": "Add two digits",
+  "category": "Arithmetic",
+  "file": "sum.bf",
+  "input": "23",
+  "turbo": false,
+  "description": "Two ASCII digits in, their sum out. For a one-digit result: 2 + 3 → 5.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Two ASCII digits in, their sum out. For a one-digit result: 2 + 3 → 5.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "23",
+    "expected": "5"
+   }
+  ]
+ },
+ {
+  "id": "multiply",
+  "title": "Multiply",
+  "category": "Arithmetic",
+  "file": "multiply.bf",
+  "input": "23",
+  "turbo": false,
+  "description": "Repeated addition, with no multiplication operator. The product must fit in one digit.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Repeated addition, with no multiplication operator. The product must fit in one digit.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "23",
+    "expected": "6"
+   }
+  ]
+ },
+ {
+  "id": "reverse",
+  "title": "Mirror",
+  "category": "Basics",
+  "file": "reverse.bf",
+  "input": "brainfuck",
+  "turbo": false,
+  "description": "Stores the bytes on the tape, then reads them backwards. Use ASCII text: it reverses bytes, not Unicode characters.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Stores the bytes on the tape, then reads them backwards. Use ASCII text: it reverses bytes, not Unicode characters.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "kcufniarb"
+   }
+  ]
+ },
+ {
+  "id": "count",
+  "title": "Count bytes",
+  "category": "Arithmetic",
+  "file": "count.bf",
+  "input": "brainfuck",
+  "turbo": false,
+  "description": "A counter for texts of up to 9 bytes. Watch cell 1 grow.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "A counter for texts of up to 9 bytes. Watch cell 1 grow.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "9"
+   }
+  ]
+ },
+ {
+  "id": "upper",
+  "title": "Upper case",
+  "category": "Basics",
+  "file": "upper.bf",
+  "input": "brainfuck",
+  "turbo": false,
+  "description": "Turns lower-case a–z into A–Z by subtracting 32. This example accepts only a–z.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Turns lower-case a–z into A–Z by subtracting 32. This example accepts only a–z.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "brainfuck",
+    "expected": "BRAINFUCK"
+   }
+  ]
+ },
+ {
+  "id": "alphabet",
+  "title": "The alphabet",
+  "category": "Basics",
+  "file": "alphabet.bf",
+  "input": "",
+  "turbo": false,
+  "description": "From a to z: a simple exercise in incrementing and output.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "From a to z: a simple exercise in incrementing and output.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": "abcdefghijklmnopqrstuvwxyz"
+   }
+  ]
+ },
+ {
+  "id": "bytes",
+  "title": "All bytes",
+  "category": "Basics",
+  "file": "bytes.bf",
+  "input": "",
+  "turbo": false,
+  "description": "The values from 1 to 255, then overflow to 0. Switch the output to HEX.",
+  "domain": "No input; binary output 1–255.",
+  "explanation": [
+   "The values from 1 to 255, then overflow to 0. Switch the output to HEX.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": []
+ },
+ {
+  "id": "transfer",
+  "title": "Memory transfer",
+  "category": "Basics",
+  "file": "transfer.bf",
+  "input": "",
+  "turbo": false,
+  "description": "Moves the value 8 from cell 0 to cell 1. Run it step by step and watch the tape.",
+  "domain": "The sample input and the behaviour described on the program’s page.",
+  "explanation": [
+   "Moves the value 8 from cell 0 to cell 1. Run it step by step and watch the tape.",
+   "Open the source in the debugger and follow the pointer, cells and loops."
+  ],
+  "memory": [
+   "0: working cell",
+   "Neighbouring cells: counters or temporaries"
+  ],
+  "cases": [
+   {
+    "input": "",
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "terminal-echo",
+  "title": "Echo in conversation",
+  "category": "Terminal",
+  "file": "terminal-echo-en.bf",
+  "input": "Hello, 🧠",
+  "turbo": false,
+  "description": "Send text in several rounds; Brainfuck prints it at once.",
+  "domain": "UTF-8 text without NUL. EOF or NUL ends the echo. No automatic LF by default.",
+  "explanation": [
+   "The prompt is emitted by the . instructions in the BF file, then , waits for the next byte.",
+   "UTF-8 passes byte by byte; closing the stream writes zero and ends the loop."
+  ],
+  "memory": [
+   "0: byte read",
+   "14: prompt and final message"
+  ],
+  "cases": [
+   {
+    "input": "Hello, 🧠",
+    "expected": "UTF-8 echo. EOF to stop.\nHello, 🧠\nDone.\n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-decimal",
+  "title": "From digits to a byte",
+  "category": "Terminal",
+  "file": "terminal-decimal-en.bf",
+  "input": "007\n",
+  "turbo": false,
+  "description": "Parses and prints a full decimal number, entirely in BF.",
+  "domain": "1–3 ASCII digits, value 0–255, followed by LF or EOF. Spaces and CR are invalid.",
+  "explanation": [
+   "Each digit updates the value by multiplying by ten and adding, only after validation.",
+   "Overflow is rejected before the calculation. Printing splits hundreds, tens and units in BF."
+  ],
+  "memory": [
+   "0: character",
+   "1: value",
+   "2: validation",
+   "3: digits",
+   "33: stored value"
+  ],
+  "cases": [
+   {
+    "input": "007\n",
+    "expected": "Number (0..255): Value: 7\n"
+   },
+   {
+    "input": "255\n",
+    "expected": "Number (0..255): Value: 255\n"
+   },
+   {
+    "input": "256\n",
+    "expected": "Number (0..255): Invalid input.\n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-calculator",
+  "title": "Byte calculator",
+  "category": "Terminal",
+  "file": "terminal-calculator-en.bf",
+  "input": "255\n+\n1\n",
+  "turbo": false,
+  "description": "Answer three prompts in turn: A, operator and B.",
+  "domain": "A and B: 0–255, 1–3 ASCII digits. Operator: +, - or *. Each answer on its own LF line. The result is modulo 256.",
+  "explanation": [
+   "The three prompts, the choice of operator, the multiplication and the conversion to digits all run in BF.",
+   "Cells are bytes: 255 + 1 becomes 0, and 0 - 1 becomes 255. Invalid input stops the calculation."
+  ],
+  "memory": [
+   "32: A / result",
+   "33: operator",
+   "34: B",
+   "35: validation",
+   "0–3: multiplication"
+  ],
+  "cases": [
+   {
+    "input": "255\n+\n1\n",
+    "expected": "A (0..255): Operator (+ - *): B (0..255): Result mod 256: 0\n"
+   },
+   {
+    "input": "12\n*\n3\n",
+    "expected": "A (0..255): Operator (+ - *): B (0..255): Result mod 256: 36\n"
+   },
+   {
+    "input": "256\n",
+    "expected": "A (0..255): Invalid or incomplete input.\n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-bytes",
+  "title": "Which bytes make up the text?",
+  "category": "Terminal",
+  "file": "terminal-bytes-en.bf",
+  "input": "🧠",
+  "turbo": false,
+  "description": "See how UTF-8 text becomes decimal numbers, one for each byte.",
+  "domain": "Text without NUL; EOF or NUL ends the stream. Long texts may reach the step budget before the input limit.",
+  "explanation": [
+   "The browser encodes the text as UTF-8. The BF program converts each byte to decimal digits.",
+   "One character can take several bytes: 🧠 becomes 240 159 167 160."
+  ],
+  "memory": [
+   "32: stored byte",
+   "0: units",
+   "10: tens",
+   "11: hundreds",
+   "13: counter"
+  ],
+  "cases": [
+   {
+    "input": "🧠",
+    "expected": "UTF-8 text. EOF to stop.\n240 159 167 160 \n"
+   }
+  ]
+ },
+ {
+  "id": "terminal-guess",
+  "title": "Five guesses in BF",
+  "category": "Terminal",
+  "file": "terminal-guess-en.bf",
+  "input": "2\n100\n37\n",
+  "turbo": false,
+  "description": "A text game with numbers 0–255 and feedback after each guess.",
+  "domain": "At most five lines of 1–3 ASCII digits. The target in the BF source is 37. Invalid input uses up a guess; EOF/NUL ends the game.",
+  "explanation": [
+   "Brainfuck validates the line, compares the numbers and picks HIGHER, LOWER or CORRECT.",
+   "The target is visible and can be changed in the source. The game stops at a correct answer, EOF or five guesses."
+  ],
+  "memory": [
+   "32: guesses left",
+   "33: target 37",
+   "34: guess",
+   "35: validation",
+   "37: equality"
+  ],
+  "cases": [
+   {
+    "input": "37\n",
+    "expected": "Guess the number 0..255. You have 5 tries.\nNumber (0..255): CORRECT\nGame over.\n"
+   }
+  ]
+ }
+]

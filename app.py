@@ -30,6 +30,7 @@ from flask import (
     current_app,
     flash,
     g,
+    has_request_context,
     jsonify,
     redirect,
     render_template,
@@ -43,12 +44,22 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from bf_interpreter import run_bf
 from generate_login_bf import generate_login_bf
-from site_content import CONVENTIONS, FAQ, INSTRUCTIONS, PUBLIC_STUDIOS, RECIPES
+from site_content import (
+    CONVENTIONS,
+    FAQ,
+    INSTRUCTIONS,
+    LANGUAGES,
+    PUBLIC_STUDIOS,
+    RECIPES,
+    localized,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 CSRF_SESSION_KEY = "_csrf_token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-PUBLIC_PAGES = {"home", "lab", "program", *PUBLIC_STUDIOS}
+PUBLIC_PAGES = {
+    prefix + name for prefix in ("", "en_") for name in ("home", "lab", "program", *PUBLIC_STUDIOS)
+}
 STATIC_ENDPOINTS = {"static", "asset"}
 CONTENT_SECURITY_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; "
@@ -220,6 +231,8 @@ def create_app(config_overrides=None):
     register_error_handlers(app)
     register_routes(app)
     app.jinja_env.globals["csrf_token"] = csrf_token
+    app.jinja_env.globals["language_links"] = language_links
+    app.jinja_env.globals["languages"] = LANGUAGES
     return app
 
 
@@ -316,78 +329,70 @@ def register_hooks(app):
         return response
 
 
+def page_language():
+    return "en" if has_request_context() and request.path.startswith("/en/") else "ro"
+
+
+def render_page(template, **context):
+    """Render a public template in the language selected by the address."""
+    language = page_language()
+    folder = "" if language == "ro" else language + "/"
+    return render_template(folder + template, **localized(context, language))
+
+
+def error_page(title, message):
+    return render_page("error.html", title=title, message=message)
+
+
+def language_links():
+    """The same public page in every language, for the switch and for search engines."""
+    if request.endpoint not in PUBLIC_PAGES:
+        return {}
+    path = request.path.removeprefix("/en")
+    return {"ro": path, "en": "/en" + path}
+
+
 def register_error_handlers(app):
     @app.errorhandler(404)
     def not_found(_error):
-        return render_template(
-            "error.html",
-            title="Pagina nu există",
-            message="Adresa a fost mutată sau scrisă greșit.",
-        ), 404
+        return error_page("Pagina nu există", "Adresa a fost mutată sau scrisă greșit."), 404
 
     @app.errorhandler(400)
     def bad_request(_error):
         if isinstance(_error, SecurityError):
             return Response("Invalid host", status=400, mimetype="text/plain")
-        return (
-            render_template(
-                "error.html",
-                title="Cerere invalidă",
-                message="Formularul a expirat sau cererea nu a putut fi validată.",
-            ),
-            400,
-        )
+        return error_page(
+            "Cerere invalidă", "Formularul a expirat sau cererea nu a putut fi validată."
+        ), 400
 
     @app.errorhandler(403)
     def forbidden(_error):
-        return render_template(
-            "error.html",
-            title="Cerere respinsă",
-            message="Formularul trebuie trimis chiar din această aplicație.",
+        return error_page(
+            "Cerere respinsă", "Formularul trebuie trimis chiar din această aplicație."
         ), 403
 
     @app.errorhandler(405)
     def method_not_allowed(error):
-        body = render_template(
-            "error.html",
-            title="Metodă nepermisă",
-            message="Această adresă nu acceptă operația cerută.",
-        )
+        body = error_page("Metodă nepermisă", "Această adresă nu acceptă operația cerută.")
         return body, 405, {"Allow": ", ".join(sorted(error.valid_methods or []))}
 
     @app.errorhandler(413)
     def payload_too_large(_error):
-        return (
-            render_template(
-                "error.html",
-                title="Input prea mare",
-                message="Textul trimis depășește limita acceptată de aplicație.",
-            ),
-            413,
-        )
+        return error_page(
+            "Input prea mare", "Textul trimis depășește limita acceptată de aplicație."
+        ), 413
 
     @app.errorhandler(429)
     def too_many_requests(_error):
-        return (
-            render_template(
-                "error.html",
-                title="Prea multe încercări",
-                message="Ai făcut prea multe cereri într-un interval scurt. Reîncearcă mai târziu.",
-            ),
-            429,
-        )
+        return error_page(
+            "Prea multe încercări",
+            "Ai făcut prea multe cereri într-un interval scurt. Reîncearcă mai târziu.",
+        ), 429
 
     @app.errorhandler(500)
     def internal_error(error):
         current_app.logger.exception("unhandled application error", exc_info=error)
-        return (
-            render_template(
-                "error.html",
-                title="Eroare internă",
-                message="Aplicația a întâmpinat o problemă temporară.",
-            ),
-            500,
-        )
+        return error_page("Eroare internă", "Aplicația a întâmpinat o problemă temporară."), 500
 
 
 def login_required(view):
@@ -567,24 +572,31 @@ def register_assets(app):
     @app.route("/sw.js")
     def service_worker():
         pages = ["/", "/lab", *("/" + name for name in app.jinja_env.globals["studio_pages"])]
+        pages += ["/en" + path for path in pages]
         folder = Path(app.static_folder)
         files = sorted(
             path.relative_to(folder).as_posix()
             for path in folder.rglob("*")
             if path.suffix in {".bf", ".css", ".js", ".mjs"} and path.name != "sw.js"
         )
-        settings = {"version": version, "pages": sorted(pages), "files": files}
+        english = [name for name in files if name.startswith("en/") or name.endswith("-en.bf")]
+        settings = {
+            "version": version,
+            "pages": sorted(pages),
+            "files": [name for name in files if name not in english],
+            "english": english,
+        }
         source = (folder / "sw.js").read_text(encoding="utf-8")
         return Response(
             f"const SETTINGS = {json.dumps(settings)};\n{source}", mimetype="text/javascript"
         )
 
     @app.route("/offline")
+    @app.route("/en/offline", endpoint="en_offline")
     def offline():
-        return render_template(
-            "error.html",
-            title="Ești offline",
-            message="Pagina aceasta nu a fost încă vizitată pe dispozitivul tău. "
+        return error_page(
+            "Ești offline",
+            "Pagina aceasta nu a fost încă vizitată pe dispozitivul tău. "
             "Paginile deja deschise și programele lor merg și fără internet.",
         )
 
@@ -592,34 +604,77 @@ def register_assets(app):
 def code_link(code):
     """Fragment link understood by the lab; the code never reaches the server."""
     payload = json.dumps({"v": 1, "code": code}, separators=(",", ":")).encode()
-    return "/lab#code=" + base64.urlsafe_b64encode(payload).decode().rstrip("=")
+    prefix = "" if page_language() == "ro" else "/en"
+    return prefix + "/lab#code=" + base64.urlsafe_b64encode(payload).decode().rstrip("=")
 
 
 def register_routes(app):
     # Generated by tools/build_programs.mjs from the browser's own library data.
     programs = {
-        program["id"]: program
-        for program in json.loads((BASE_DIR / "data/programs.json").read_text(encoding="utf-8"))
+        language: {
+            program["id"]: program
+            for program in json.loads((BASE_DIR / "data" / name).read_text(encoding="utf-8"))
+        }
+        for language, name in (("ro", "programs.json"), ("en", "programs.en.json"))
     }
     app.jinja_env.globals["code_link"] = code_link
-    page_data = {
-        "library": {"programs": programs.values()},
-        "reference": {
-            "instructions": INSTRUCTIONS,
-            "recipes": RECIPES,
-            "conventions": CONVENTIONS,
-        },
-    }
 
     def studio_page(name):
         title, description, group = PUBLIC_STUDIOS[name]
-        return render_template(
+        context = {}
+        if name == "library":
+            context = {"programs": list(programs[page_language()].values())}
+        elif name == "reference":
+            context = {
+                "instructions": INSTRUCTIONS,
+                "recipes": RECIPES,
+                "conventions": CONVENTIONS,
+            }
+        return render_page(
             name + ".html",
-            **page_data.get(name, {}),
+            **context,
             page_title=title,
             page_description=description,
             page_group=group,
-            page_path="/" + name,
+            page_path=request.path,
+        )
+
+    def program(name):
+        available_programs = programs[page_language()]
+        if name not in available_programs:
+            abort(404)
+        item = available_programs[name]
+        related = [
+            other
+            for other in available_programs.values()
+            if other["category"] == item["category"] and other is not item
+        ]
+        return render_page(
+            "program.html",
+            program=item,
+            related=related[:6],
+            source=(BASE_DIR / "static/programs" / item["file"]).read_text().strip(),
+            page_title=item["title"] + localized(" în Brainfuck", page_language()),
+            page_description=item["description"],
+            page_path=request.path,
+        )
+
+    def home():
+        faq = localized(FAQ, page_language())
+        entities = [
+            {
+                "@type": "Question",
+                "name": question,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            }
+            for question, answer in faq
+        ]
+        return render_page("home.html", instructions=INSTRUCTIONS, faq=faq, faq_entities=entities)
+
+    def lab():
+        return render_page(
+            "lab.html",
+            default_source=(BASE_DIR / "static/programs/hello.bf").read_text(),
         )
 
     # Public educational pages contain no task queries or submitted program execution.
@@ -627,28 +682,12 @@ def register_routes(app):
         name for name in PUBLIC_STUDIOS if (BASE_DIR / "templates" / (name + ".html")).is_file()
     }
     app.jinja_env.globals["studio_pages"] = available
-    for name in available:
-        app.add_url_rule("/" + name, name, lambda name=name: studio_page(name))
-
-    @app.route("/programs/<name>")
-    def program(name):
-        if name not in programs:
-            abort(404)
-        item = programs[name]
-        related = [
-            other
-            for other in programs.values()
-            if other["category"] == item["category"] and other is not item
-        ]
-        return render_template(
-            "program.html",
-            program=item,
-            related=related[:6],
-            source=(BASE_DIR / "static/programs" / item["file"]).read_text().strip(),
-            page_title=item["title"] + " în Brainfuck",
-            page_description=item["description"],
-            page_path="/programs/" + name,
-        )
+    for path, prefix in (("", ""), ("/en", "en_")):
+        app.add_url_rule(path + "/", prefix + "home", home)
+        app.add_url_rule(path + "/lab", prefix + "lab", lab)
+        app.add_url_rule(path + "/programs/<name>", prefix + "program", program)
+        for name in available:
+            app.add_url_rule(path + "/" + name, prefix + name, lambda name=name: studio_page(name))
 
     @app.route("/robots.txt")
     def robots():
@@ -661,41 +700,25 @@ def register_routes(app):
 
     @app.route("/sitemap.xml")
     def sitemap():
+        site = "https://brainfuck.micutu.com"
+        paths = ["/", "/lab", *("/" + name for name in sorted(available))]
+        paths += ["/programs/" + name for name in programs["ro"]]
+        entries = []
+        for path in paths:
+            links = "".join(
+                f'<xhtml:link rel="alternate" hreflang="{code}" href="{site}{target}"/>'
+                for code, target in (
+                    ("ro", path),
+                    ("en", "/en" + path),
+                    ("x-default", "/en" + path),
+                )
+            )
+            entries += [f"<url><loc>{site}{url}</loc>{links}</url>" for url in (path, "/en" + path)]
         return Response(
             '<?xml version="1.0" encoding="UTF-8"?>'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            + "".join(
-                f"<url><loc>https://brainfuck.micutu.com/{name}</loc></url>"
-                for name in [
-                    "",
-                    "lab",
-                    *sorted(available),
-                    *("programs/" + program for program in programs),
-                ]
-            )
-            + "</urlset>",
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(entries) + "</urlset>",
             mimetype="application/xml",
-        )
-
-    @app.route("/")
-    def home():
-        entities = [
-            {
-                "@type": "Question",
-                "name": question,
-                "acceptedAnswer": {"@type": "Answer", "text": answer},
-            }
-            for question, answer in FAQ
-        ]
-        return render_template(
-            "home.html", instructions=INSTRUCTIONS, faq=FAQ, faq_entities=entities
-        )
-
-    @app.route("/lab")
-    def lab():
-        return render_template(
-            "lab.html",
-            default_source=(BASE_DIR / "static/programs/hello.bf").read_text(),
         )
 
     @app.route("/healthz")

@@ -1,0 +1,67 @@
+{%- set primary_nav = [
+    ('/en/lab', 'Lab', true),
+    ('/en/academy', 'Lessons', 'academy' in studio_pages),
+    ('/en/challenges', 'Challenges', 'challenges' in studio_pages),
+    ('/en/arcade', 'Games', 'arcade' in studio_pages),
+    ('/en/library', 'Programs', 'library' in studio_pages),
+] -%}
+{%- set tool_nav = [
+    ('convert', 'Converter', 'Text to BF, BF to C, Python or Ook!'),
+    ('music', 'Music', 'Programs that sing'),
+    ('graphics', 'Pixels and animation', 'Bytes that become pictures'),
+    ('terminal', 'Terminal', 'Programs that answer back'),
+    ('optimize', 'Optimizer', 'Shorten and compare programs'),
+    ('self', 'Brainfuck in Brainfuck', 'An interpreter written in itself'),
+    ('reference', 'Reference', 'The whole language, with recipes'),
+    ('progress', 'Your progress', 'Achievements and export'),
+] -%}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Brainfuck Lab{% endblock %}</title>
+    <meta name="theme-color" content="#ffb3c1">
+    {% block metadata %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+    {% for code, path in language_links().items() %}<link rel="alternate" hreflang="{{ code }}" href="https://brainfuck.micutu.com{{ path }}">
+    {% if code == 'en' %}<link rel="alternate" hreflang="x-default" href="https://brainfuck.micutu.com{{ path }}">{% endif %}
+    {% endfor %}
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('icon-192.png') }}">
+    <link rel="manifest" href="{{ asset('en/manifest.webmanifest') }}">
+    <link rel="preload" href="{{ asset('fonts/onest-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/unbounded-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    <script src="{{ asset('theme.js') }}"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+        <a href="/en/" class="brand"><span class="brand-symbol" aria-hidden="true">[+]</span><span>brainfuck lab</span></a>
+        <nav class="header-nav" id="site-nav" aria-label="Main navigation">
+            {% for path, label, enabled in primary_nav if enabled %}<a href="{{ path }}"{% if request.path == path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+            <details class="nav-group"><summary>Tools</summary><div class="nav-panel">{% for name, label, hint in tool_nav if name in studio_pages %}<a href="/en/{{ name }}"{% if request.path == '/en/' + name %} aria-current="page"{% endif %}>{{ label }}<small>{{ hint }}</small></a>{% endfor %}</div></details>
+            {% if session.get('logged_in') %}<a href="/tasks"{% if request.path == '/tasks' %} aria-current="page"{% endif %}>Tasks</a>
+            <form action="{{ url_for('logout') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost-button" type="submit">Sign out</button></form>{% endif %}
+        </nav>
+        {% for code, path in language_links().items() if not request.path == path %}<a class="icon-button language-link" href="{{ path }}" hreflang="{{ code }}" lang="{{ code }}" aria-label="{{ languages[code] }}">{{ code|upper }}</a>{% endfor %}
+        <button type="button" id="theme-toggle" class="icon-button" aria-label="Switch theme">☾</button>
+        <a class="menu-toggle button-link ghost-button" id="menu-toggle" href="#footer-nav" role="button" aria-controls="site-nav">Menu</a>
+    </div>
+</header>
+<main id="main">{% block main %}<div class="wrap">{% block content %}{% endblock %}</div>{% endblock %}</main>
+<footer class="site-footer" id="footer-nav">
+    <div class="wrap footer-inner">
+        <div class="footer-about"><h2>Brainfuck Lab</h2><p>A free lab for the smallest programming language that can compute anything. Programs run in your browser.</p></div>
+        <nav aria-label="Learn and play"><h2>Learn and play</h2><ul>{% for path, label, enabled in primary_nav if enabled %}<li><a href="{{ path }}">{{ label }}</a></li>{% endfor %}</ul></nav>
+        <nav aria-label="Tools"><h2>Tools</h2><ul>{% for name, label, hint in tool_nav[:5] if name in studio_pages %}<li><a href="/en/{{ name }}">{{ label }}</a></li>{% endfor %}</ul></nav>
+        <nav aria-label="More"><h2>More</h2><ul>{% for name, label, hint in tool_nav[5:] if name in studio_pages %}<li><a href="/en/{{ name }}">{{ label }}</a></li>{% endfor %}<li><a href="/tasks" rel="nofollow">Private tasks</a></li></ul></nav>
+    </div>
+    <div class="wrap footer-mark" aria-hidden="true">++++[&gt;++++&lt;-]&gt;.&lt;+[,.]--&gt;&gt;</div>
+</footer>
+<script type="module" src="{{ asset('en/site.mjs') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

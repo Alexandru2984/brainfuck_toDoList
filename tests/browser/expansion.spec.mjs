@@ -82,7 +82,7 @@ test("algorithm library executes actual BF and opens large sources in the debugg
     6000,
   );
 });
-for (const path of [
+const pages = [
   "/",
   "/lab",
   "/academy",
@@ -98,7 +98,8 @@ for (const path of [
   "/terminal",
   "/reference",
   "/progress",
-]) {
+];
+for (const path of [...pages, ...pages.map((page) => "/en" + page)]) {
   test(`${path} keeps visible controls inside every viewport`, async ({
     page,
   }) => {
@@ -116,6 +117,11 @@ for (const path of [
         await page.evaluate(() => document.documentElement.scrollWidth),
         `${path} overflow at ${width}`,
       ).toBeLessThanOrEqual(width + 1);
+      // The header keeps a margin on both sides, in both languages.
+      const header = await page
+        .locator(".header-inner > :visible")
+        .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
+      expect(Math.max(...header)).toBeLessThanOrEqual(width - 8);
       const primary = page
         .locator("main .primary-button:visible, main .recipes a:visible")
         .first();

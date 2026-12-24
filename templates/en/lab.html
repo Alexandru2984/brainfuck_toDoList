@@ -1,0 +1,61 @@
+{% extends 'en/base.html' %}
+{% block title %}Online Brainfuck editor with a debugger · Brainfuck Lab{% endblock %}
+{% block metadata %}
+<meta name="description" content="Online Brainfuck editor with a debugger that steps forwards and backwards, visible memory, breakpoints and an execution profile. Free, no account.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://brainfuck.micutu.com/en/lab">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Brainfuck Lab">
+<meta property="og:title" content="Online Brainfuck editor with a debugger">
+<meta property="og:description" content="Run it, step back through it and watch the memory. Right in your browser.">
+<meta property="og:url" content="https://brainfuck.micutu.com/en/lab">
+<meta property="og:image" content="https://brainfuck.micutu.com/static/og-card-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brainfuck Lab">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('editor.css') }}"><link rel="stylesheet" href="{{ asset('lab.css') }}">{% endblock %}
+{% block content %}
+<section id="playground" class="playground" aria-labelledby="playground-title">
+    <div class="lab-heading"><h1 id="playground-title">Brainfuck lab</h1><p>Write, run and follow every step. Your code and input stay in the browser.</p></div>
+    <noscript><p class="error-message">The editor needs JavaScript. You can download the .bf examples and run them in a local interpreter.</p></noscript>
+    <div class="lab-grid">
+        <div class="editor-panel">
+            <div class="editor-heading"><strong id="example-title">Hello, World!</strong><span id="instruction-count">0 instructions</span></div>
+            <p id="example-description" class="example-description">Nested loops build the ASCII values. A classic in just eight instructions.</p>
+            <div class="code-surface"><textarea id="code" aria-label="Brainfuck code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft" maxlength="20000">{{ default_source }}</textarea></div>
+            <div class="execution-toolbar"><button id="run" class="primary-button" type="button">▶ Run</button><button id="pause" class="ghost-button" type="button" disabled>Pause</button><button id="step" class="ghost-button" type="button">Step →</button><button id="back" class="ghost-button" type="button" aria-label="← Step back" disabled>← Step</button><button id="reset" class="ghost-button" type="button">Reset</button><div class="toolbar-end"><button id="share" class="ghost-button" type="button">Share</button><label class="speed-label"><span class="sr-only">Speed</span><select id="speed" aria-label="Speed"><option value="10000">Normal</option><option value="1">Step by step</option><option value="turbo">Turbo</option></select></label></div></div>
+            <p id="run-status" class="run-status" role="status" aria-live="polite">Ready. Try your first program.</p>
+        </div>
+        <div class="io-grid">
+            <section class="io-panel"><div class="io-heading"><h2>Output</h2><div class="output-tools"><label class="sr-only" for="output-mode">Output format</label><select id="output-mode"><option value="text">UTF-8 text</option><option value="hex">HEX</option></select><button id="download-output" class="icon-button" type="button" aria-label="Download the output bytes" title="Download output.bin">↓</button></div></div><pre id="output" tabindex="0" aria-label="Output text">The program’s output will appear here.</pre><pre id="hex-output" tabindex="0" aria-label="Hexadecimal output" hidden></pre><p id="output-truncated" class="field-hint" hidden>Preview limited to 8,192 bytes. Download the full output.</p></section>
+            <section class="io-panel"><div class="io-heading"><h2><label for="stdin">Input</label></h2></div><textarea id="stdin" placeholder="What the , instruction reads" maxlength="4096" spellcheck="false"></textarea></section>
+        </div>
+        <section class="memory-panel" aria-label="Debugger and memory tape">
+            <div class="memory-heading"><h2>Memory</h2><span id="pc-label" title="Current instruction">0 / 0</span></div>
+            <div id="memory" class="memory-tape"><p class="field-hint">Run or take a step to see the cells around the pointer.</p></div>
+            <code id="trace" class="trace" aria-label="Instructions around the current position"></code>
+            <p id="step-explanation" class="step-explanation" role="status">Take a step to see what changed.</p>
+            <div class="history-controls"><label for="timeline">Timeline</label><input id="timeline" type="range" min="0" max="0" value="0" disabled><span id="history-label">0 / 0</span></div>
+            <dl class="execution-metrics"><div><dt>Steps</dt><dd id="metric-steps">0</dd></div><div><dt>Pointer</dt><dd id="metric-pointer">0</dd></div><div><dt>Output bytes</dt><dd id="metric-output">0</dd></div><div><dt>Milliseconds</dt><dd id="metric-time">0</dd></div></dl>
+        </section>
+    </div>
+    <div class="lab-drawers">
+        <details class="drawer example-panel" open><summary>Examples</summary><div id="example-list" class="example-list"></div><p class="field-hint">More in the <a href="/en/library">program library</a>.</p></details>
+        <details class="drawer" id="file-drawer"><summary>File and local draft</summary><div class="drawer-actions"><label class="file-import button-link ghost-button">Import .bf<input type="file" id="import-code" accept=".bf,.b,text/plain" class="sr-only"></label><button id="download-code" class="ghost-button" type="button">Download .bf</button><button id="compact" class="ghost-button" type="button">Compact</button></div><p id="source-size" class="field-hint">0 / 20,000 characters</p><label class="draft-label"><input id="save-draft" type="checkbox"> Save the code on this device</label><p class="field-hint">Optional. Input is not saved. Avoid drafts on shared devices.</p><button id="clear-draft" class="ghost-button" type="button">Delete local draft</button></details>
+        <details class="drawer debug-options"><summary>Breakpoints</summary><div class="breakpoint-controls"><label for="breakpoint">Instruction (from 0)</label><input id="breakpoint" type="number" min="0" max="19999" placeholder="12"><button id="add-breakpoint" class="ghost-button" type="button">Add / remove</button><button id="breakpoint-here" class="ghost-button" type="button">At cursor</button><button id="clear-breakpoints" class="ghost-button" type="button">Clear</button></div><p id="breakpoint-list" class="field-hint">No breakpoints</p></details>
+        <details class="drawer profiler"><summary>Execution profile</summary>
+            <p id="profile-summary" class="helper-text">Run a program to see its profile.</p>
+            <div class="profiler-grid"><section><h3>Frequent instructions</h3><ol id="profile-instructions"></ol></section><section><h3>Expensive loops</h3><ol id="profile-loops"></ol><p class="field-hint">Nested loops overlap, so their totals do not add up.</p></section><section><h3>Operations</h3><ul id="profile-operations"></ul></section></div>
+            <h3>Most accessed cells</h3><div id="profile-cells" class="heatmap"></div>
+            <a href="/en/optimize">Compare two programs and explore optimizations</a>
+        </details>
+    </div>
+    <p class="limits-note">Ctrl or ⌘ + Enter runs, F10 takes one step. The last 20,000 steps can be undone. Limits: 2 million steps, 20,000 characters, 4,096 input bytes, 64 KiB output, 10 seconds. Turbo compiles loops and handles billions of steps, without history, breakpoints or a profile.</p>
+</section>
+<section id="challenges" class="challenge-section" aria-labelledby="challenges-title"><div class="section-heading"><h2 id="challenges-title">From “A” to “aha!”</h2><span id="challenge-progress">0 / 20 solved</span></div><div class="challenge-card"><div><label for="challenge-select">Choose a challenge</label><select id="challenge-select"></select><p id="challenge-prompt"></p><details id="challenge-hint-details"><summary>I need a hint</summary><p id="challenge-hint" class="helper-text"></p></details></div><div class="challenge-actions"><button id="load-challenge" class="ghost-button" type="button">Start in the editor</button><button id="verify-challenge" class="primary-button" type="button">Check solution</button><span class="field-hint">Checks the current program with several inputs. Progress is saved locally.</span></div><div id="test-results" role="status" aria-live="polite"></div></div></section>
+<dialog id="share-dialog" class="share-dialog"><h2>Link to your program</h2><p id="share-message">The link contains only the code, without input.</p><label for="share-url" class="sr-only">Program link</label><input id="share-url" type="text" readonly><p class="field-hint">The code lives in the URL fragment, not in a database. Do not put secrets in shared programs.</p><button id="close-share" class="primary-button" type="button">Done</button></dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('en/lab.mjs') }}"></script>{% endblock %}

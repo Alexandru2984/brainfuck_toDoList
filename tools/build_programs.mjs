@@ -1,7 +1,7 @@
 /** Export library metadata for the server-rendered program pages. */
 import { writeFileSync } from "node:fs";
-import { library } from "../static/library-data.mjs";
-export function build() {
+import { library as romanian } from "../static/library-data.mjs";
+export function build(library = romanian) {
   return (
     JSON.stringify(
       library.map((program) => ({

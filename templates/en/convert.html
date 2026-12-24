@@ -1,0 +1,14 @@
+{% extends 'en/public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('convert.css') }}">{% endblock %}
+{% block studio_content %}
+<section class="convert-pair convert-text" aria-labelledby="text-title">
+    <div><h2 id="text-title">Text to Brainfuck</h2><label for="text-input">Your text</label><textarea id="text-input" rows="4" maxlength="2000" spellcheck="false">Hello, world!</textarea><p class="studio-note">Up to 2,000 bytes. Accents and emoji work. The text stays in your browser.</p></div>
+    <div><div class="convert-head"><h3>The program</h3><p id="text-status" role="status"></p></div><pre id="text-output" class="convert-output" tabindex="0" aria-label="Generated Brainfuck program"></pre><div class="studio-actions"><button id="text-copy" class="primary-button" type="button">Copy</button><button id="text-download" class="ghost-button" type="button">Download .bf</button><a id="text-lab" class="button-link ghost-button" href="/en/lab">Open in the lab</a></div></div>
+</section>
+<section class="convert-pair" aria-labelledby="code-title">
+    <div><h2 id="code-title">Translate a program</h2><label for="code-input">A Brainfuck, Ook!, Blub, Trollscript or emoji program</label><textarea id="code-input" class="studio-code" data-plain rows="9" maxlength="200000" spellcheck="false" autocapitalize="off">++++++++[>++++++++<-]>+.  prints A</textarea><p id="code-detected" class="studio-note"></p></div>
+    <div><div class="convert-head"><label for="code-target">Translate to</label><select id="code-target"><optgroup label="Limbaje"><option value="c">C</option><option value="python">Python</option><option value="javascript">JavaScript (Node)</option><option value="rust">Rust</option><option value="go">Go</option></optgroup><optgroup label="Dialecte"><option value="bf">Brainfuck without comments</option><option value="ook">Ook!</option><option value="blub">Blub</option><option value="troll">Trollscript</option><option value="emoji">Emoji</option></optgroup></select></div><pre id="code-output" class="convert-output" tabindex="0" aria-label="Translated program"></pre><p id="code-status" role="status" class="studio-note"></p><div class="studio-actions"><button id="code-copy" class="primary-button" type="button">Copy</button><button id="code-download" class="ghost-button" type="button">Download file</button></div></div>
+</section>
+<section class="convert-notes"><h2>How it shortens the program</h2><p>One loop prepares a few cells with values close to your letters: one for capitals, one for lower case, one for spaces. Each letter then starts from the nearest cell.</p><p>The converter tries thousands of combinations and keeps the shortest one it finds. Before showing it to you, it runs the program and compares the output with your text, byte by byte.</p></section>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/convert-page.mjs') }}"></script>{% endblock %}

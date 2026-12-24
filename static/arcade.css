@@ -165,12 +165,12 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: clamp(4px, 2vw, 8px);
 }
 .word span {
   display: grid;
   place-items: center;
-  width: clamp(34px, 9vw, 62px);
+  width: clamp(28px, 9vw, 62px);
   aspect-ratio: 0.82;
   border-bottom: 5px solid var(--op-loop);
   font: 700 clamp(24px, 6vw, 42px) / 1 var(--display);

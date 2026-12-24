@@ -1,5 +1,10 @@
 """Public copy shared by templates, metadata and structured data."""
 
+import json
+from pathlib import Path
+
+LANGUAGES = {"ro": "Română", "en": "English"}
+
 PUBLIC_STUDIOS = {
     "academy": (
         "Lecții ghidate de Brainfuck",
@@ -207,3 +212,22 @@ CONVENTIONS = [
     ("Text", "Un caracter pe octet", "UTF-8: ș are 2 octeți, 🧠 are 4"),
     ("Alte caractere", "Comentarii, se ignoră", "Comentarii, se ignoră"),
 ]
+
+
+# The same catalogue produces the English templates and browser modules.
+MESSAGES = json.loads((Path(__file__).parent / "i18n/en.json").read_text(encoding="utf-8"))[
+    "messages"
+]
+
+
+def localized(value, language):
+    """Translate every known string of a nested structure; keys are identifiers."""
+    if language == "ro":
+        return value
+    if isinstance(value, str):
+        return MESSAGES.get(value, value)
+    if isinstance(value, dict):
+        return {key: localized(item, language) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(localized(item, language) for item in value)
+    return value

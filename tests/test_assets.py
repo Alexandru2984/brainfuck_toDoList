@@ -69,7 +69,10 @@ class AssetTests(BaseAppTest):
         self.assertIn("bf-worker.mjs", settings["files"])
         self.assertIn("programs/arcade-snake.bf", settings["files"])
         self.assertNotIn("sw.js", settings["files"])
-        for name in settings["files"]:
+        self.assertIn("en/lab.mjs", settings["english"])
+        self.assertIn("programs/arcade-snake-en.bf", settings["english"])
+        self.assertFalse(set(settings["english"]) & set(settings["files"]))
+        for name in settings["files"] + settings["english"]:
             with self.client.get(f"/assets/{settings['version']}/{name}") as asset:
                 self.assertEqual(asset.status_code, 200, name)
                 self.assertTrue(asset.mimetype.startswith("text/"), name)

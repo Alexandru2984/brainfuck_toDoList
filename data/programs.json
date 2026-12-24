@@ -326,7 +326,7 @@
   "title": "Numără vocalele",
   "category": "Text",
   "file": "vowels.bf",
-  "input": "Laborator Brainfuck",
+  "input": "Programe in Brainfuck",
   "turbo": true,
   "description": "Compară fiecare literă cu a, e, i, o, u și ține scorul.",
   "domain": "Text ASCII fără NUL, cu cel mult 255 de vocale. Literele cu diacritice nu se numără.",
@@ -339,7 +339,7 @@
   ],
   "cases": [
    {
-    "input": "Laborator Brainfuck",
+    "input": "Programe in Brainfuck",
     "expected": "7"
    },
    {

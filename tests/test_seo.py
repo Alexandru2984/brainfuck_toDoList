@@ -16,7 +16,7 @@ class SeoTests(BaseAppTest):
 
     def test_every_indexed_page_has_unique_complete_metadata(self):
         pages = self.pages()
-        self.assertGreaterEqual(len(pages), 54)
+        self.assertGreaterEqual(len(pages), 108)
         self.assertEqual(len(pages), len(set(pages)))
         titles, descriptions = {}, {}
         for path in pages:
@@ -37,7 +37,47 @@ class SeoTests(BaseAppTest):
                 self.assertEqual(len(re.findall(r"<h1[ >]", page)), 1)
                 self.assertIn(f'<link rel="canonical" href="{ORIGIN}{path}">', page)
                 self.assertIn('property="og:image"', page)
-                self.assertIn('<html lang="ro"', page)
+                language = "en" if path.startswith("/en/") else "ro"
+                self.assertIn(f'<html lang="{language}"', page)
+                romanian = path.removeprefix("/en")
+                alternates = dict(
+                    re.findall(r'<link rel="alternate" hreflang="(.*?)" href="(.*?)">', page)
+                )
+                self.assertEqual(
+                    alternates,
+                    {
+                        "ro": ORIGIN + romanian,
+                        "en": ORIGIN + "/en" + romanian,
+                        "x-default": ORIGIN + "/en" + romanian,
+                    },
+                )
+                self.assertIn(alternates["en"].removeprefix(ORIGIN), pages)
+
+    def test_english_pages_are_translated_and_stay_in_english(self):
+        for path in self.pages():
+            if not path.startswith("/en/"):
+                continue
+            with self.subTest(page=path):
+                page = self.client.get(path).get_data(as_text=True)
+                self.assertNotRegex(page.replace("Română", ""), "[ăâîșțĂÂÎȘȚ„]")
+                links = set(re.findall(r'<a [^>]*href="(/[^"]*)"', page))
+                switch = path.removeprefix("/en")
+                outside = {
+                    link
+                    for link in links - {switch, "/tasks"}
+                    if not link.startswith(("/en/", "/static/", "/assets/"))
+                }
+                self.assertEqual(outside, set())
+        for path, status, text in (
+            ("/en/missing", 404, "Page not found"),
+            ("/en/programs/missing", 404, "Page not found"),
+            ("/en/offline", 200, "You are offline"),
+            ("/missing", 404, "Pagina nu există"),
+        ):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, status)
+            self.assertIn(text, response.get_data(as_text=True))
+        self.assertEqual(self.client.get("/en").status_code, 308)
 
     def test_internal_links_from_public_pages_resolve(self):
         found = set()

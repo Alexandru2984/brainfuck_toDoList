@@ -1,6 +1,6 @@
 /** The only place that may turn a string into executable script URLs. */
 const allowed =
-  /^\/(?:sw\.js|(?:static|assets\/[0-9a-f]+)\/[a-z-]+-worker\.mjs)$/;
+  /^\/(?:sw\.js|(?:static|assets\/[0-9a-f]+)\/(?:en\/)?[a-z-]+-worker\.mjs)$/;
 const check = (value) => {
   const url = new URL(value, location.origin);
   if (url.origin !== location.origin || !allowed.test(url.pathname))

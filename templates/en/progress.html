@@ -1,0 +1,10 @@
+{% extends 'en/public.html' %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('progress.css') }}">{% endblock %}
+{% block studio_content %}
+<dl class="totals"><div class="total-move"><dt>Lessons</dt><dd id="progress-lessons">0 / 12</dd></div><div class="total-math"><dt>Challenges</dt><dd id="progress-challenges">0 / 20</dd></div><div class="total-io"><dt>Days in a row</dt><dd id="progress-streak">0</dd></div><div class="total-loop"><dt>Games won</dt><dd id="progress-wins">0</dd></div></dl>
+<p id="progress-streak-note" class="studio-note">Solve the daily challenge to start a streak.</p>
+<section aria-labelledby="achievements-title"><h2 id="achievements-title">Achievements</h2><ul id="progress-achievements" class="achievements"></ul></section>
+<section class="progress-data" aria-labelledby="data-title"><h2 id="data-title">Move your progress to another device</h2><p>There are no accounts, so everything lives in this browser. Download a file and import it elsewhere. It holds only results, not your code.</p><div class="studio-actions"><button id="progress-export" class="primary-button" type="button">Export</button><label class="file-import button-link ghost-button">Import<input id="progress-import" class="sr-only" type="file" accept=".json,application/json"></label><button id="progress-reset" class="ghost-button" type="button">Delete everything</button></div><p id="progress-status" class="studio-status" role="status"></p></section>
+<dialog id="progress-dialog" aria-labelledby="reset-title"><form method="dialog"><h2 id="reset-title">Delete all progress?</h2><p>Lessons, challenges, streaks and records disappear from this device. They cannot be recovered without an export.</p><div class="studio-actions"><button class="ghost-button" value="cancel" autofocus>Keep</button><button class="primary-button" value="reset">Delete progress</button></div></form></dialog>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/progress-page.mjs') }}"></script>{% endblock %}

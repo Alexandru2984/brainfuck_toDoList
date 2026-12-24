@@ -3,7 +3,8 @@
 const CACHE = "bf-lab-" + SETTINGS.version;
 const ASSETS = `/assets/${SETTINGS.version}/`;
 const isPage = (path) =>
-  SETTINGS.pages.includes(path) || /^\/programs\/[a-z0-9-]+$/.test(path);
+  SETTINGS.pages.includes(path) ||
+  /^(?:\/en)?\/programs\/[a-z0-9-]+$/.test(path);
 
 /** Pages are stored without cookies: a session never ends up in the cache. */
 async function remember(path) {
@@ -11,6 +12,12 @@ async function remember(path) {
   if (await cache.match(path)) return;
   const response = await fetch(path, { credentials: "omit" });
   if (response.ok && !response.redirected) await cache.put(path, response);
+  // The English modules and programs are only stored for people who use them.
+  if (
+    path.startsWith("/en/") &&
+    !(await cache.match(ASSETS + SETTINGS.english[0]))
+  )
+    await cache.addAll(SETTINGS.english.map((file) => ASSETS + file));
 }
 async function asset(path) {
   const cache = await caches.open(CACHE);
@@ -27,7 +34,8 @@ async function page(event, path) {
     return response;
   } catch {
     const cache = await caches.open(CACHE);
-    return (await cache.match(path)) ?? (await cache.match("/offline"));
+    const fallback = path.startsWith("/en/") ? "/en/offline" : "/offline";
+    return (await cache.match(path)) ?? (await cache.match(fallback));
   }
 }
 self.addEventListener("install", (event) => {
@@ -37,9 +45,11 @@ self.addEventListener("install", (event) => {
       .then((cache) =>
         cache.addAll(
           // Workers and programs load on first use, which may happen offline.
-          ["/offline", ...SETTINGS.files.map((file) => ASSETS + file)].map(
-            (path) => new Request(path, { credentials: "omit" }),
-          ),
+          [
+            "/offline",
+            "/en/offline",
+            ...SETTINGS.files.map((file) => ASSETS + file),
+          ].map((path) => new Request(path, { credentials: "omit" })),
         ),
       )
       .then(() => self.skipWaiting()),

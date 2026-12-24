@@ -1,0 +1,31 @@
+{% extends 'en/public.html' %}
+{% block head %}{{ super() }}
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {'@type': 'SoftwareSourceCode', 'name': page_title, 'description': page_description, 'url': 'https://brainfuck.micutu.com' + page_path, 'programmingLanguage': 'Brainfuck', 'codeSampleType': 'full', 'text': source, 'inLanguage': 'en', 'isAccessibleForFree': true},
+        {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Programe', 'item': 'https://brainfuck.micutu.com/en/library'},
+            {'@type': 'ListItem', 'position': 2, 'name': page_title},
+        ]},
+    ],
+} | tojson }}</script>{% endblock %}
+{% block studio_content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/library">Programs</a><span aria-hidden="true">/</span><a href="/en/library?category={{ program.category | urlencode }}">{{ program.category }}</a></nav>
+<div class="program-grid">
+    <section class="program-run" aria-labelledby="run-title"><h2 id="run-title">Run it here</h2>
+        <label for="program-input">Input</label><textarea id="program-input" rows="3" maxlength="4096" spellcheck="false" autocomplete="off">{{ program.cases[0].input if program.cases else program.input }}</textarea>
+        <div class="studio-actions"><button id="program-run" class="primary-button" type="button" data-file="{{ program.file }}">Run</button><a class="button-link ghost-button" href="/en/lab?program={{ program.id }}">Open in the lab</a>{% if program.category == 'Terminal' %}<a class="button-link ghost-button" href="/en/terminal?program={{ program.id }}">Open in terminal</a>{% endif %}</div>
+        <p id="program-status" class="studio-status" role="status"></p>
+        <pre id="program-output" class="studio-result" tabindex="0" aria-label="Output">{% if program.cases %}{{ program.cases[0].expected }}{% endif %}</pre>
+    </section>
+    <section><h2>How it works</h2>{% for text in program.explanation %}<p>{{ text }}</p>{% endfor %}
+        <h3>What it accepts</h3><p>{{ program.domain }}</p>
+        <h3>Memory map</h3><div class="memory-map">{% for cell in program.memory %}<span>{{ cell }}</span>{% endfor %}</div>
+    </section>
+</div>
+{% if program.cases %}<section><h2>Verified examples</h2><div class="studio-table-wrap"><table class="studio-table program-cases"><thead><tr><th scope="col">Input</th><th scope="col">Output</th></tr></thead><tbody>{% for case in program.cases %}<tr><td>{% if case.input %}<code>{{ case.input }}</code>{% else %}<span class="studio-note">empty</span>{% endif %}</td><td>{% if case.expected %}<code>{{ case.expected | truncate(240, true, '…') }}</code>{% else %}<span class="studio-note">empty</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<section><h2>Source code</h2><p>{{ source | length }} characters. <a href="/static/programs/{{ program.file }}" download>Download {{ program.file }}</a></p><pre class="source-preview" id="program-source" tabindex="0">{{ source }}</pre></section>
+{% if related %}<section><h2>From the same category</h2><ul class="related">{% for other in related %}<li><a href="/en/programs/{{ other.id }}">{{ other.title }}</a><span>{{ other.description }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/program-page.mjs') }}"></script>{% endblock %}

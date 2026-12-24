@@ -1,0 +1,25 @@
+{% extends 'en/base.html' %}
+{% block title %}{{ page_title }} · Brainfuck Lab{% endblock %}
+{% block metadata %}
+<meta name="description" content="{{ page_description }}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://brainfuck.micutu.com{{ page_path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brainfuck Lab">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ page_description }}">
+<meta property="og:url" content="https://brainfuck.micutu.com{{ page_path }}">
+<meta property="og:image" content="https://brainfuck.micutu.com/static/og-card-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brainfuck Lab: an entire computer from eight symbols">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('editor.css') }}"><link rel="stylesheet" href="{{ asset('studio.css') }}">{% endblock %}
+{% block content %}
+<div class="studio-intro"><h1>{{ page_title }}</h1><p>{{ page_description }}</p></div>
+<noscript><p class="error-message">The interactive exercises need JavaScript. The Brainfuck sources remain available in the program library.</p></noscript>
+{% block studio_content %}{% endblock %}
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('en/studio.mjs') }}"></script>{% endblock %}
