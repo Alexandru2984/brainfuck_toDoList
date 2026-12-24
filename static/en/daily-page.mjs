@@ -189,12 +189,9 @@ function countdown() {
     `The day changes at 00:00 UTC · ${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m until the next puzzle`;
   $("daily-date").max = today();
 }
-const clock = setInterval(countdown, 30000);
+setInterval(countdown, 30000);
 countdown();
-window.addEventListener("pagehide", () => {
-  controller?.abort();
-  clearInterval(clock);
-});
+window.addEventListener("pagehide", () => controller?.abort());
 async function loadFromUrl() {
   let date = new URLSearchParams(location.search).get("date") || today(),
     invalid = false;
