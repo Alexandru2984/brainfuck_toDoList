@@ -90,6 +90,7 @@ test("the word of the day keeps its guesses, is won once and can be shared", asy
   await expect(page.locator("#arcade-record")).toHaveText(record);
   // A practice word changes neither the record nor the day's result.
   await page.click("#arcade-start");
+  await expect(page.locator("#arcade-status")).toContainText("Încercarea 1");
   await expect(page.locator(".guesses .is-exact")).toHaveCount(0);
   for (let i = 0; i < 6; i++) {
     await page.keyboard.type("zzzzz");
@@ -229,6 +230,7 @@ test("a page restored by the Back button can be played again", async ({
   await restore();
   await expect(page.locator("#arcade-start")).toBeVisible();
   await page.click("#arcade-start");
+  await expect(page.locator("#arcade-status")).toContainText("Încercarea 1");
   await page.keyboard.type("zzzzz");
   await page.keyboard.press("Enter");
   await expect(page.locator("#arcade-status")).toContainText("Încercarea 2");
