@@ -719,6 +719,7 @@ function select(id) {
   $("arcade-source").href = "/static/programs/" + game.file;
   $("arcade-source").download = game.file;
   $("arcade-start").textContent = "Joacă";
+  $("arcade-start").hidden = false;
   $("arcade-start").disabled = false;
   $("arcade-pause").hidden = true;
   $("arcade-share").hidden = true;
@@ -886,6 +887,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause(true);
 });
 window.addEventListener("pagehide", stop);
+// The Back button may restore this page as it was, but without its Worker.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) select(game.id);
+});
 select(
   location.pathname.match(/\/arcade\/([a-z0-9]+)$/)?.[1] ??
     new URLSearchParams(location.search).get("game"),

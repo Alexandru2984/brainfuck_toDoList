@@ -213,3 +213,32 @@ test("both games fit a small phone, keyboard included", async ({ page }) => {
   expect(await fits(page)).toBe(true);
   await expect(page.locator(".blocks-side")).toContainText("Lines: 0");
 });
+test("a page restored by the Back button can be played again", async ({
+  page,
+}) => {
+  const restore = () =>
+    page.evaluate(() => {
+      for (const type of ["pagehide", "pageshow"])
+        window.dispatchEvent(
+          new PageTransitionEvent(type, { persisted: true }),
+        );
+    });
+  await page.goto("/arcade/word");
+  await page.click("#arcade-start");
+  await expect(page.locator("#arcade-status")).toContainText("Încercarea 1");
+  await restore();
+  await expect(page.locator("#arcade-start")).toBeVisible();
+  await page.click("#arcade-start");
+  await page.keyboard.type("zzzzz");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#arcade-status")).toContainText("Încercarea 2");
+  await restore();
+  await expect(row(page, 0)).toHaveText("ZZZZZ");
+  await expect(page.locator("#arcade-status")).toContainText("Încercarea 2");
+  await page.goto("/arcade/blocks");
+  await page.click("#arcade-start");
+  await expect(page.locator(".blocks")).toBeVisible();
+  await restore();
+  await expect(page.locator("#arcade-pause")).toBeHidden();
+  await expect(page.locator("#arcade-start")).toHaveText("Joacă");
+});
