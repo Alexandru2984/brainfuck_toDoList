@@ -3,7 +3,41 @@ const fizz = Array.from({ length: 100 }, (_, i) => {
   const n = i + 1;
   return (n % 3 ? "" : "Fizz") + (n % 5 ? "" : "Buzz") || String(n);
 }).join("\n");
+/** The C file that bf-to-c.bf writes around the translated lines. */
+const C = (lines) =>
+  `#include <stdio.h>\nstatic unsigned char t[30000];\nint main(void) {\n  int p = 0;\n${lines.map((line) => `  ${line}\n`).join("")}  return 0;\n}\n`;
 export const studies = [
+  {
+    id: "bf-to-c",
+    title: "Compilator Brainfuck → C",
+    category: "Text",
+    file: "bf-to-c.bf",
+    input: "++++++++[>++++++++<-]>+.",
+    turbo: true,
+    description:
+      "Citește un program Brainfuck și scrie programul C echivalent. Se poate compila și pe sine.",
+    domain:
+      "Sursă Brainfuck de orice lungime. Celelalte caractere sunt ignorate, iar parantezele fără pereche dau un #error.",
+    memory: [
+      "24: octetul citit",
+      "25: instrucțiunea",
+      "26: instrucțiunea precedentă",
+      "27: repetări",
+      "28: adâncime",
+      "29: paranteză greșită",
+    ],
+    explanation: [
+      "Instrucțiunile egale și consecutive sunt numărate, apoi scrise ca o singură linie. La 255 de repetări linia se încheie, fiindcă atât încape într-o celulă.",
+      "Adâncimea buclelor crește la [ și scade la ]. Dacă la final nu este zero, programul C conține o eroare explicită.",
+    ],
+    cases: [
+      { input: "+++.", expected: C(["t[p] += 3;", "putchar(t[p]);"]) },
+      {
+        input: "[-]",
+        expected: C(["while (t[p]) {", "  t[p] -= 1;", "}"]),
+      },
+    ],
+  },
   {
     id: "primes",
     title: "Numere prime",

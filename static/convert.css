@@ -87,3 +87,6 @@
     min-height: 130px;
   }
 }
+.compiler-how {
+  max-width: 68ch;
+}

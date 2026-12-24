@@ -1,5 +1,37 @@
 [
  {
+  "id": "bf-to-c",
+  "title": "Brainfuck → C compiler",
+  "category": "Text",
+  "file": "bf-to-c-en.bf",
+  "input": "++++++++[>++++++++<-]>+.",
+  "turbo": true,
+  "description": "Reads a Brainfuck program and writes the equivalent C program. It can compile itself too.",
+  "domain": "Brainfuck source of any length. Other characters are ignored, and unmatched brackets produce an #error.",
+  "explanation": [
+   "Equal instructions in a row are counted, then written as a single line. A line ends at 255 repetitions, because that is all a cell can hold.",
+   "Loop depth goes up at [ and down at ]. If it is not zero at the end, the C program contains an explicit error."
+  ],
+  "memory": [
+   "24: byte just read",
+   "25: instruction",
+   "26: previous instruction",
+   "27: repetitions",
+   "28: depth",
+   "29: unmatched bracket"
+  ],
+  "cases": [
+   {
+    "input": "+++.",
+    "expected": "#include <stdio.h>\nstatic unsigned char t[30000];\nint main(void) {\n  int p = 0;\n  t[p] += 3;\n  putchar(t[p]);\n  return 0;\n}\n"
+   },
+   {
+    "input": "[-]",
+    "expected": "#include <stdio.h>\nstatic unsigned char t[30000];\nint main(void) {\n  int p = 0;\n  while (t[p]) {\n    t[p] -= 1;\n  }\n  return 0;\n}\n"
+   }
+  ]
+ },
+ {
   "id": "primes",
   "title": "Prime numbers",
   "category": "Arithmetic",

@@ -4,7 +4,41 @@ const fizz = Array.from({ length: 100 }, (_, i) => {
   const n = i + 1;
   return (n % 3 ? "" : "Fizz") + (n % 5 ? "" : "Buzz") || String(n);
 }).join("\n");
+/** The C file that bf-to-c.bf writes around the translated lines. */
+const C = (lines) =>
+  `#include <stdio.h>\nstatic unsigned char t[30000];\nint main(void) {\n  int p = 0;\n${lines.map((line) => `  ${line}\n`).join("")}  return 0;\n}\n`;
 export const studies = [
+  {
+    id: "bf-to-c",
+    title: "Brainfuck → C compiler",
+    category: "Text",
+    file: "bf-to-c-en.bf",
+    input: "++++++++[>++++++++<-]>+.",
+    turbo: true,
+    description:
+      "Reads a Brainfuck program and writes the equivalent C program. It can compile itself too.",
+    domain:
+      "Brainfuck source of any length. Other characters are ignored, and unmatched brackets produce an #error.",
+    memory: [
+      "24: byte just read",
+      "25: instruction",
+      "26: previous instruction",
+      "27: repetitions",
+      "28: depth",
+      "29: unmatched bracket",
+    ],
+    explanation: [
+      "Equal instructions in a row are counted, then written as a single line. A line ends at 255 repetitions, because that is all a cell can hold.",
+      "Loop depth goes up at [ and down at ]. If it is not zero at the end, the C program contains an explicit error.",
+    ],
+    cases: [
+      { input: "+++.", expected: C(["t[p] += 3;", "putchar(t[p]);"]) },
+      {
+        input: "[-]",
+        expected: C(["while (t[p]) {", "  t[p] -= 1;", "}"]),
+      },
+    ],
+  },
   {
     id: "primes",
     title: "Prime numbers",

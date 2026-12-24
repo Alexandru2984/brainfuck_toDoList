@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from html import escape
 from pathlib import Path
 from unittest.mock import patch
 
@@ -23,6 +24,7 @@ class ExpansionTests(BaseAppTest):
         "music",
         "graphics",
         "optimize",
+        "compiler",
         "self",
         "terminal",
         "reference",
@@ -43,11 +45,40 @@ class ExpansionTests(BaseAppTest):
                         response.get_data(as_text=True),
                     )
 
+    def test_every_game_has_an_indexable_page_in_both_languages(self):
+        sitemap = self.client.get("/sitemap.xml").get_data(as_text=True)
+        titles = set()
+        for prefix, name in (("", "games"), ("/en", "games.en")):
+            games = json.loads(Path(f"data/{name}.json").read_text())
+            self.assertEqual(len(games), 10)
+            hub = self.client.get(prefix + "/arcade").get_data(as_text=True)
+            for game in games:
+                with self.subTest(game=prefix + game["id"]):
+                    path = f"{prefix}/arcade/{game['id']}"
+                    response = self.client.get(path)
+                    page = response.get_data(as_text=True)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertNotIn("Set-Cookie", response.headers)
+                    self.assertNotIn("X-Robots-Tag", response.headers)
+                    self.assertIn(
+                        f'rel="canonical" href="https://brainfuck.micutu.com{path}"', page
+                    )
+                    self.assertIn(f"https://brainfuck.micutu.com{path}</loc>", sitemap)
+                    self.assertIn(f'href="{path}"', hub)
+                    self.assertIn('"@type": "VideoGame"', page)
+                    self.assertEqual(page.count('aria-current="true"'), 1)
+                    self.assertTrue(game["how"])
+                    source = Path("static/programs", game["file"]).read_text().strip()
+                    self.assertIn(escape(source), page)
+                    titles.add(game["title"])
+            self.assertEqual(self.client.get(prefix + "/arcade/nope").status_code, 404)
+        self.assertEqual(len(titles), 20)
+
     def test_every_program_has_an_indexable_page_with_its_source(self):
         programs = json.loads(Path("data/programs.json").read_text())
         sitemap = self.client.get("/sitemap.xml").get_data(as_text=True)
         library = self.client.get("/library").get_data(as_text=True)
-        self.assertEqual(len(programs), 40)
+        self.assertEqual(len(programs), 41)
         with patch("app.get_db_connection", side_effect=AssertionError("public task query")):
             for program in programs:
                 with self.subTest(program=program["id"]):
@@ -107,13 +138,15 @@ from build_algorithms import BUILDERS
 from build_terminal import BUILDERS as TERMINAL_BUILDERS
 from build_arcade import BUILDERS as ARCADE_BUILDERS
 from build_boards import BUILDERS as BOARD_BUILDERS
+from build_compiler import BUILDERS as COMPILER_BUILDERS
 from build_studies import BUILDERS as STUDY_BUILDERS
 from build_self_interpreter import build
 from build_formatter import build as formatter
 from bf_english import english_programs
 builders = BUILDERS | TERMINAL_BUILDERS | ARCADE_BUILDERS | BOARD_BUILDERS | STUDY_BUILDERS
+builders |= COMPILER_BUILDERS
 english = english_programs(builders)
-assert len(english) == 19
+assert len(english) == 20
 for name, source in ({name: build() for name, build in builders.items()} | english).items():
     assert Path('static/programs/'+name+'.bf').read_text() == source, name
 assert Path('static/programs/self-interpreter.bf').read_text() == build()

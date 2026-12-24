@@ -101,6 +101,15 @@ self.onmessage = ({ data }) => {
       });
       return;
     }
+    if (data.type === "compile") {
+      const vm = new TurboVM(data.outer, data.code, {
+        input: 200000,
+        output: 8000000,
+      });
+      const output = new TextDecoder().decode(vm.run());
+      self.postMessage({ ok: true, output, steps: vm.steps });
+      return;
+    }
     if (data.type === "compare") {
       if (
         !Array.isArray(data.inputs) ||

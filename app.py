@@ -633,6 +633,8 @@ def register_routes(app):
             context = {"programs": list(programs[page_language()].values())}
         elif name == "arcade":
             context = {"games": list(games[page_language()].values())}
+        elif name == "compiler":
+            context = {"default_source": (BASE_DIR / "static/programs/hello.bf").read_text()}
         elif name == "reference":
             context = {
                 "instructions": INSTRUCTIONS,

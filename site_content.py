@@ -46,6 +46,11 @@ PUBLIC_STUDIOS = {
         "Explorează transformări explicate și compară outputul, memoria și costul a două programe Brainfuck.",
         "Experimente",
     ),
+    "compiler": (
+        "Compilator Brainfuck scris în Brainfuck",
+        "Compilează Brainfuck în C direct în browser. Compilatorul este el însuși un program Brainfuck și se poate compila pe sine.",
+        "Experimente",
+    ),
     "self": (
         "Brainfuck în Brainfuck",
         "Un interpretor Brainfuck real, scris numai cu cele opt instrucțiuni, cu sursa și costul execuției la vedere.",
