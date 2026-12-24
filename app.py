@@ -8,6 +8,7 @@ import ipaddress
 import json
 import logging
 import math
+import mimetypes
 import os
 import secrets
 import socket
@@ -548,6 +549,8 @@ def static_version(folder):
 
 
 def register_assets(app):
+    # Served as text so that the edge compresses the sources.
+    mimetypes.add_type("text/plain", ".bf")
     version = static_version(app.static_folder)
     app.jinja_env.globals["asset"] = lambda name: f"/assets/{version}/{name}"
 
@@ -564,8 +567,14 @@ def register_assets(app):
     @app.route("/sw.js")
     def service_worker():
         pages = ["/", "/lab", *("/" + name for name in app.jinja_env.globals["studio_pages"])]
-        settings = {"version": version, "pages": sorted(pages)}
-        source = (Path(app.static_folder) / "sw.js").read_text(encoding="utf-8")
+        folder = Path(app.static_folder)
+        files = sorted(
+            path.relative_to(folder).as_posix()
+            for path in folder.rglob("*")
+            if path.suffix in {".bf", ".css", ".js", ".mjs"} and path.name != "sw.js"
+        )
+        settings = {"version": version, "pages": sorted(pages), "files": files}
+        source = (folder / "sw.js").read_text(encoding="utf-8")
         return Response(
             f"const SETTINGS = {json.dumps(settings)};\n{source}", mimetype="text/javascript"
         )

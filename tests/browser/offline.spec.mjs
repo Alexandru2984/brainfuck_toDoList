@@ -55,3 +55,21 @@ test("private pages and session markup never enter the offline cache", async ({
   expect(html).not.toContain("csrf_token");
   expect(html).not.toContain("/logout");
 });
+test("a page that was only opened still runs programs offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/lab");
+  await ready(page);
+  for (const path of ["/lab", "/arcade"]) {
+    await page.goto(path);
+    await expect.poll(() => cached(page)).toContain(path);
+  }
+  await context.setOffline(true);
+  await page.goto("/lab");
+  await page.click("#run");
+  await expect(page.locator("#output")).toContainText("Hello World!");
+  await page.goto("/arcade?game=hangman");
+  await page.click("#arcade-start");
+  await expect(page.locator("#arcade-status")).toHaveText("Rândul tău.");
+});

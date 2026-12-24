@@ -15,7 +15,7 @@
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| R01 | Medium | The live virtualenv has drifted from `requirements.txt`: Werkzeug 3.1.8 is affected by PYSEC-2026-4312 (fixed in 3.1.9), and cryptography and gunicorn are one release behind. The push hook restarts the service but never installs packages. | Locks fixed; **operator** |
+| R01 | Medium | The live virtualenv has drifted from `requirements.txt`: Werkzeug 3.1.8 is affected by PYSEC-2026-4312 (fixed in 3.1.9), and cryptography and gunicorn are one release behind. The push hook restarts the service but never installs packages. | Fixed; live packages updated on 24 December 2026 |
 | R02 | Medium | Pushing to `main` deploys to production without waiting for CI. A failing revision goes live. | **operator** |
 | R03 | Medium | Other applications share the parent domain. `SameSite=Lax` does not separate subdomains, and a sibling could set a parent-domain cookie with the session's name. | Fixed: `__Host-` cookie, plus Origin and `Sec-Fetch-Site` checks on every mutation |
 | R04 | Medium | Login throttling counted each IPv6 address separately, so one /64 network had effectively unlimited attempts. | Fixed: IPv6 is counted per /64 |
@@ -25,8 +25,8 @@
 | R08 | Low | Weak configured secrets were accepted silently. | Fixed: startup warning without printing values |
 | R09 | Low | CSP allowed a wider default and `data:` fonts, with no protection against DOM script injection. | Fixed: `default-src 'none'`, Trusted Types with one policy limited to this site's workers |
 | R10 | Low | CSS was cached for four hours at the edge while HTML was always fresh, so a deploy could show new pages with old styles. | Fixed: content-versioned `/assets/<version>/` URLs |
-| R11 | Low | Nginx replaces the application's security headers with its own copy, so R09 has no effect in production until the vhost is updated. | Example updated and tested for equality; **operator** |
-| R12 | Low | The rate-limited route list in the live vhost lacks `/sessions/revoke`. The route still requires a session and a CSRF token. | Example updated; **operator** |
+| R11 | Low | Nginx replaces the application's security headers with its own copy, so R09 has no effect in production until the vhost is updated. | Fixed; vhost updated on 24 December 2026 |
+| R12 | Low | The rate-limited route list in the live vhost lacks `/sessions/revoke`. The route still requires a session and a CSRF token. | Fixed; vhost updated on 24 December 2026 |
 | R13 | Info | The unit has no system call filter. | Example updated; **operator** |
 
 No exploitable injection, authentication bypass or cross-user access was found.
@@ -56,6 +56,17 @@ No exploitable injection, authentication bypass or cross-user access was found.
   three workers: login, task creation and public pages worked.
 - Local latency with three workers and six concurrent clients, 300 requests per
   page: p50 4–7 ms, p95 5–10 ms. This is not a production measurement.
+
+### Live check, 24 December 2026
+
+After deployment, sixteen public pages were opened in Chromium on desktop and
+mobile through the public hostname: no console, CSP or HTTP errors. The new
+headers are active and a login posted from another origin receives 403. The check
+did not sign in or write data. It found that programs did not run offline unless
+they had already run online; the offline worker now stores them in advance.
+
+Still open on the server: R02 (deploys do not wait for CI) and R13 (system call
+filter).
 
 ## Remaining risks
 

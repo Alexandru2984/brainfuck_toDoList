@@ -168,7 +168,8 @@ the `static/` folder computed at startup. Relative module imports inherit it, so
 one deploy never mixes files from two revisions. `/static/` keeps stable URLs.
 
 The site can be installed. A service worker keeps visited public pages working
-offline; it stores them without cookies and never handles private routes.
+offline, with every program; it stores them without cookies and never handles
+private routes.
 
 ## Learn and experiment
 

@@ -1,4 +1,5 @@
 import gzip
+import json
 import re
 from pathlib import Path
 
@@ -64,6 +65,14 @@ class AssetTests(BaseAppTest):
         self.assertEqual(response.headers["Cache-Control"], "no-store")
         self.assertIn(self.asset_path().split("/")[2], source.splitlines()[0])
         self.assertIn('"/arcade"', source.splitlines()[0])
+        settings = json.loads(source.splitlines()[0].removeprefix("const SETTINGS = ")[:-1])
+        self.assertIn("bf-worker.mjs", settings["files"])
+        self.assertIn("programs/arcade-snake.bf", settings["files"])
+        self.assertNotIn("sw.js", settings["files"])
+        for name in settings["files"]:
+            with self.client.get(f"/assets/{settings['version']}/{name}") as asset:
+                self.assertEqual(asset.status_code, 200, name)
+                self.assertTrue(asset.mimetype.startswith("text/"), name)
         for private in ("/tasks", "/login", "/export", "/healthz"):
             self.assertNotIn(private, source)
 

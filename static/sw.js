@@ -1,4 +1,4 @@
-/* Served as /sw.js with SETTINGS (asset version and public pages) prepended.
+/* Served as /sw.js with SETTINGS (asset version, files, public pages) prepended.
    Private routes are never listed, so they always go straight to the network. */
 const CACHE = "bf-lab-" + SETTINGS.version;
 const ASSETS = `/assets/${SETTINGS.version}/`;
@@ -36,13 +36,10 @@ self.addEventListener("install", (event) => {
       .open(CACHE)
       .then((cache) =>
         cache.addAll(
-          [
-            "/offline",
-            ASSETS + "app.css",
-            ASSETS + "theme.js",
-            ASSETS + "site.mjs",
-            ASSETS + "trusted.mjs",
-          ].map((path) => new Request(path, { credentials: "omit" })),
+          // Workers and programs load on first use, which may happen offline.
+          ["/offline", ...SETTINGS.files.map((file) => ASSETS + file)].map(
+            (path) => new Request(path, { credentials: "omit" }),
+          ),
         ),
       )
       .then(() => self.skipWaiting()),
