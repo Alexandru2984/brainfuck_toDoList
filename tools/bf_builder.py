@@ -6,6 +6,8 @@ instructions; they are never called by the web runtime.
 
 from contextlib import contextmanager
 
+from bf_english import message
+
 
 class Program:
     def __init__(self, temporaries=range(16, 30)):
@@ -128,7 +130,7 @@ class Program:
         self.raw(".")
 
     def literal(self, text, cell=14):
-        for byte in text.encode("utf-8"):
+        for byte in message(text).encode("utf-8"):
             self.set(cell, byte)
             self.output(cell)
 
@@ -152,7 +154,7 @@ class Program:
         The bank holds newline, punctuation, capitals and lower case, so most
         neighbouring characters are only a few increments apart.
         """
-        data = value.encode("utf-8")
+        data = message(value).encode("utf-8")
 
         def emit(program, values):
             for byte in data:

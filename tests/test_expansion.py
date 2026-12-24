@@ -109,8 +109,12 @@ from build_arcade import BUILDERS as ARCADE_BUILDERS
 from build_studies import BUILDERS as STUDY_BUILDERS
 from build_self_interpreter import build
 from build_formatter import build as formatter
-for name, builder in (BUILDERS | TERMINAL_BUILDERS | ARCADE_BUILDERS | STUDY_BUILDERS).items():
-    assert Path('static/programs/'+name+'.bf').read_text() == builder(), name
+from bf_english import english_programs
+builders = BUILDERS | TERMINAL_BUILDERS | ARCADE_BUILDERS | STUDY_BUILDERS
+english = english_programs(builders)
+assert len(english) == 15
+for name, source in ({name: build() for name, build in builders.items()} | english).items():
+    assert Path('static/programs/'+name+'.bf').read_text() == source, name
 assert Path('static/programs/self-interpreter.bf').read_text() == build()
 assert Path('format_task.bf').read_text() == formatter()
 """,

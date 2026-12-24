@@ -8,6 +8,7 @@ every game. The page draws glyphs and sends keys, it never decides a move.
 from pathlib import Path
 
 from bf_builder import Program
+from bf_english import message, write_programs
 from build_terminal import decimal
 
 
@@ -532,12 +533,13 @@ def hangman():
     # 0-6 letters, 7-13 revealed flags.
     key, lives, hidden, hit, playing, glyph = range(24, 30)
     text = (30, 31, 32, 33)
-    size = max(map(len, WORDS))
+    words = [message(word) for word in WORDS]
+    size = max(map(len, words))
     p.set(playing, 1)
     p.set(lives, 6)
     p.text("\fAlege cuvantul: 1 2 3 4 5\n", text)
     p.read(key)
-    for number, word in enumerate(WORDS):
+    for number, word in enumerate(words):
 
         def load(word=word):
             for cell, letter in enumerate(word):
@@ -604,10 +606,4 @@ BUILDERS = {
 }
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[1] / "static/programs"
-    for name, builder in BUILDERS.items():
-        source = builder()
-        if len(source) > 20000:
-            raise SystemExit(f"{name} exceeds the source budget: {len(source)}")
-        (root / (name + ".bf")).write_text(source)
-        print(name, len(source.strip()))
+    write_programs(BUILDERS, Path(__file__).resolve().parents[1] / "static/programs")

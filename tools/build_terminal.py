@@ -3,13 +3,14 @@
 from pathlib import Path
 
 from bf_builder import Program
+from bf_english import message, write_programs
 
 
 def say(p, text):
     """Emit a literal with relative byte changes; cell 14 is scratch."""
     previous = 0
     p.clear(14)
-    for byte in text.encode("utf-8"):
+    for byte in message(text).encode("utf-8"):
         p.add(14, byte - previous)
         p.output(14)
         previous = byte
@@ -220,10 +221,4 @@ BUILDERS = {
 }
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[1] / "static/programs"
-    for name, build in BUILDERS.items():
-        code = build()
-        if len(code) > 20000:
-            raise RuntimeError(f"{name} exceeds the source budget: {len(code)}")
-        (root / (name + ".bf")).write_text(code)
-        print(name, len(code.strip()))
+    write_programs(BUILDERS, Path(__file__).resolve().parents[1] / "static/programs")

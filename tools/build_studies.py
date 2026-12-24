@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from bf_builder import Program
+from bf_english import write_programs
 from build_terminal import decimal, number
 
 TEXT = (1, 2, 3, 4)
@@ -809,10 +810,4 @@ BUILDERS = {
 }
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[1] / "static/programs"
-    for name, builder in BUILDERS.items():
-        source = builder()
-        if len(source) > 20000:
-            raise SystemExit(f"{name} exceeds the source budget: {len(source)}")
-        (root / (name + ".bf")).write_text(source)
-        print(name, len(source.strip()))
+    write_programs(BUILDERS, Path(__file__).resolve().parents[1] / "static/programs")
