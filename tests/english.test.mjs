@@ -115,6 +115,7 @@ const rounds = {
   sticks: ["1".repeat(21), "321321321321"],
   // The first key selects the only word that both versions share.
   hangman: ["1POINTER", "1QXZWYV", "1PQOXI"],
+  blocks: ["k" + "a wd d s a.".repeat(30), "Q" + " ".repeat(30)],
   2048: ["k" + "asdw".repeat(400), "Z" + "as".repeat(40)],
   mines: [
     ["k", "e5", "A1", "a1", "A1", "b2", "i9"],
@@ -137,7 +138,7 @@ for (const [id, plays] of Object.entries(rounds))
         assert.equal(frame.outcome?.kind, romanian[i].outcome?.kind);
         assert.doesNotMatch(
           frame.text,
-          /Scor:|castig|Alege|facut|mutari|calcat|curatat|Stegulete|Generatia|Celule|Pasi|cheia|Nivel|Ramase|bete|Vieti|pierdut|Muta|Era /,
+          /Scor:|castig|Alege|facut|mutari|calcat|curatat|Stegulete|Generatia|Celule|Pasi|cheia|Nivel|Ramase|Urmeaza|Linii|bete|Vieti|pierdut|Muta|Era /,
         );
       });
     }

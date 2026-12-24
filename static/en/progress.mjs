@@ -69,7 +69,8 @@ export function summary(data, today) {
   const dates = Object.keys(data.daily),
     { current, longest } = streaks(dates, today),
     wins = Object.values(data.arcade).reduce((sum, game) => sum + game.won, 0),
-    snake = data.arcade.snake?.best ?? 0;
+    arcade = (id) => data.arcade[id] ?? { won: 0, best: 0 },
+    snake = arcade("snake").best;
   const steps = [
     ["First byte", "Solve the first lesson.", data.lessons.length, 1],
     ["Halfway there", "Solve six lessons.", data.lessons.length, 6],
@@ -106,14 +107,17 @@ export function summary(data, today) {
       Object.values(data.arcade).filter((game) => game.won).length,
       4,
     ],
-    ["Power of two", "Reach 2048.", data.arcade["2048"]?.won ?? 0, 1],
-    ["Sapper", "Clear a minefield.", data.arcade.mines?.won ?? 0, 1],
+    ["Power of two", "Reach 2048.", arcade("2048").won, 1],
+    ["Sapper", "Clear a minefield.", arcade("mines").won, 1],
+    ["Four of four", "Win at Connect Four.", arcade("four").won, 1],
+    ["Right word", "Guess the word of the day.", arcade("word").won, 1],
     [
-      "Four of four",
-      "Win at Connect Four.",
-      data.arcade.four?.won ?? 0,
-      1,
+      "Wordy",
+      "Guess the word of the day five days in a row.",
+      arcade("word").best,
+      5,
     ],
+    ["Bricklayer", "Score 1,000 points in Falling Blocks.", arcade("blocks").best, 1000],
     ["Well-fed snake", "Score 10 points in Snake.", snake, 10],
     ["Long snake", "Score 30 points in Snake.", snake, 30],
   ];

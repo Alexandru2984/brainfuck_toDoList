@@ -50,7 +50,7 @@ class ExpansionTests(BaseAppTest):
         titles = set()
         for prefix, name in (("", "games"), ("/en", "games.en")):
             games = json.loads(Path(f"data/{name}.json").read_text())
-            self.assertEqual(len(games), 10)
+            self.assertEqual(len(games), 12)
             hub = self.client.get(prefix + "/arcade").get_data(as_text=True)
             for game in games:
                 with self.subTest(game=prefix + game["id"]):
@@ -72,7 +72,7 @@ class ExpansionTests(BaseAppTest):
                     self.assertIn(escape(source), page)
                     titles.add(game["title"])
             self.assertEqual(self.client.get(prefix + "/arcade/nope").status_code, 404)
-        self.assertEqual(len(titles), 20)
+        self.assertEqual(len(titles), 24)
 
     def test_every_program_has_an_indexable_page_with_its_source(self):
         programs = json.loads(Path("data/programs.json").read_text())
@@ -138,15 +138,17 @@ from build_algorithms import BUILDERS
 from build_terminal import BUILDERS as TERMINAL_BUILDERS
 from build_arcade import BUILDERS as ARCADE_BUILDERS
 from build_boards import BUILDERS as BOARD_BUILDERS
+from build_blocks import BUILDERS as BLOCK_BUILDERS
+from build_word import BUILDERS as WORD_BUILDERS
 from build_compiler import BUILDERS as COMPILER_BUILDERS
 from build_studies import BUILDERS as STUDY_BUILDERS
 from build_self_interpreter import build
 from build_formatter import build as formatter
 from bf_english import english_programs
 builders = BUILDERS | TERMINAL_BUILDERS | ARCADE_BUILDERS | BOARD_BUILDERS | STUDY_BUILDERS
-builders |= COMPILER_BUILDERS
+builders |= COMPILER_BUILDERS | BLOCK_BUILDERS | WORD_BUILDERS
 english = english_programs(builders)
-assert len(english) == 20
+assert len(english) == 22
 for name, source in ({name: build() for name, build in builders.items()} | english).items():
     assert Path('static/programs/'+name+'.bf').read_text() == source, name
 assert Path('static/programs/self-interpreter.bf').read_text() == build()

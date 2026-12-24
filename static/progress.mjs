@@ -68,7 +68,8 @@ export function summary(data, today) {
   const dates = Object.keys(data.daily),
     { current, longest } = streaks(dates, today),
     wins = Object.values(data.arcade).reduce((sum, game) => sum + game.won, 0),
-    snake = data.arcade.snake?.best ?? 0;
+    arcade = (id) => data.arcade[id] ?? { won: 0, best: 0 },
+    snake = arcade("snake").best;
   const steps = [
     ["Primul octet", "Rezolvă prima lecție.", data.lessons.length, 1],
     ["La jumătate", "Rezolvă șase lecții.", data.lessons.length, 6],
@@ -105,14 +106,17 @@ export function summary(data, today) {
       Object.values(data.arcade).filter((game) => game.won).length,
       4,
     ],
-    ["Puterea lui doi", "Ajungi la 2048.", data.arcade["2048"]?.won ?? 0, 1],
-    ["Genist", "Curăță un câmp minat.", data.arcade.mines?.won ?? 0, 1],
+    ["Puterea lui doi", "Ajungi la 2048.", arcade("2048").won, 1],
+    ["Genist", "Curăță un câmp minat.", arcade("mines").won, 1],
+    ["Patru la patru", "Câștigă la Patru în linie.", arcade("four").won, 1],
+    ["Cuvânt potrivit", "Ghicește cuvântul zilei.", arcade("word").won, 1],
     [
-      "Patru la patru",
-      "Câștigă la Patru în linie.",
-      data.arcade.four?.won ?? 0,
-      1,
+      "Vorbă multă",
+      "Ghicește cuvântul zilei cinci zile la rând.",
+      arcade("word").best,
+      5,
     ],
+    ["Zidar", "Fă 1.000 de puncte la Blocuri.", arcade("blocks").best, 1000],
     ["Șarpe hrănit", "Fă 10 puncte la Snake.", snake, 10],
     ["Șarpe lung", "Fă 30 de puncte la Snake.", snake, 30],
   ];

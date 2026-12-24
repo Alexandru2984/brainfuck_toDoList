@@ -117,5 +117,6 @@ if (!still.matches) play();
 const daily = $("home-daily");
 if (daily) {
   const puzzle = dailyPuzzle(new Date().toISOString().slice(0, 10));
-  daily.textContent = `Azi: ${puzzle.title}. ${puzzle.prompt}`;
+  const title = puzzle.title.replace(/[^?!]$/, "$&.");
+  daily.textContent = `Azi: ${title} ${puzzle.prompt}`;
 }

@@ -78,7 +78,8 @@ $("progress-reset").addEventListener("click", () =>
 $("progress-dialog").addEventListener("close", () => {
   if ($("progress-dialog").returnValue !== "reset") return;
   try {
-    for (const key of Object.values(KEYS)) localStorage.removeItem(key);
+    for (const key of [...Object.values(KEYS), "bf-word-v1"])
+      localStorage.removeItem(key);
   } catch {
     message("progress-status", "The browser does not allow local storage.", true);
     return;

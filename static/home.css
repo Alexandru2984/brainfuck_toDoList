@@ -252,12 +252,35 @@
   background: var(--key-move);
 }
 .tile-music {
-  grid-column: span 2;
   background: var(--key-io);
+}
+.tile-word {
+  background: var(--surface);
+}
+.letters {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+}
+.letters i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #5c4a50;
+  color: #fff;
+  font: 750 19px/1 var(--display);
+}
+.letters i:nth-child(2) {
+  background: #ffb81f;
+  color: #2a1600;
+}
+.letters i:nth-child(4) {
+  background: #0b6b3a;
 }
 .tile-learn,
 .tile-library {
-  grid-column: span 2;
   background: var(--surface);
 }
 .notes {

@@ -12,6 +12,32 @@
   ]
  },
  {
+  "id": "blocks",
+  "name": "Blocuri",
+  "title": "Blocuri care cad, scrise în Brainfuck",
+  "file": "arcade-blocks.bf",
+  "description": "Piesele cad, tu le rotești și umpli rânduri, ca în clasicul Tetris. Coliziunile, rotirile, rândurile și scorul sunt calculate în Brainfuck.",
+  "help": "Săgeți sau WASD, spațiu pentru cădere, P pentru pauză. Pe telefon glisezi piesa și atingi ca să o rotești.",
+  "how": [
+   "O piesă înseamnă patru numere de celulă. O mutare, o rotire sau o piesă nouă doar propun alte patru numere, iar aceeași trecere peste tablă verifică dacă celulele sunt libere.",
+   "Rotirile sunt diferențe între poziții: 19 orientări, fiecare cu patru adunări. Lângă un perete, programul încearcă și o coloană mai la stânga sau la dreapta.",
+   "Un rând plin devine un gol, iar rândurile de deasupra cad în el câte unul. Toate cele șapte piese ies o dată înainte ca vreuna să se repete."
+  ]
+ },
+ {
+  "id": "word",
+  "name": "Cuvântul zilei",
+  "title": "Cuvântul zilei, un joc scris în Brainfuck",
+  "file": "arcade-word.bf",
+  "description": "Un cuvânt nou în fiecare zi, același pentru toată lumea. Are cinci litere, fără diacritice, iar tu ai șase încercări.",
+  "help": "Scrii cuvântul și apeși Enter. Verde: litera e la locul ei. Galben: litera există, dar în alt loc.",
+  "how": [
+   "Programul conține 256 de cuvinte. Cele asemănătoare stau unul după altul, iar în cod apar numai diferențele dintre literele lor, în bucle aflate una în alta.",
+   "Pagina trimite numărul zilei ca două litere. Brainfuck îl înmulțește cu 77 și adună 13, așa că două zile vecine nu primesc cuvinte vecine.",
+   "Literele aflate la locul lor sunt verificate primele. Fiecare literă folosită dispare dintr-o copie a răspunsului, deci una repetată nu este numărată de două ori."
+  ]
+ },
+ {
   "id": "2048",
   "name": "2048",
   "title": "2048 scris în Brainfuck",

@@ -46,12 +46,13 @@
 </section>
 <section class="home-section" aria-labelledby="explore-title"><h2 id="explore-title">Lucruri făcute doar din aceste semne</h2>
     <div class="tiles">
-        {% if 'arcade' in studio_pages %}<a class="tile tile-games" href="/arcade"><h3>Joacă Snake, scris în Brainfuck</h3><p>Plus 2048, Câmpul minat, Patru în linie, Jocul vieții și altele. Regulile și adversarul sunt în program.</p><pre aria-hidden="true">################
+        {% if 'arcade' in studio_pages %}<a class="tile tile-games" href="/arcade"><h3>Joacă Snake, scris în Brainfuck</h3><p>Plus blocuri care cad, 2048, Câmpul minat, Patru în linie și altele. Regulile și adversarul sunt în program.</p><pre aria-hidden="true">################
 #      *       #
 #   oooo@      #
 #   o          #
 #   oo         #
-################</pre></a>{% endif %}
+################</pre></a>
+        <a class="tile tile-word" href="/arcade/word"><h3>Cuvântul zilei</h3><p>Cinci litere, șase încercări, același cuvânt pentru toată lumea.</p><span class="letters" aria-hidden="true"><i>P</i><i>I</i><i>A</i><i>N</i><i>O</i></span></a>{% endif %}
         {% if 'challenges' in studio_pages %}<a class="tile tile-daily" href="/challenges"><h3>Provocarea zilei</h3><p id="home-daily">Un puzzle nou în fiecare zi. Cât de scurt îl poți rezolva?</p></a>{% endif %}
         {% if 'convert' in studio_pages %}<a class="tile tile-convert" href="/convert"><h3>Transformă orice text în Brainfuck</h3><p>Sau traduce un program în C, Python, JavaScript ori Ook!</p><pre aria-hidden="true">salut → ++++++++++[&gt;++++++++++&gt;…</pre></a>{% endif %}
         {% if 'music' in studio_pages %}<a class="tile tile-music" href="/music"><h3>Programe care cântă</h3><p>Fiecare octet e o notă. Modifică bucla și ascultă diferența.</p><span class="notes" aria-hidden="true">{% for h in [3, 3, 4, 5, 5, 4, 3, 2, 1, 1, 2, 3, 3, 2, 2] %}<i class="n{{ h }}"></i>{% endfor %}</span></a>{% endif %}

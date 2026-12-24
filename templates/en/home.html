@@ -46,12 +46,13 @@
 </section>
 <section class="home-section" aria-labelledby="explore-title"><h2 id="explore-title">Things made only of these symbols</h2>
     <div class="tiles">
-        {% if 'arcade' in studio_pages %}<a class="tile tile-games" href="/en/arcade"><h3>Play Snake, written in Brainfuck</h3><p>Plus 2048, Minesweeper, Connect Four, Game of Life and more. The rules and the opponent are in the program.</p><pre aria-hidden="true">################
+        {% if 'arcade' in studio_pages %}<a class="tile tile-games" href="/en/arcade"><h3>Play Snake, written in Brainfuck</h3><p>Plus falling blocks, 2048, Minesweeper, Connect Four and more. The rules and the opponent are inside the program.</p><pre aria-hidden="true">################
 #      *       #
 #   oooo@      #
 #   o          #
 #   oo         #
-################</pre></a>{% endif %}
+################</pre></a>
+        <a class="tile tile-word" href="/en/arcade/word"><h3>Word of the day</h3><p>Five letters, six tries, the same word for everyone.</p><span class="letters" aria-hidden="true"><i>P</i><i>I</i><i>A</i><i>N</i><i>O</i></span></a>{% endif %}
         {% if 'challenges' in studio_pages %}<a class="tile tile-daily" href="/en/challenges"><h3>Daily challenge</h3><p id="home-daily">A new puzzle every day. How short can you make it?</p></a>{% endif %}
         {% if 'convert' in studio_pages %}<a class="tile tile-convert" href="/en/convert"><h3>Turn any text into Brainfuck</h3><p>Or translate a program into C, Python, JavaScript or Ook!</p><pre aria-hidden="true">hello → ++++++++++[&gt;++++++++++&gt;…</pre></a>{% endif %}
         {% if 'music' in studio_pages %}<a class="tile tile-music" href="/en/music"><h3>Programs that sing</h3><p>Every byte is a note. Change the loop and hear the difference.</p><span class="notes" aria-hidden="true">{% for h in [3, 3, 4, 5, 5, 4, 3, 2, 1, 1, 2, 3, 3, 2, 2] %}<i class="n{{ h }}"></i>{% endfor %}</span></a>{% endif %}

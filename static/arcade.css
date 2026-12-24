@@ -44,7 +44,8 @@
   -webkit-user-select: none;
 }
 .arcade-screen[data-view="board"],
-.arcade-screen[data-view="tiles"] {
+.arcade-screen[data-view="tiles"],
+.arcade-screen[data-view="blocks"] {
   touch-action: none;
 }
 .arcade-screen p {
@@ -397,6 +398,14 @@
   padding: 0;
   font-size: 16px;
 }
+.arcade-controls.is-blocks {
+  flex-wrap: nowrap;
+}
+.arcade-controls.is-blocks button {
+  flex: 0 1 64px;
+  min-width: 0;
+  padding: 0;
+}
 .arcade-controls.is-life button,
 .arcade-controls.is-mines button {
   min-height: 44px;
@@ -453,8 +462,133 @@
   font: 700 17px/1.4 var(--mono);
   font-variant-numeric: tabular-nums;
 }
+.blocks-stage {
+  display: flex;
+  gap: clamp(12px, 2.5vw, 26px);
+  align-items: flex-start;
+}
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+  height: min(60svh, 560px);
+  aspect-ratio: 1 / 2;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--op-loop) 34%, transparent);
+}
+.blocks i,
+.blocks-next i {
+  border-radius: 22%;
+  background: color-mix(in srgb, var(--card) 42%, transparent);
+}
+.blocks-side {
+  width: clamp(76px, 16vw, 112px);
+  text-align: left;
+}
+.blocks-side p {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.blocks-next {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 20px;
+}
+.blocks-next i {
+  aspect-ratio: 1;
+}
+.blocks-next [data-piece="."] {
+  background: none;
+}
+:is(.blocks, .blocks-next) [data-piece="A"] {
+  background: #14a3c7;
+}
+:is(.blocks, .blocks-next) [data-piece="B"] {
+  background: #ffb81f;
+}
+:is(.blocks, .blocks-next) [data-piece="C"] {
+  background: #8a3ffc;
+}
+:is(.blocks, .blocks-next) [data-piece="D"] {
+  background: #12864b;
+}
+:is(.blocks, .blocks-next) [data-piece="E"] {
+  background: #d8325a;
+}
+:is(.blocks, .blocks-next) [data-piece="F"] {
+  background: #2456e6;
+}
+:is(.blocks, .blocks-next) [data-piece="G"] {
+  background: #ff7a2f;
+}
+.guesses {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 300px);
+}
+.guesses div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.guesses i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+  font: 750 clamp(20px, 5vw, 28px) / 1 var(--display);
+}
+.guesses .is-typed {
+  background: var(--card);
+}
+:is(.guesses, .arcade-controls.is-guess) .is-exact {
+  border-color: #0b6b3a;
+  background: #0b6b3a;
+  color: #fff;
+}
+:is(.guesses, .arcade-controls.is-guess) .is-present {
+  border-color: #ffb81f;
+  background: #ffb81f;
+  color: #2a1600;
+}
+:is(.guesses, .arcade-controls.is-guess) .is-absent {
+  border-color: #5c4a50;
+  background: #5c4a50;
+  color: #fff;
+}
+.arcade-controls.is-guess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 6px;
+}
+.arcade-controls.is-guess[hidden] {
+  display: none;
+}
+.arcade-controls.is-guess div {
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 0.8vw, 6px);
+}
+.arcade-controls.is-guess button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  font-size: 16px;
+  touch-action: manipulation;
+}
+.arcade-controls.is-guess :is([data-key="enter"], [data-key="back"]) {
+  flex-grow: 1.6;
+  max-width: 72px;
+  font-size: 14px;
+}
 @media (hover: hover) and (min-width: 900px) {
-  .arcade-controls:is(.is-board, .is-tiles) {
+  .arcade-controls:is(.is-board, .is-tiles, .is-blocks) {
     display: none;
   }
 }

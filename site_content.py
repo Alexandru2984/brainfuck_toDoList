@@ -18,7 +18,7 @@ PUBLIC_STUDIOS = {
     ),
     "arcade": (
         "Jocuri scrise în Brainfuck",
-        "Snake, 2048, Câmpul minat, Patru în linie, Jocul vieții și altele. Regulile și adversarul sunt programe Brainfuck care rulează în browser.",
+        "Snake, 2048, Cuvântul zilei, blocuri care cad, Câmpul minat și altele. Regulile și adversarul sunt programe Brainfuck care rulează în browser.",
         "Jocuri",
     ),
     "library": (
