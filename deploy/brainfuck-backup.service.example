@@ -20,8 +20,9 @@ PrivateDevices=yes
 PrivateNetwork=yes
 ProtectSystem=strict
 ProtectHome=yes
-# The live database stays read-only here.
-ReadWritePaths=/srv/backups/brainfuck
+# The script opens the live database read-only, but SQLite needs to create the
+# shared-memory file of a WAL database next to it.
+ReadWritePaths=/srv/backups/brainfuck /srv/canary/brainfuck.micutu.com/state
 ProtectClock=yes
 ProtectKernelLogs=yes
 ProtectKernelTunables=yes

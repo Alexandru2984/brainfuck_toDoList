@@ -44,7 +44,8 @@ the database through SQLite's backup API, restores the copy in a temporary folde
 and starts the current release on it, which authenticates every encrypted task.
 Only then is it kept, as `/srv/backups/brainfuck/todos-<UTC time>.db` with mode 600.
 Copies older than 14 days are removed after a successful run, never after a
-failed one. The unit sees the live database read-only and has no network.
+failed one. The script opens the live database read-only, and the unit has no
+network.
 
 ```sh
 systemctl list-timers brainfuck-backup.timer
@@ -52,12 +53,13 @@ sudo systemctl start brainfuck-backup             # back up now
 journalctl -u brainfuck-backup -n 5               # backup=… tasks=… restore=ok
 ```
 
-To restore, keep a copy of the current file first:
+To restore, move the current database aside together with its `-wal` and `-shm`
+files. Leftovers from another copy can corrupt the restored one.
 
 ```sh
 sudo systemctl stop brainfuck-canary
 cd /srv/canary/brainfuck.micutu.com/state
-cp -p todos.db todos.before-restore.db
+mkdir -m 700 before-restore && mv todos.db* before-restore/
 install -m 600 /srv/backups/brainfuck/todos-<UTC time>.db todos.db
 sudo systemctl start brainfuck-canary
 curl --fail https://brainfuck.micutu.com/healthz
