@@ -2,7 +2,14 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TurboVM } from "../static/bf-turbo.mjs";
@@ -34,12 +41,21 @@ function build(name, c) {
     ],
     { stdio: "pipe" },
   );
-  return (input = "") =>
-    execFileSync(join(folder, name), {
-      input,
-      maxBuffer: 1 << 26,
-      timeout: 20000,
-    });
+  // A file, not a pipe: programs that never read would break a pipe.
+  return (input = "") => {
+    const file = join(folder, "input");
+    writeFileSync(file, input);
+    const stdin = openSync(file);
+    try {
+      return execFileSync(join(folder, name), {
+        stdio: [stdin, "pipe", "pipe"],
+        maxBuffer: 1 << 26,
+        timeout: 20000,
+      });
+    } finally {
+      closeSync(stdin);
+    }
+  };
 }
 test("runs are joined, comments skipped and blocks indented", () => {
   assert.equal(
