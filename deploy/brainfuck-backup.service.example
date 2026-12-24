@@ -1,0 +1,39 @@
+[Unit]
+Description=Brainfuck Lab database backup with a restore test
+
+[Service]
+Type=oneshot
+User=micu
+Group=micu
+WorkingDirectory=/srv/canary/brainfuck.micutu.com/app
+EnvironmentFile=/etc/brainfuck/brainfuck.env
+Environment="PYTHONDONTWRITEBYTECODE=1"
+Environment="BRAINFUCK_DB_FILE=/srv/canary/brainfuck.micutu.com/state/todos.db"
+ExecStart=/srv/canary/brainfuck.micutu.com/venv/bin/python -m deploy.backup /srv/backups/brainfuck
+TimeoutStartSec=5min
+Nice=10
+UMask=0077
+MemoryMax=384M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+# The live database stays read-only here.
+ReadWritePaths=/srv/backups/brainfuck
+ProtectClock=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=

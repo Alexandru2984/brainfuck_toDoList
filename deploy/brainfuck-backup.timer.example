@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Brainfuck Lab backup
+
+[Timer]
+OnCalendar=*-*-* 04:50:00
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
