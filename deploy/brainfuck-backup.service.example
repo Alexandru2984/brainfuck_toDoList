@@ -1,5 +1,6 @@
 [Unit]
 Description=Brainfuck Lab database backup with a restore test
+OnSuccess=brainfuck-offsite.service
 
 [Service]
 Type=oneshot

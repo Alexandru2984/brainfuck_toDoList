@@ -1,0 +1,43 @@
+[Unit]
+Description=Encrypted off-server copy of the Brainfuck Lab backups
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=micu
+Group=micu
+# Replace `encrypted-remote` with an rclone remote of type crypt.
+Environment=REMOTE=encrypted-remote:apps/brainfuck.micutu.com
+Environment=RCLONE_CONFIG=/tmp/rclone.conf
+LoadCredential=rclone.conf:/home/micu/.config/rclone/rclone.conf
+# A private copy for this run, because rclone writes refreshed tokens to it.
+ExecStartPre=/usr/bin/install -m 600 %d/rclone.conf /tmp/rclone.conf
+ExecStart=/usr/bin/rclone copy --include todos-*.db /srv/backups/brainfuck ${REMOTE}
+# Download everything again and compare it with the copies that passed the restore test.
+ExecStart=/usr/bin/rclone check --one-way --download --include todos-*.db /srv/backups/brainfuck ${REMOTE}
+ExecStart=/usr/bin/rclone delete --min-age 30d --include todos-*.db ${REMOTE}
+TimeoutStartSec=10min
+Nice=10
+UMask=0077
+MemoryMax=384M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=/etc/brainfuck /srv/canary/brainfuck.micutu.com/state
+ProtectClock=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=

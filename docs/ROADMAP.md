@@ -78,8 +78,7 @@ the fixes in the [security review](audits/2026-12-23-security-review.md).
 
 Ideas not implemented, most useful first:
 
-1. An off-host copy of the daily backups. It needs a destination and a key chosen by
-   the operator.
+1. A message to the operator when a backup fails.
 2. Moderated sharing of community programs and high scores. It needs accounts or
    another abuse control, so it was left out deliberately.
 
@@ -87,7 +86,7 @@ Ideas not implemented, most useful first:
 
 Four more BF games (2048, Minesweeper, Connect Four, Game of Life) and a page for
 each game in both languages, shareable results, a BF to C compiler written in BF,
-a daily backup that is restored once before it counts, hourly checks of the live
+a daily backup that is restored once before it counts and then copied off the server, hourly checks of the live
 site from GitHub, and the system call filter on the server.
 
 The whole public site in English under `/en/`, including the messages printed by

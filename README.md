@@ -153,6 +153,7 @@ Versioned deployment examples are in `deploy/`:
 - `brainfuck.env.example`: settings and secret placeholders;
 - `brainfuck.service.example`: current systemd sandbox and loopback Gunicorn;
 - `backup.py`, `brainfuck-backup.*.example`: daily backup with a restore test;
+- `brainfuck-offsite.service.example`: encrypted copy of it off the server;
 - `nginx-brainfuck.conf.example`: TLS, origin guard, proxy normalization, strict
   headers and rate limits for every mutation;
 - `rate-limit.conf.example`: directives for Nginx's `http` context.

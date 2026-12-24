@@ -65,13 +65,25 @@ sudo systemctl start brainfuck-canary
 curl --fail https://brainfuck.micutu.com/healthz
 ```
 
-These copies are on the same disk as the service, so they cover mistakes and
-corruption but not the loss of the server. Task text inside them stays encrypted;
-metadata does not. A copy is useless without the keys in
-`/etc/brainfuck/brainfuck.env`, so keep those separately in the operator's secure
-storage. Never add keys or database files to Git.
+After each good backup, `brainfuck-offsite.service` copies it to an encrypted rclone
+remote, under `apps/brainfuck.micutu.com`. It then downloads every copy again,
+compares it with the local one and removes remote copies older than 30 days. The
+unit reads the operator's rclone configuration only while it runs.
 
-To install the units after changing the examples in `deploy/`:
+```sh
+journalctl -u brainfuck-offsite -n 5              # 0 differences found
+rclone copy <remote>:apps/brainfuck.micutu.com/todos-<UTC time>.db .
+```
+
+Local copies cover mistakes and corruption, the remote ones the loss of the server.
+After such a loss, two things must come from somewhere else: the keys in
+`/etc/brainfuck/brainfuck.env`, and the rclone configuration, which holds the
+passwords of the encrypted remote. Keep both in the operator's secure storage.
+Never add keys or database files to Git. A failed run leaves its unit in the
+`failed` state but does not send a message.
+
+To install the units after changing the examples in `deploy/`, with the name of the
+remote filled in:
 
 ```sh
 install -d -m 700 /srv/backups/brainfuck
@@ -79,6 +91,8 @@ for unit in service timer; do
   sudo install -m 644 deploy/brainfuck-backup.$unit.example \
     /etc/systemd/system/brainfuck-backup.$unit
 done
+sed 's/encrypted-remote:/<remote>:/' deploy/brainfuck-offsite.service.example |
+  sudo tee /etc/systemd/system/brainfuck-offsite.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable --now brainfuck-backup.timer
 ```
