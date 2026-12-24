@@ -6,22 +6,13 @@ import {
   closeSync,
   mkdtempSync,
   openSync,
-  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TurboVM } from "../static/bf-turbo.mjs";
-const program = (name) =>
-  readFileSync(
-    new URL(`../static/programs/${name}.bf`, import.meta.url),
-    "utf8",
-  );
-const compiler = program("bf-to-c"),
-  LIMITS = { input: 200000, output: 4000000 };
-const run = (code, input = "") =>
-  Buffer.from(new TurboVM(code, input, LIMITS).run());
+import { edges, program, run, samples } from "./compiler-samples.mjs";
+const compiler = program("bf-to-c");
 const compile = (code, by = compiler) => run(by, code).toString();
 const gcc = spawnSync("cc", ["--version"]).status === 0;
 let folder;
@@ -108,23 +99,12 @@ test("unmatched brackets become a C error instead of a wrong program", () => {
   for (const code of ["", "[]", "[[][]]", "nimic"])
     assert.doesNotMatch(compile(code), /#error/, code);
 });
-test("compiled programs behave like the lab", { skip: !gcc }, () => {
-  const samples = [
-    ["hello", ""],
-    ["fizzbuzz", ""],
-    ["primes", "60"],
-    ["sort-text", "brainfuck"],
-    ["calculator", "7*8"],
-    ["quine", ""],
-    ["rot13", "Salut, lume!"],
-    ["self-interpreter", ",.!A"],
-  ];
+test("compiled C behaves like the lab", { skip: !gcc }, () => {
   for (const [name, input] of samples) {
     const code = program(name);
     assert.deepEqual(build(name, compile(code))(input), run(code, input), name);
   }
-  // Wrapping cells, a circular tape and zero at the end of input.
-  for (const [i, code] of ["-.", "<+++.>.", "+,.,."].entries())
+  for (const [i, code] of edges.entries())
     assert.deepEqual(build("edge" + i, compile(code))("z"), run(code, "z"));
 });
 test(

@@ -32,6 +32,71 @@
   ]
  },
  {
+  "id": "bf-to-python",
+  "title": "Brainfuck → Python compiler",
+  "category": "Text",
+  "file": "bf-to-python-en.bf",
+  "input": "++++++++[>++++++++<-]>+.",
+  "turbo": true,
+  "description": "Reads a Brainfuck program and writes the equivalent Python program, ready to run.",
+  "domain": "Brainfuck source with at most 20 nested loops, which is Python’s own limit. Other characters are ignored.",
+  "explanation": [
+   "Python has no braces, so loop depth becomes the syntax itself: four spaces for each level.",
+   "An empty loop needs a statement. The program remembers whether a loop has just opened and writes pass when it closes right away."
+  ],
+  "memory": [
+   "24: byte just read",
+   "25: instruction",
+   "26: previous instruction",
+   "27: repetitions",
+   "28: depth",
+   "29: unmatched bracket",
+   "32: loop just opened"
+  ],
+  "cases": [
+   {
+    "input": "+++.",
+    "expected": "import sys\n\n\ndef read():\n    sys.stdout.flush()\n    return (sys.stdin.buffer.read(1) or b\"\\0\")[0]\n\n\ndef main():\n    t, p, write = bytearray(30000), 0, sys.stdout.buffer.write\n    t[p] = (t[p] + 3) % 256\n    write(t[p:p + 1])\n\n\nmain()\n"
+   },
+   {
+    "input": ",[]",
+    "expected": "import sys\n\n\ndef read():\n    sys.stdout.flush()\n    return (sys.stdin.buffer.read(1) or b\"\\0\")[0]\n\n\ndef main():\n    t, p, write = bytearray(30000), 0, sys.stdout.buffer.write\n    t[p] = read()\n    while t[p]:\n        pass\n\n\nmain()\n"
+   }
+  ]
+ },
+ {
+  "id": "bf-to-js",
+  "title": "Brainfuck → JavaScript compiler",
+  "category": "Text",
+  "file": "bf-to-js-en.bf",
+  "input": "++++++++[>++++++++<-]>+.",
+  "turbo": true,
+  "description": "Reads a Brainfuck program and writes the equivalent JavaScript program, for Node.",
+  "domain": "Brainfuck source of any length. Other characters are ignored, and unmatched brackets give an error at startup.",
+  "explanation": [
+   "The tape is a Uint8Array, so 255 plus 1 becomes zero with no extra operation.",
+   "One generator builds all three compilers. Only the text that the program writes around the numbers differs."
+  ],
+  "memory": [
+   "24: byte just read",
+   "25: instruction",
+   "26: previous instruction",
+   "27: repetitions",
+   "28: depth",
+   "29: unmatched bracket"
+  ],
+  "cases": [
+   {
+    "input": "+++.",
+    "expected": "const fs = require(\"node:fs\");\nconst t = new Uint8Array(30000);\nfunction read() {\n  const byte = new Uint8Array(1);\n  return fs.readSync(0, byte) ? byte[0] : 0;\n}\nfunction main() {\n  let p = 0;\n  t[p] += 3;\n  fs.writeSync(1, t, p, 1);\n}\nmain();\n"
+   },
+   {
+    "input": "[-]",
+    "expected": "const fs = require(\"node:fs\");\nconst t = new Uint8Array(30000);\nfunction read() {\n  const byte = new Uint8Array(1);\n  return fs.readSync(0, byte) ? byte[0] : 0;\n}\nfunction main() {\n  let p = 0;\n  while (t[p]) {\n    t[p] -= 1;\n  }\n}\nmain();\n"
+   }
+  ]
+ },
+ {
   "id": "primes",
   "title": "Prime numbers",
   "category": "Arithmetic",

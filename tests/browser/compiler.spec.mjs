@@ -30,6 +30,31 @@ test("the compiler page translates, downloads and compiles itself", async ({
   await page.click("#compiler-run");
   await expect(status).toHaveText("Parantezele nu se potrivesc.");
   await expect(output).toContainText("#error");
+  // The other targets have their own compiler, file name and command.
+  await page.fill("#compiler-code", ",[]");
+  for (const [id, name, text, command] of [
+    ["python", "program.py", "        pass\n\n\nmain()", "python3 program.py"],
+    ["js", "program.cjs", "t[p] = read();", "node program.cjs"],
+  ]) {
+    await page.selectOption("#compiler-target", id);
+    await expect(output).toContainText(text);
+    await expect(status).toContainText("de pași BF în");
+    await expect(page.locator("[data-run]:visible")).toHaveText(command);
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#compiler-download"),
+    ]);
+    expect(file.suggestedFilename()).toBe(name);
+  }
+  await page.fill("#compiler-code", "]");
+  await page.click("#compiler-run");
+  await expect(status).toHaveText("Parantezele nu se potrivesc.");
+  await page.goto("/compiler?to=python");
+  await expect(output).toContainText("import sys");
+  await page.fill("#compiler-code", "[".repeat(22) + "-" + "]".repeat(22));
+  await page.click("#compiler-run");
+  await expect(status).toContainText("cel mult 20 de bucle");
+  await page.goto("/compiler");
   await page.click("#compiler-self");
   await expect(status).toContainText("de pași BF în", { timeout: 20000 });
   await expect(output).toContainText("/* … */");
@@ -44,6 +69,12 @@ test("the English compiler page is English and fits a phone", async ({
   await page.click("#compiler-run");
   await expect(page.locator("#compiler-output")).toContainText(
     "#error Unmatched brackets",
+  );
+  await page.selectOption("#compiler-target", "python");
+  await page.fill("#compiler-code", "[".repeat(22) + "-" + "]".repeat(22));
+  await page.click("#compiler-run");
+  await expect(page.locator("#compiler-status")).toContainText(
+    "at most 20 nested loops",
   );
   expect(
     await page.evaluate(

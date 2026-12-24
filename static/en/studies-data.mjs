@@ -7,6 +7,18 @@ const fizz = Array.from({ length: 100 }, (_, i) => {
 /** The C file that bf-to-c.bf writes around the translated lines. */
 const C = (lines) =>
   `#include <stdio.h>\nstatic unsigned char t[30000];\nint main(void) {\n  int p = 0;\n${lines.map((line) => `  ${line}\n`).join("")}  return 0;\n}\n`;
+const python = (lines) =>
+  `import sys\n\n\ndef read():\n    sys.stdout.flush()\n    return (sys.stdin.buffer.read(1) or b"\\0")[0]\n\n\ndef main():\n    t, p, write = bytearray(30000), 0, sys.stdout.buffer.write\n${lines.map((line) => `    ${line}\n`).join("")}\n\nmain()\n`;
+const js = (lines) =>
+  `const fs = require("node:fs");\nconst t = new Uint8Array(30000);\nfunction read() {\n  const byte = new Uint8Array(1);\n  return fs.readSync(0, byte) ? byte[0] : 0;\n}\nfunction main() {\n  let p = 0;\n${lines.map((line) => `  ${line}\n`).join("")}}\nmain();\n`;
+const compilerMemory = [
+  "24: byte just read",
+  "25: instruction",
+  "26: previous instruction",
+  "27: repetitions",
+  "28: depth",
+  "29: unmatched bracket",
+];
 export const studies = [
   {
     id: "bf-to-c",
@@ -19,14 +31,7 @@ export const studies = [
       "Reads a Brainfuck program and writes the equivalent C program. It can compile itself too.",
     domain:
       "Brainfuck source of any length. Other characters are ignored, and unmatched brackets produce an #error.",
-    memory: [
-      "24: byte just read",
-      "25: instruction",
-      "26: previous instruction",
-      "27: repetitions",
-      "28: depth",
-      "29: unmatched bracket",
-    ],
+    memory: compilerMemory,
     explanation: [
       "Equal instructions in a row are counted, then written as a single line. A line ends at 255 repetitions, because that is all a cell can hold.",
       "Loop depth goes up at [ and down at ]. If it is not zero at the end, the C program contains an explicit error.",
@@ -36,6 +41,60 @@ export const studies = [
       {
         input: "[-]",
         expected: C(["while (t[p]) {", "  t[p] -= 1;", "}"]),
+      },
+    ],
+  },
+  {
+    id: "bf-to-python",
+    title: "Brainfuck → Python compiler",
+    category: "Text",
+    file: "bf-to-python-en.bf",
+    input: "++++++++[>++++++++<-]>+.",
+    turbo: true,
+    description:
+      "Reads a Brainfuck program and writes the equivalent Python program, ready to run.",
+    domain:
+      "Brainfuck source with at most 20 nested loops, which is Python’s own limit. Other characters are ignored.",
+    memory: [...compilerMemory, "32: loop just opened"],
+    explanation: [
+      "Python has no braces, so loop depth becomes the syntax itself: four spaces for each level.",
+      "An empty loop needs a statement. The program remembers whether a loop has just opened and writes pass when it closes right away.",
+    ],
+    cases: [
+      {
+        input: "+++.",
+        expected: python(["t[p] = (t[p] + 3) % 256", "write(t[p:p + 1])"]),
+      },
+      {
+        input: ",[]",
+        expected: python(["t[p] = read()", "while t[p]:", "    pass"]),
+      },
+    ],
+  },
+  {
+    id: "bf-to-js",
+    title: "Brainfuck → JavaScript compiler",
+    category: "Text",
+    file: "bf-to-js-en.bf",
+    input: "++++++++[>++++++++<-]>+.",
+    turbo: true,
+    description:
+      "Reads a Brainfuck program and writes the equivalent JavaScript program, for Node.",
+    domain:
+      "Brainfuck source of any length. Other characters are ignored, and unmatched brackets give an error at startup.",
+    memory: compilerMemory,
+    explanation: [
+      "The tape is a Uint8Array, so 255 plus 1 becomes zero with no extra operation.",
+      "One generator builds all three compilers. Only the text that the program writes around the numbers differs.",
+    ],
+    cases: [
+      {
+        input: "+++.",
+        expected: js(["t[p] += 3;", "fs.writeSync(1, t, p, 1);"]),
+      },
+      {
+        input: "[-]",
+        expected: js(["while (t[p]) {", "  t[p] -= 1;", "}"]),
       },
     ],
   },

@@ -78,7 +78,7 @@ class ExpansionTests(BaseAppTest):
         programs = json.loads(Path("data/programs.json").read_text())
         sitemap = self.client.get("/sitemap.xml").get_data(as_text=True)
         library = self.client.get("/library").get_data(as_text=True)
-        self.assertEqual(len(programs), 41)
+        self.assertEqual(len(programs), 43)
         with patch("app.get_db_connection", side_effect=AssertionError("public task query")):
             for program in programs:
                 with self.subTest(program=program["id"]):
@@ -148,7 +148,7 @@ from bf_english import english_programs
 builders = BUILDERS | TERMINAL_BUILDERS | ARCADE_BUILDERS | BOARD_BUILDERS | STUDY_BUILDERS
 builders |= COMPILER_BUILDERS | BLOCK_BUILDERS | WORD_BUILDERS
 english = english_programs(builders)
-assert len(english) == 22
+assert len(english) == 24
 for name, source in ({name: build() for name, build in builders.items()} | english).items():
     assert Path('static/programs/'+name+'.bf').read_text() == source, name
 assert Path('static/programs/self-interpreter.bf').read_text() == build()

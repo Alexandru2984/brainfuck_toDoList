@@ -21,6 +21,7 @@ PHRASES = {
         "Take 1, 2 or 3 sticks. Whoever takes the last one wins."
     ),
     "Paranteze fara pereche": "Unmatched brackets",
+    "Python accepta cel mult 20 de bucle una in alta": "Python allows at most 20 nested loops",
     "Ziua: doua litere a..p": "Day: two letters a..p",
     "Alege piesele: orice tasta": "Pick the pieces: any key",
     "Urmeaza: ": "Next: ",

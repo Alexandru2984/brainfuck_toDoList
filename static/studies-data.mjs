@@ -6,6 +6,18 @@ const fizz = Array.from({ length: 100 }, (_, i) => {
 /** The C file that bf-to-c.bf writes around the translated lines. */
 const C = (lines) =>
   `#include <stdio.h>\nstatic unsigned char t[30000];\nint main(void) {\n  int p = 0;\n${lines.map((line) => `  ${line}\n`).join("")}  return 0;\n}\n`;
+const python = (lines) =>
+  `import sys\n\n\ndef read():\n    sys.stdout.flush()\n    return (sys.stdin.buffer.read(1) or b"\\0")[0]\n\n\ndef main():\n    t, p, write = bytearray(30000), 0, sys.stdout.buffer.write\n${lines.map((line) => `    ${line}\n`).join("")}\n\nmain()\n`;
+const js = (lines) =>
+  `const fs = require("node:fs");\nconst t = new Uint8Array(30000);\nfunction read() {\n  const byte = new Uint8Array(1);\n  return fs.readSync(0, byte) ? byte[0] : 0;\n}\nfunction main() {\n  let p = 0;\n${lines.map((line) => `  ${line}\n`).join("")}}\nmain();\n`;
+const compilerMemory = [
+  "24: octetul citit",
+  "25: instrucțiunea",
+  "26: instrucțiunea precedentă",
+  "27: repetări",
+  "28: adâncime",
+  "29: paranteză greșită",
+];
 export const studies = [
   {
     id: "bf-to-c",
@@ -18,14 +30,7 @@ export const studies = [
       "Citește un program Brainfuck și scrie programul C echivalent. Se poate compila și pe sine.",
     domain:
       "Sursă Brainfuck de orice lungime. Celelalte caractere sunt ignorate, iar parantezele fără pereche dau un #error.",
-    memory: [
-      "24: octetul citit",
-      "25: instrucțiunea",
-      "26: instrucțiunea precedentă",
-      "27: repetări",
-      "28: adâncime",
-      "29: paranteză greșită",
-    ],
+    memory: compilerMemory,
     explanation: [
       "Instrucțiunile egale și consecutive sunt numărate, apoi scrise ca o singură linie. La 255 de repetări linia se încheie, fiindcă atât încape într-o celulă.",
       "Adâncimea buclelor crește la [ și scade la ]. Dacă la final nu este zero, programul C conține o eroare explicită.",
@@ -35,6 +40,60 @@ export const studies = [
       {
         input: "[-]",
         expected: C(["while (t[p]) {", "  t[p] -= 1;", "}"]),
+      },
+    ],
+  },
+  {
+    id: "bf-to-python",
+    title: "Compilator Brainfuck → Python",
+    category: "Text",
+    file: "bf-to-python.bf",
+    input: "++++++++[>++++++++<-]>+.",
+    turbo: true,
+    description:
+      "Citește un program Brainfuck și scrie programul Python echivalent, gata de rulat.",
+    domain:
+      "Sursă Brainfuck cu cel mult 20 de bucle una în alta, limita lui Python. Celelalte caractere sunt ignorate.",
+    memory: [...compilerMemory, "32: bucla tocmai deschisă"],
+    explanation: [
+      "Python nu are acolade, așa că adâncimea buclelor devine chiar sintaxa: patru spații pentru fiecare nivel.",
+      "O buclă goală are nevoie de o instrucțiune. Programul ține minte dacă bucla tocmai s-a deschis și scrie pass când ea se închide imediat.",
+    ],
+    cases: [
+      {
+        input: "+++.",
+        expected: python(["t[p] = (t[p] + 3) % 256", "write(t[p:p + 1])"]),
+      },
+      {
+        input: ",[]",
+        expected: python(["t[p] = read()", "while t[p]:", "    pass"]),
+      },
+    ],
+  },
+  {
+    id: "bf-to-js",
+    title: "Compilator Brainfuck → JavaScript",
+    category: "Text",
+    file: "bf-to-js.bf",
+    input: "++++++++[>++++++++<-]>+.",
+    turbo: true,
+    description:
+      "Citește un program Brainfuck și scrie programul JavaScript echivalent, pentru Node.",
+    domain:
+      "Sursă Brainfuck de orice lungime. Celelalte caractere sunt ignorate, iar parantezele fără pereche dau o eroare la pornire.",
+    memory: compilerMemory,
+    explanation: [
+      "Banda este un Uint8Array, deci 255 plus 1 devine zero fără nicio operație în plus.",
+      "Același generator produce toate cele trei compilatoare. Diferă doar textele pe care programul le scrie în jurul numerelor.",
+    ],
+    cases: [
+      {
+        input: "+++.",
+        expected: js(["t[p] += 3;", "fs.writeSync(1, t, p, 1);"]),
+      },
+      {
+        input: "[-]",
+        expected: js(["while (t[p]) {", "  t[p] -= 1;", "}"]),
       },
     ],
   },

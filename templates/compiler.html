@@ -4,15 +4,15 @@
 <section class="convert-pair" aria-label="Compilator">
     <div><h2 id="source-title">Programul tău</h2><label for="compiler-code">Sursa Brainfuck</label><textarea id="compiler-code" class="studio-code" rows="11" maxlength="100000" spellcheck="false" autocapitalize="off">{{ default_source }}</textarea>
         <div class="studio-actions"><button id="compiler-run" class="primary-button" type="button">Compilează</button><button id="compiler-self" class="ghost-button" type="button">Compilează compilatorul</button></div><p class="studio-note">Codul rămâne în browser. Orice caracter în afara celor opt semne este comentariu.</p></div>
-    <div><div class="convert-head"><h2>Codul C</h2><p id="compiler-status" role="status"></p></div><pre id="compiler-output" class="convert-output" tabindex="0" aria-label="Codul C generat"></pre><div class="studio-actions"><button id="compiler-copy" class="primary-button" type="button" disabled>Copiază</button><button id="compiler-download" class="ghost-button" type="button" disabled>Descarcă program.c</button></div></div>
+    <div><div class="convert-head"><label for="compiler-target">Compilează în</label><select id="compiler-target"><option value="c">C</option><option value="python">Python</option><option value="js">JavaScript</option></select></div><pre id="compiler-output" class="convert-output is-source" tabindex="0" aria-label="Codul generat"></pre><p id="compiler-status" class="studio-note" role="status"></p><div class="studio-actions"><button id="compiler-copy" class="primary-button" type="button" disabled>Copiază</button><button id="compiler-download" class="ghost-button" type="button" disabled>Descarcă program.c</button></div></div>
 </section>
-<section class="convert-notes"><h2>Rulează-l pe calculatorul tău</h2><p>Descarcă fișierul, apoi rulează în terminal:</p><pre class="source-preview" tabindex="0">cc -O2 program.c -o program
-./program</pre><p class="studio-note">Rezultatul respectă regulile laboratorului: 30.000 de celule circulare de un octet, iar la sfârșitul inputului se citește zero.</p></section>
+<section class="convert-notes"><h2>Rulează-l pe calculatorul tău</h2><p>Descarcă fișierul, apoi rulează în terminal:</p><pre class="source-preview" tabindex="0" data-run="c">cc -O2 program.c -o program
+./program</pre><pre class="source-preview" tabindex="0" data-run="python" hidden>python3 program.py</pre><pre class="source-preview" tabindex="0" data-run="js" hidden>node program.cjs</pre><p class="studio-note">Rezultatul respectă regulile laboratorului: 30.000 de celule circulare de un octet, iar la sfârșitul inputului se citește zero.</p></section>
 <section class="convert-notes"><h2>Cum funcționează</h2>
-    <p>Compilatorul citește sursa semn cu semn și ține minte ultima instrucțiune. Când aceeași instrucțiune se repetă, doar numără, iar la prima schimbare scrie o singură linie de C.</p>
-    <p>O celulă ține adâncimea buclelor. Din ea vin spațiile de la începutul liniilor și verificarea parantezelor. Dacă ele nu se potrivesc, codul generat conține o eroare, ca să nu obții un program greșit.</p>
-    <p>Testele îl pun să se compileze singur. Varianta nativă, obținută din acel C, compilează din nou sursa și produce exact același fișier.</p>
-    <div class="studio-actions"><a class="button-link ghost-button" href="/programs/bf-to-c">Vezi programul în colecție</a><a class="button-link ghost-button" href="/static/programs/bf-to-c.bf" download>Descarcă bf-to-c.bf</a></div>
+    <p>Compilatorul citește sursa semn cu semn și ține minte ultima instrucțiune. Când aceeași instrucțiune se repetă, doar numără, iar la prima schimbare scrie o singură linie de cod.</p>
+    <p>O celulă ține adâncimea buclelor. Din ea vin spațiile de la începutul liniilor, care în Python fac parte din limbaj, și verificarea parantezelor. Dacă ele nu se potrivesc, programul generat se oprește cu o eroare.</p>
+    <p>Fiecare limbaj are propriul compilator, scris în Brainfuck. Cel pentru C se compilează singur: varianta nativă, obținută din acel C, produce din aceeași sursă exact același fișier. Cel pentru Python, tradus în JavaScript de celălalt, scrie în continuare Python corect.</p>
+    <div class="studio-actions">{% for name, id in [('C', 'c'), ('Python', 'python'), ('JavaScript', 'js')] %}<a class="button-link ghost-button" href="/programs/bf-to-{{ id }}">Compilatorul pentru {{ name }}</a>{% endfor %}</div>
 </section>
 {% endblock %}
 {% block scripts %}{{ super() }}<script type="module" src="{{ asset('compiler-page.mjs') }}"></script>{% endblock %}

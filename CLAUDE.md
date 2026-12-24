@@ -56,7 +56,7 @@ compared against historical verifiers in memory, without exposing values.
   cases execute in the Worker. Persist only completion IDs.
 - `daily.mjs`: pure deterministic UTC puzzle and score functions;
   `daily-page.mjs`: UI and capped local numeric records, never source/input.
-- `library-data.mjs`, `studies-data.mjs`: domains, maps and cases for forty-one
+- `library-data.mjs`, `studies-data.mjs`: domains, maps and cases for forty-three
   programs. `turbo: true` marks sources beyond the reference step limit. Run
   `node tools/build_programs.mjs` after edits; `/programs/<id>` reads its JSON.
 - `studio-worker.mjs`: bounded run/evaluate/compare/self jobs;

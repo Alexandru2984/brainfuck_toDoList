@@ -4,15 +4,15 @@
 <section class="convert-pair" aria-label="Compiler">
     <div><h2 id="source-title">Your program</h2><label for="compiler-code">Brainfuck source</label><textarea id="compiler-code" class="studio-code" rows="11" maxlength="100000" spellcheck="false" autocapitalize="off">{{ default_source }}</textarea>
         <div class="studio-actions"><button id="compiler-run" class="primary-button" type="button">Compile</button><button id="compiler-self" class="ghost-button" type="button">Compile the compiler</button></div><p class="studio-note">Your code stays in the browser. Anything other than the eight symbols is a comment.</p></div>
-    <div><div class="convert-head"><h2>C code</h2><p id="compiler-status" role="status"></p></div><pre id="compiler-output" class="convert-output" tabindex="0" aria-label="Generated C code"></pre><div class="studio-actions"><button id="compiler-copy" class="primary-button" type="button" disabled>Copy</button><button id="compiler-download" class="ghost-button" type="button" disabled>Download program.c</button></div></div>
+    <div><div class="convert-head"><label for="compiler-target">Compile to</label><select id="compiler-target"><option value="c">C</option><option value="python">Python</option><option value="js">JavaScript</option></select></div><pre id="compiler-output" class="convert-output is-source" tabindex="0" aria-label="Generated code"></pre><p id="compiler-status" class="studio-note" role="status"></p><div class="studio-actions"><button id="compiler-copy" class="primary-button" type="button" disabled>Copy</button><button id="compiler-download" class="ghost-button" type="button" disabled>Download program.c</button></div></div>
 </section>
-<section class="convert-notes"><h2>Run it on your computer</h2><p>Download the file, then run this in a terminal:</p><pre class="source-preview" tabindex="0">cc -O2 program.c -o program
-./program</pre><p class="studio-note">The result follows the rules of the lab: 30,000 circular one-byte cells, and reading past the end of input gives zero.</p></section>
+<section class="convert-notes"><h2>Run it on your computer</h2><p>Download the file, then run this in a terminal:</p><pre class="source-preview" tabindex="0" data-run="c">cc -O2 program.c -o program
+./program</pre><pre class="source-preview" tabindex="0" data-run="python" hidden>python3 program.py</pre><pre class="source-preview" tabindex="0" data-run="js" hidden>node program.cjs</pre><p class="studio-note">The result follows the rules of the lab: 30,000 circular one-byte cells, and reading past the end of input gives zero.</p></section>
 <section class="convert-notes"><h2>How it works</h2>
-    <p>The compiler reads the source symbol by symbol and remembers the last instruction. While the same one repeats it only counts, and at the first change it writes a single line of C.</p>
-    <p>One cell holds the loop depth. It provides both the indentation and the bracket check. If the brackets do not match, the generated code contains an error, so you never get a wrong program.</p>
-    <p>The test suite makes it compile itself. The native version built from that C compiles the source again and produces exactly the same file.</p>
-    <div class="studio-actions"><a class="button-link ghost-button" href="/en/programs/bf-to-c">See the program in the collection</a><a class="button-link ghost-button" href="/static/programs/bf-to-c.bf" download>Download bf-to-c.bf</a></div>
+    <p>The compiler reads the source symbol by symbol and remembers the last instruction. While the same instruction repeats, it only counts, and at the first change it writes a single line of code.</p>
+    <p>One cell holds the loop depth. It gives the spaces at the start of each line, which in Python are part of the language, and the bracket check. If brackets do not match, the generated program stops with an error.</p>
+    <p>Each language has its own compiler, written in Brainfuck. The one for C compiles itself: the native version, built from that C, produces exactly the same file from the same source. The one for Python, translated to JavaScript by the other, still writes correct Python.</p>
+    <div class="studio-actions">{% for name, id in [('C', 'c'), ('Python', 'python'), ('JavaScript', 'js')] %}<a class="button-link ghost-button" href="/en/programs/bf-to-{{ id }}">The {{ name }} compiler</a>{% endfor %}</div>
 </section>
 {% endblock %}
 {% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/compiler-page.mjs') }}"></script>{% endblock %}

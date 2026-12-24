@@ -48,7 +48,7 @@ PUBLIC_STUDIOS = {
     ),
     "compiler": (
         "Compilator Brainfuck scris în Brainfuck",
-        "Compilează Brainfuck în C direct în browser. Compilatorul este el însuși un program Brainfuck și se poate compila pe sine.",
+        "Compilează Brainfuck în C, Python sau JavaScript, direct în browser. Compilatorul este el însuși un program Brainfuck și se poate compila pe sine.",
         "Experimente",
     ),
     "self": (
