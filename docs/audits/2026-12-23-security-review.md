@@ -15,7 +15,7 @@
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| R01 | Medium | The live virtualenv has drifted from `requirements.txt`: Werkzeug 3.1.8 is affected by PYSEC-2026-4312 (fixed in 3.1.9), and cryptography and gunicorn are one release behind. The push hook restarts the service but never installs packages. | Fixed; live packages updated on 24 December 2026 |
+| R01 | Medium | The live virtualenv has drifted from `requirements.txt`: Werkzeug 3.1.8 is affected by PYSEC-2026-4312 (fixed in 3.1.9), and cryptography and gunicorn are one release behind. The push hook restarts the service but never installs packages. | Fixed; live packages updated on 24 December 2026, and at every restart since 25 December |
 | R02 | Medium | Pushing to `main` deploys to production without waiting for CI. A failing revision goes live. | Fixed 24 December: `deploy/deploy.sh` |
 | R03 | Medium | Other applications share the parent domain. `SameSite=Lax` does not separate subdomains, and a sibling could set a parent-domain cookie with the session's name. | Fixed: `__Host-` cookie, plus Origin and `Sec-Fetch-Site` checks on every mutation |
 | R04 | Medium | Login throttling counted each IPv6 address separately, so one /64 network had effectively unlimited attempts. | Fixed: IPv6 is counted per /64 |

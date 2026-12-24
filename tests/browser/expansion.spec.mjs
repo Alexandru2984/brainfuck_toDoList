@@ -66,7 +66,7 @@ test("algorithm library executes actual BF and opens large sources in the debugg
   page,
 }) => {
   await page.goto("/library?program=division");
-  await expect(page.locator("#library-cards article")).toHaveCount(41);
+  await expect(page.locator("#library-cards article")).toHaveCount(43);
   await expect(page.locator("#library-title")).toHaveText("Împărțire cu rest");
   await page.fill("#library-input", "92");
   await page.click("#library-run");

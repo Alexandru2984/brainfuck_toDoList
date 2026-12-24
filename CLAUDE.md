@@ -83,8 +83,16 @@ compared against historical verifiers in memory, without exposing values.
 - `build_boards.py`: 2048, Minesweeper, Connect Four and Life. `Field` boards are
   walked by the pointer; slot 0 of every cell must be non-zero and the slot before
   the board zero. Test changes against the models in `tests/boards.test.mjs`.
+- `build_blocks.py`: falling blocks. `blocks.test.mjs` compares every frame with a
+  model; two banks of temporaries keep the source under 20,000 characters.
+- `build_word.py`, `words.py`: 256 answers per language, stored as differences
+  along a path of similar words. Changing a list changes the word of every day.
+  Output without a form feed continues the current screen. `bf-word-v1` holds
+  today's guesses and replays them; it is not part of the progress export.
 - `arcade-data.mjs` also feeds `/arcade/<id>` through `data/games.json`.
-- `build_compiler.py`: `bf-to-c.bf`. JavaScript only passes text in and out.
+- `build_compiler.py`: `bf-to-c.bf`, `bf-to-python.bf` and `bf-to-js.bf` from one
+  builder. JavaScript only passes text in and out.
+- `render_games.mjs`: `static/og/<id>.png`. Run it after adding or restyling a game.
 - `convert.mjs`, `music.mjs`, `progress.mjs`: pure, DOM-free and tested in Node.
 - `i18n/en.json`, `tools/build_english.mjs`: the English site is generated. Edit
   the Romanian source, add the translation, run `npm run build`; never edit
@@ -99,6 +107,8 @@ compared against historical verifiers in memory, without exposing values.
   keeps them equal. Challenge solutions stay in `tests/`, not in `static/`.
 - `deploy/backup.py` runs from the live tree every night; `tools/check_live.py` runs
   hourly from GitHub. Both must keep working with the standard deployment layout.
+- `/healthz` says only that maintenance is due; reasons stay in the log. Never let
+  maintenance change its 200 status, because deploys wait for it.
 - CI: keep the job names `python (…)`, `browser` and `dependencies`; branch
   protection requires them.
 

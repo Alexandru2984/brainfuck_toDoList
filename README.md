@@ -120,15 +120,17 @@ PATH="$PWD/venv/bin:$PATH" npm run test:browser
 Python tests and browser checks create temporary databases and explicit test
 credentials. They do not import the production environment. Browser tests start
 their own isolated HTTP server on `127.0.0.1:38173`; they cover desktop and mobile
-Chromium. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` optionally selects an existing
+Chromium. `BF_TEST_ENGINE=firefox` or `webkit` runs the same flows on the other two
+engines, after `npx playwright install firefox webkit`. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` optionally selects an existing
 local Chromium executable; CI installs the matching Playwright browser.
 
 GitHub Actions checks Python 3.13/3.14, formatting, the byte machine, browser
 flows, Python dependency advisories and npm advisories. Actions are pinned to
 commit SHAs, credentials are not persisted, and token permissions are read-only.
 Dependabot proposes grouped weekly updates and CodeQL scans pushes, pull requests
-and a weekly schedule. Browser tests run in four shards; the `browser` job
-aggregates them because branch protection requires that name. `Monitor` checks the
+and a weekly schedule. Browser tests run in four Chromium shards, plus two for
+Firefox and two for WebKit; the `browser` job aggregates them because branch
+protection requires that name. `Monitor` checks the
 live site every hour and after each deploy.
 
 `requirements.in` lists direct dependencies. `requirements.txt` is the full lock
@@ -136,7 +138,8 @@ with hashes; regenerate it with `pip-compile --generate-hashes requirements.in`.
 
 **A push to `main` deploys once CI is green.** A host webhook runs
 `deploy/deploy.sh`, which waits for the `CI` run of that exact commit, restarts the
-service and checks its health. It does not install Python packages.
+service and checks its health. The restart first installs any package version that
+changed in the lock.
 
 ## Production
 
@@ -152,6 +155,8 @@ Versioned deployment examples are in `deploy/`:
 
 - `brainfuck.env.example`: settings and secret placeholders;
 - `brainfuck.service.example`: current systemd sandbox and loopback Gunicorn;
+- `brainfuck-packages.service.example`: installs the locked packages before the
+  web service starts;
 - `backup.py`, `brainfuck-backup.*.example`: daily backup with a restore test;
 - `brainfuck-offsite.service.example`: encrypted copy of it off the server;
 - `nginx-brainfuck.conf.example`: TLS, origin guard, proxy normalization, strict
@@ -184,13 +189,13 @@ The expanded public site includes:
 | --- | --- |
 | `/academy` | Twelve guided lessons with predictions, hints, exercises and local progress. |
 | `/challenges` | A deterministic UTC daily puzzle, archive and code golf records. |
-| `/arcade`, `/arcade/<id>` | Ten games: Snake, 2048, Minesweeper, Connect Four, Game of Life, tic-tac-toe, a maze, Lights Out, Nim and hangman. Rules, opponents and frames are BF. |
-| `/library`, `/programs/<id>` | Forty-one programs with domains, memory maps, verified examples and source. |
+| `/arcade`, `/arcade/<id>` | Twelve games: Snake, falling blocks, a word of the day, 2048, Minesweeper, Connect Four, Game of Life, tic-tac-toe, a maze, Lights Out, Nim and hangman. Rules, opponents and frames are BF. |
+| `/library`, `/programs/<id>` | Forty-three programs with domains, memory maps, verified examples and source. |
 | `/convert` | Text to short, verified BF; BF to C, Python, JavaScript, Rust or Go; Ook!, Blub, Trollscript and emoji both ways. |
 | `/music` | BF programs that emit notes, with a piano roll, WAV and MIDI export. |
 | `/graphics` | Eight pixel and animation programs, including Game of Life and Rule 30. |
 | `/optimize` | Explained BF-to-BF transformations and full-state A/B comparison. |
-| `/compiler` | A BF to C compiler written in BF. It compiles itself. |
+| `/compiler` | Compilers from BF to C, Python and JavaScript, written in BF. The C one compiles itself. |
 | `/self` | A BF self-interpreter written entirely in BF. |
 | `/terminal` | Conversational BF programs with incremental input and explicit EOF. |
 | `/reference` | Instructions, runnable recipes, interpreter differences and ASCII. |
@@ -198,9 +203,12 @@ The expanded public site includes:
 
 Arcade protocol: byte 12 starts a frame and the rest is text. The page sends one
 byte per move, two for a cell (column and row), and one per tick for Snake and
-Life, then draws the glyphs. The first byte of 2048 and Minesweeper only picks one
-of several fixed starting states, since BF has no source of randomness. Music protocol: pairs
-of bytes, a MIDI note (0 is a rest) and a length in sixteenths.
+Life, then draws the glyphs. The first byte of 2048, Minesweeper and the falling
+blocks only picks one of several fixed starting states, since BF has no source of
+randomness. The word of the day takes two bytes for the day number and five for each
+guess; output without byte 12 continues the current screen. Today's guesses stay in
+the browser and are never sent anywhere. Music protocol: pairs of bytes, a MIDI note
+(0 is a rest) and a length in sixteenths.
 
 The laboratory also supports reverse stepping, a timeline covering the latest
 20,000 instructions, changed-cell highlighting and execution profiles for
@@ -233,7 +241,7 @@ owner and is not used for a public leaderboard. Code-only links do not autorun.
 Romanian is the source language. `i18n/en.json` maps every visible text to
 English, and `npm run build` generates `static/en/`, `templates/en/` and
 `data/*.en.json` from it. The build fails if a text has no translation.
-Do not edit the generated files. The twenty BF programs that print messages have
+Do not edit the generated files. The twenty-four BF programs that print messages have
 an English variant (`*-en.bf`), built from `tools/bf_english.py`. Pages link to
 their other language through `hreflang` and the switch in the header.
 
@@ -246,9 +254,12 @@ python tools/build_self_interpreter.py
 python tools/build_terminal.py
 python tools/build_arcade.py
 python tools/build_boards.py
+python tools/build_blocks.py
+python tools/build_word.py
 python tools/build_compiler.py
 python tools/build_studies.py
 npm run build   # program data, English site, share cards and icons
+node tools/render_games.mjs   # preview image of every game, from its real board
 ```
 
 Generators run only during development. Generated `.bf` executes in the byte

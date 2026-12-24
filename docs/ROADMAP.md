@@ -76,11 +76,8 @@ Turbo engine, seventeen more programs, six BF games, music, converter, reference
 program pages, twelve more challenges, progress with export, offline support, and
 the fixes in the [security review](audits/2026-12-23-security-review.md).
 
-Ideas not implemented, most useful first:
-
-1. A message to the operator when a backup fails.
-2. Moderated sharing of community programs and high scores. It needs accounts or
-   another abuse control, so it was left out deliberately.
+Not implemented: moderated sharing of community programs and high scores. It needs
+accounts or another abuse control, so it was left out deliberately.
 
 ## Delivered on 24 December 2026
 
@@ -92,3 +89,12 @@ site from GitHub, and the system call filter on the server.
 The whole public site in English under `/en/`, including the messages printed by
 the Brainfuck programs. The private workspace stays in Romanian. Production now
 deploys a commit only after its CI run is green.
+
+## Delivered on 25 December 2026
+
+- Falling blocks and a word of the day, in both languages, entirely in BF.
+- Two more compilers written in BF: to Python and to JavaScript.
+- A preview image for every game, made from its real board.
+- Browser tests on Firefox and WebKit as well as Chromium.
+- Packages that follow the lock at every restart, and an email from the monitor when
+  the backup is late or the packages are outdated.

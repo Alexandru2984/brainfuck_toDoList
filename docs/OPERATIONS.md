@@ -23,13 +23,14 @@ systemctl status webhook-deploy@brainfuck           # result of the last deploy
 sudo systemctl start webhook-deploy@brainfuck       # try again, after a CI re-run
 ```
 
-The script does not install Python packages or touch Nginx and systemd. After a
-change to `requirements.txt`:
+The script does not touch Nginx or systemd. Python packages follow the lock on their
+own: every start of `brainfuck-canary` first starts `brainfuck-packages.service`,
+which compares the virtualenv with `requirements.txt`. When a version differs, it
+installs the lock with hashes, from wheels only. If that fails, the site starts with
+the packages it has and reports maintenance.
 
 ```sh
-cd /srv/canary/brainfuck.micutu.com
-sudo venv/bin/python -m pip install --require-hashes -r app/requirements.txt
-sudo systemctl restart brainfuck-canary
+journalctl -u brainfuck-packages -n 20
 ```
 
 To roll back, revert the commit and push; the same hook deploys the revert once CI
@@ -79,8 +80,17 @@ Local copies cover mistakes and corruption, the remote ones the loss of the serv
 After such a loss, two things must come from somewhere else: the keys in
 `/etc/brainfuck/brainfuck.env`, and the rclone configuration, which holds the
 passwords of the encrypted remote. Keep both in the operator's secure storage.
-Never add keys or database files to Git. A failed run leaves its unit in the
-`failed` state but does not send a message.
+Never add keys or database files to Git.
+
+The last step of a good run is the timestamp of `/var/lib/brainfuck-offsite/verified`.
+When it is more than 30 hours old, or the installed packages differ from the lock,
+`/healthz` answers `"maintenance": "due"` and still returns 200, because the site
+works. The `Monitor` workflow then fails, and GitHub emails the owner of the
+repository. The reasons are only in the server's log, never in the public answer:
+
+```sh
+journalctl -u brainfuck-canary | grep maintenance_due | tail -1
+```
 
 To install the units after changing the examples in `deploy/`, with the name of the
 remote filled in:
@@ -93,9 +103,15 @@ for unit in service timer; do
 done
 sed 's/encrypted-remote:/<remote>:/' deploy/brainfuck-offsite.service.example |
   sudo tee /etc/systemd/system/brainfuck-offsite.service >/dev/null
+sudo install -m 644 deploy/brainfuck-packages.service.example \
+  /etc/systemd/system/brainfuck-packages.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now brainfuck-backup.timer
 ```
+
+`brainfuck.service.example` names the marker in `BRAINFUCK_BACKUP_MARKER`. Without
+that variable the age of the backup is not checked, so run one good backup first and
+add the variable after it.
 
 Test restore in a temporary database with the same encryption keys and the
 matching code. Verify `PRAGMA integrity_check`, successful authenticated

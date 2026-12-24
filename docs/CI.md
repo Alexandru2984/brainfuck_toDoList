@@ -70,8 +70,11 @@ remote a noii versiuni rămâne de făcut după push.
 ## Structure since 23 December 2026
 
 `python (3.13)`, `python (3.14)`, `browser` and `dependencies` are required by
-branch protection. `browser` only aggregates `node` and the four `browser-shard`
-jobs, so the shard count can change without touching repository settings. Python
+branch protection. `browser` only aggregates `node`, the four `browser-shard` jobs
+and `browser-engine`, which repeats the flows on Firefox and WebKit. The number of
+shards can change without touching repository settings. Two checks run only on
+Chromium: the offline switch, which does not reach the service worker elsewhere, and
+the moving music playhead, which needs a sound device. Python
 packages install with `--require-hashes`. CodeQL runs in its own workflow. `Monitor`
 checks the live site hourly and after a green push to `main`; it is not required by
 branch protection.
