@@ -21,6 +21,7 @@ PHRASES = {
         "Take 1, 2 or 3 sticks. Whoever takes the last one wins."
     ),
     "Paranteze fara pereche": "Unmatched brackets",
+    "Ziua: doua litere a..p": "Day: two letters a..p",
     "Alege piesele: orice tasta": "Pick the pieces: any key",
     "Urmeaza: ": "Next: ",
     "Linii: ": "Lines: ",
@@ -74,6 +75,11 @@ def english():
         yield
     finally:
         _active = False
+
+
+def translated(romanian, english):
+    """The value for the language being built."""
+    return english if _active else romanian
 
 
 def message(text):
