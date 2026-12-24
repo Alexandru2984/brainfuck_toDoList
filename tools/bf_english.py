@@ -20,6 +20,15 @@ PHRASES = {
     "Ia 1, 2 sau 3 bete. Cine ia ultimul bat castiga.": (
         "Take 1, 2 or 3 sticks. Whoever takes the last one wins."
     ),
+    "Alege tabla: orice tasta": "Pick a board: any key",
+    "Alege campul: orice tasta": "Pick a field: any key",
+    "Ai facut 2048!": "You made 2048!",
+    "Nu mai ai mutari": "No moves left",
+    "Ai calcat pe o mina": "You hit a mine",
+    "Camp curatat!": "Field cleared!",
+    "Stegulete: ": "Flags: ",
+    "Generatia: ": "Generation: ",
+    "Celule: ": "Cells: ",
     "Ghici numarul 0..255. Ai 5 incercari.": "Guess the number 0..255. You have 5 tries.",
     "Input invalid sau incomplet.": "Invalid or incomplete input.",
     "Ecou UTF-8. EOF pentru stop.": "UTF-8 echo. EOF to stop.",

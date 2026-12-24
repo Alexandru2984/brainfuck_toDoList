@@ -28,8 +28,9 @@ export class ArcadeSession {
       done: this.vm.done,
     };
   }
+  /** One key, or a column and a row on boards that need both. */
   send(key) {
-    if (!/^[\x01-\x7f]$/.test(key)) throw new Error("Tastă invalidă.");
+    if (!/^[\x01-\x7f]{1,2}$/.test(key)) throw new Error("Tastă invalidă.");
     this.vm.feedInput(key);
     return this.advance();
   }

@@ -114,6 +114,51 @@ class Program:
 
             self.loop(b, compare)
 
+    def switch(self, source, bodies, otherwise=None):
+        """Run bodies[source]; one nested test per case, so long tables stay short."""
+        with self.temporary(2) as (rest, untouched):
+            self.copy(source, rest)
+            self.set(untouched, 1)
+
+            def level(case):
+                if case == len(bodies):
+                    self.clear(rest)
+                    self.clear(untouched)
+                    if otherwise:
+                        otherwise()
+                    return
+                self.loop(rest, lambda: (self.add(rest, -1), level(case + 1)))
+                self.loop(untouched, lambda: (self.clear(untouched), bodies[case]()))
+
+            level(0)
+
+    def reaches(self, source, minimum, body):
+        """Run body when source >= minimum; meant for small constants."""
+        with self.temporary(2) as (rest, flag):
+            self.copy(source, rest)
+            self.move(rest)
+            self.raw("[-" * minimum)
+            self.add(flag)
+            self.clear(rest)
+            self.raw("]" * minimum)
+            self.when(flag, body)
+
+    def same(self, left, right, body):
+        """Shorter equal_cells for boards: subtracts right in place and restores it."""
+        with self.temporary(3) as (difference, spare, flag):
+            self.copy(left, difference)
+
+            def subtract():
+                self.add(right, -1)
+                self.add(difference, -1)
+                self.add(spare)
+
+            self.loop(right, subtract)
+            self.transfer(spare, right, replace=False)
+            self.set(flag, 1)
+            self.loop(difference, lambda: (self.clear(difference), self.clear(flag)))
+            self.when(flag, body)
+
     def equal_cells(self, left, right, body):
         with self.temporary(2) as (a, b):
             self.copy(left, a)
