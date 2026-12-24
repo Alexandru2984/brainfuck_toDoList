@@ -128,7 +128,8 @@ flows, Python dependency advisories and npm advisories. Actions are pinned to
 commit SHAs, credentials are not persisted, and token permissions are read-only.
 Dependabot proposes grouped weekly updates and CodeQL scans pushes, pull requests
 and a weekly schedule. Browser tests run in four shards; the `browser` job
-aggregates them because branch protection requires that name.
+aggregates them because branch protection requires that name. `Monitor` checks the
+live site every hour and after each deploy.
 
 `requirements.in` lists direct dependencies. `requirements.txt` is the full lock
 with hashes; regenerate it with `pip-compile --generate-hashes requirements.in`.
@@ -151,6 +152,7 @@ Versioned deployment examples are in `deploy/`:
 
 - `brainfuck.env.example`: settings and secret placeholders;
 - `brainfuck.service.example`: current systemd sandbox and loopback Gunicorn;
+- `backup.py`, `brainfuck-backup.*.example`: daily backup with a restore test;
 - `nginx-brainfuck.conf.example`: TLS, origin guard, proxy normalization, strict
   headers and rate limits for every mutation;
 - `rate-limit.conf.example`: directives for Nginx's `http` context.
@@ -181,19 +183,22 @@ The expanded public site includes:
 | --- | --- |
 | `/academy` | Twelve guided lessons with predictions, hints, exercises and local progress. |
 | `/challenges` | A deterministic UTC daily puzzle, archive and code golf records. |
-| `/arcade` | Snake, tic-tac-toe, a maze, Lights Out, Nim and hangman. Rules, opponents and frames are BF. |
-| `/library`, `/programs/<id>` | Forty programs with domains, memory maps, verified examples and source. |
+| `/arcade`, `/arcade/<id>` | Ten games: Snake, 2048, Minesweeper, Connect Four, Game of Life, tic-tac-toe, a maze, Lights Out, Nim and hangman. Rules, opponents and frames are BF. |
+| `/library`, `/programs/<id>` | Forty-one programs with domains, memory maps, verified examples and source. |
 | `/convert` | Text to short, verified BF; BF to C, Python, JavaScript, Rust or Go; Ook!, Blub, Trollscript and emoji both ways. |
 | `/music` | BF programs that emit notes, with a piano roll, WAV and MIDI export. |
 | `/graphics` | Eight pixel and animation programs, including Game of Life and Rule 30. |
 | `/optimize` | Explained BF-to-BF transformations and full-state A/B comparison. |
+| `/compiler` | A BF to C compiler written in BF. It compiles itself. |
 | `/self` | A BF self-interpreter written entirely in BF. |
 | `/terminal` | Conversational BF programs with incremental input and explicit EOF. |
 | `/reference` | Instructions, runnable recipes, interpreter differences and ASCII. |
 | `/progress` | Achievements, streaks, export, import and reset of local progress. |
 
 Arcade protocol: byte 12 starts a frame and the rest is text. The page sends one
-byte per move (one per tick for Snake) and draws the glyphs. Music protocol: pairs
+byte per move, two for a cell (column and row), and one per tick for Snake and
+Life, then draws the glyphs. The first byte of 2048 and Minesweeper only picks one
+of several fixed starting states, since BF has no source of randomness. Music protocol: pairs
 of bytes, a MIDI note (0 is a rest) and a length in sixteenths.
 
 The laboratory also supports reverse stepping, a timeline covering the latest
@@ -226,8 +231,8 @@ owner and is not used for a public leaderboard. Code-only links do not autorun.
 
 Romanian is the source language. `i18n/en.json` maps every visible text to
 English, and `npm run build` generates `static/en/`, `templates/en/` and
-`data/programs.en.json` from it. The build fails if a text has no translation.
-Do not edit the generated files. The fifteen BF programs that print messages have
+`data/*.en.json` from it. The build fails if a text has no translation.
+Do not edit the generated files. The twenty BF programs that print messages have
 an English variant (`*-en.bf`), built from `tools/bf_english.py`. Pages link to
 their other language through `hreflang` and the switch in the header.
 
@@ -239,6 +244,8 @@ python tools/build_algorithms.py
 python tools/build_self_interpreter.py
 python tools/build_terminal.py
 python tools/build_arcade.py
+python tools/build_boards.py
+python tools/build_compiler.py
 python tools/build_studies.py
 npm run build   # program data, English site, share cards and icons
 ```

@@ -56,7 +56,7 @@ compared against historical verifiers in memory, without exposing values.
   cases execute in the Worker. Persist only completion IDs.
 - `daily.mjs`: pure deterministic UTC puzzle and score functions;
   `daily-page.mjs`: UI and capped local numeric records, never source/input.
-- `library-data.mjs`, `studies-data.mjs`: domains, maps and cases for forty
+- `library-data.mjs`, `studies-data.mjs`: domains, maps and cases for forty-one
   programs. `turbo: true` marks sources beyond the reference step limit. Run
   `node tools/build_programs.mjs` after edits; `/programs/<id>` reads its JSON.
 - `studio-worker.mjs`: bounded run/evaluate/compare/self jobs;
@@ -80,6 +80,11 @@ compared against historical verifiers in memory, without exposing values.
   steps, pointer and tape identical to `bf-vm.mjs` (`tests/turbo.test.mjs`).
 - `build_arcade.py`, `arcade-*.mjs`: games in BF. Never move a rule, an opponent
   decision or a frame into JavaScript; the page draws glyphs and sends keys.
+- `build_boards.py`: 2048, Minesweeper, Connect Four and Life. `Field` boards are
+  walked by the pointer; slot 0 of every cell must be non-zero and the slot before
+  the board zero. Test changes against the models in `tests/boards.test.mjs`.
+- `arcade-data.mjs` also feeds `/arcade/<id>` through `data/games.json`.
+- `build_compiler.py`: `bf-to-c.bf`. JavaScript only passes text in and out.
 - `convert.mjs`, `music.mjs`, `progress.mjs`: pure, DOM-free and tested in Node.
 - `i18n/en.json`, `tools/build_english.mjs`: the English site is generated. Edit
   the Romanian source, add the translation, run `npm run build`; never edit
@@ -92,6 +97,8 @@ compared against historical verifiers in memory, without exposing values.
   `asset('file')`, never a bare `/static/` URL for scripts, styles or fonts.
 - The CSP lives in `app.py` and is repeated in `deploy/nginx-…example`; a test
   keeps them equal. Challenge solutions stay in `tests/`, not in `static/`.
+- `deploy/backup.py` runs from the live tree every night; `tools/check_live.py` runs
+  hourly from GitHub. Both must keep working with the standard deployment layout.
 - CI: keep the job names `python (…)`, `browser` and `dependencies`; branch
   protection requires them.
 

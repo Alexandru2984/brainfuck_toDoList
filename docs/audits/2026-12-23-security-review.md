@@ -27,7 +27,7 @@
 | R10 | Low | CSS was cached for four hours at the edge while HTML was always fresh, so a deploy could show new pages with old styles. | Fixed: content-versioned `/assets/<version>/` URLs |
 | R11 | Low | Nginx replaces the application's security headers with its own copy, so R09 has no effect in production until the vhost is updated. | Fixed; vhost updated on 24 December 2026 |
 | R12 | Low | The rate-limited route list in the live vhost lacks `/sessions/revoke`. The route still requires a session and a CSRF token. | Fixed; vhost updated on 24 December 2026 |
-| R13 | Info | The unit has no system call filter. | Example updated; **operator** |
+| R13 | Info | The unit has no system call filter. | Fixed on 24 December |
 
 No exploitable injection, authentication bypass or cross-user access was found.
 `pip-audit` on the lock file, `npm audit` and `bandit` report nothing.
@@ -67,10 +67,12 @@ they had already run online; the offline worker now stores them in advance.
 
 R02 was closed later that day. The host worker now runs `deploy/deploy.sh`; a trial
 deploy of a green commit succeeded, and a commit with a failed run was classified
-as not deployable. R13 (system call filter) is still open on the server. The filter
-was exercised in a temporary unit with the production sandbox and an empty
-database: public pages, sign-in, encrypted tasks and sign-out worked and no call
-was blocked.
+as not deployable.
+
+R13 was closed on the server the same day. The filter was first exercised in a
+temporary unit with the production sandbox and an empty database: public pages,
+sign-in, encrypted tasks and sign-out worked and no call was blocked. On the live
+unit, `systemd-analyze security` went from 2.9 to 1.3, without restarts or errors.
 
 ### CodeQL on the whole repository
 

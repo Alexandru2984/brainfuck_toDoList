@@ -39,11 +39,47 @@ Sessions created before 23 December 2026 end once, because the cookie was rename
 
 ## Backup and restore
 
-Use SQLite's backup API, not a plain copy of an open WAL database. Store backups
-with mode 600 outside the web root and include the versioned code revision and
-encryption key inventory in the operator's secure backup system. Never add keys
-or database files to Git. The review snapshots are local recovery aids, not an
-automated off-host backup system.
+`brainfuck-backup.timer` runs `deploy/backup.py` every day around 04:50. It copies
+the database through SQLite's backup API, restores the copy in a temporary folder
+and starts the current release on it, which authenticates every encrypted task.
+Only then is it kept, as `/srv/backups/brainfuck/todos-<UTC time>.db` with mode 600.
+Copies older than 14 days are removed after a successful run, never after a
+failed one. The unit sees the live database read-only and has no network.
+
+```sh
+systemctl list-timers brainfuck-backup.timer
+sudo systemctl start brainfuck-backup             # back up now
+journalctl -u brainfuck-backup -n 5               # backup=… tasks=… restore=ok
+```
+
+To restore, keep a copy of the current file first:
+
+```sh
+sudo systemctl stop brainfuck-canary
+cd /srv/canary/brainfuck.micutu.com/state
+cp -p todos.db todos.before-restore.db
+install -m 600 /srv/backups/brainfuck/todos-<UTC time>.db todos.db
+sudo systemctl start brainfuck-canary
+curl --fail https://brainfuck.micutu.com/healthz
+```
+
+These copies are on the same disk as the service, so they cover mistakes and
+corruption but not the loss of the server. Task text inside them stays encrypted;
+metadata does not. A copy is useless without the keys in
+`/etc/brainfuck/brainfuck.env`, so keep those separately in the operator's secure
+storage. Never add keys or database files to Git.
+
+To install the units after changing the examples in `deploy/`:
+
+```sh
+install -d -m 700 /srv/backups/brainfuck
+for unit in service timer; do
+  sudo install -m 644 deploy/brainfuck-backup.$unit.example \
+    /etc/systemd/system/brainfuck-backup.$unit
+done
+sudo systemctl daemon-reload
+sudo systemctl enable --now brainfuck-backup.timer
+```
 
 Test restore in a temporary database with the same encryption keys and the
 matching code. Verify `PRAGMA integrity_check`, successful authenticated
@@ -71,9 +107,15 @@ the app still protects direct loopback responses.
 Provider references: [Cloudflare Web Analytics injection](https://developers.cloudflare.com/web-analytics/faq/)
 and [JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/).
 
-- Probe `https://brainfuck.micutu.com/healthz` externally. Alert after two
-  consecutive failures, and on certificate expiry. An alert destination and
-  on-call owner must be configured by the operator.
+- The `Monitor` workflow checks the public site from GitHub every hour: health,
+  main pages, stylesheet, CSP, sitemap, and that `/tasks` still asks for a login.
+  An expired certificate fails it too. After a push to `main` passes CI, it waits
+  up to 15 minutes until the site serves the static files of that commit. A run
+  fails after three attempts, and GitHub emails the owner if Actions notifications
+  are enabled. A change without static files cannot be told apart from the
+  previous version. GitHub pauses schedules after 60 days without repository
+  activity. Run it by hand with
+  `python tools/check_live.py https://brainfuck.micutu.com`.
 - Count `failed_login` and `login_locked` events by normalized client IP over a
   five-minute window; investigate sustained lockouts and distributed attempts.
 - Alert immediately on `storage_integrity_error`, repeated service restarts, or

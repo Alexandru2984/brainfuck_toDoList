@@ -72,4 +72,6 @@ remote a noii versiuni rămâne de făcut după push.
 `python (3.13)`, `python (3.14)`, `browser` and `dependencies` are required by
 branch protection. `browser` only aggregates `node` and the four `browser-shard`
 jobs, so the shard count can change without touching repository settings. Python
-packages install with `--require-hashes`. CodeQL runs in its own workflow.
+packages install with `--require-hashes`. CodeQL runs in its own workflow. `Monitor`
+checks the live site hourly and after a green push to `main`; it is not required by
+branch protection.
