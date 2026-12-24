@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 test.use({ serviceWorkers: "allow" });
+// The offline switch of the other engines does not reach the service worker.
+test.skip(({ browserName }) => browserName !== "chromium");
 const ready = (page) =>
   page.evaluate(async () => {
     await navigator.serviceWorker.ready;

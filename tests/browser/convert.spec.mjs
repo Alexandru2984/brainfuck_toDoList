@@ -40,14 +40,18 @@ test("programs translate to languages and dialects and back", async ({
 });
 test("music is computed by Brainfuck, plays, stops and exports", async ({
   page,
+  browserName,
 }) => {
   await page.goto("/music");
   await expect(page.locator(".roll-track i")).toHaveCount(30);
-  await page.click("#music-play");
-  await expect(page.locator(".roll-track .is-playing")).toHaveCount(1);
-  await expect(page.locator("#music-now")).not.toBeEmpty();
-  await page.click("#music-play");
-  await expect(page.locator(".roll-track .is-playing")).toHaveCount(0);
+  // Without a sound card, only Chromium advances the audio clock.
+  if (browserName === "chromium") {
+    await page.click("#music-play");
+    await expect(page.locator(".roll-track .is-playing")).toHaveCount(1);
+    await expect(page.locator("#music-now")).not.toBeEmpty();
+    await page.click("#music-play");
+    await expect(page.locator(".roll-track .is-playing")).toHaveCount(0);
+  }
   await page.selectOption("#music-tune", "scale");
   await expect(page.locator(".roll-track i")).toHaveCount(13);
   for (const [button, name, magic] of [

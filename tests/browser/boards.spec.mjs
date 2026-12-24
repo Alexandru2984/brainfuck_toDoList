@@ -48,12 +48,14 @@ test("2048 moves by keyboard, buttons and swipe, and reports a scored result", a
 });
 test("sharing copies the result with a link to the game", async ({
   page,
-  context,
   baseURL,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Engines disagree about clipboard permissions, so the page writes to a stand-in.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text) => (window.copied = text) },
+    });
   });
   await start(page, "/arcade/xo");
   for (const cell of [1, 2, 4, 3, 7, 8, 9, 5, 6]) {
@@ -63,7 +65,7 @@ test("sharing copies the result with a link to the game", async ({
   }
   await page.click("#arcade-share");
   await expect(page.locator("#arcade-status")).toContainText("copiat");
-  const text = await page.evaluate(() => navigator.clipboard.readText());
+  const text = await page.evaluate(() => window.copied);
   expect(text).toContain("scris în Brainfuck");
   expect(text).toContain(new URL("/arcade/xo", baseURL).href);
 });
