@@ -68,6 +68,14 @@ they had already run online; the offline worker now stores them in advance.
 Still open on the server: R02 (deploys do not wait for CI) and R13 (system call
 filter).
 
+### CodeQL on the whole repository
+
+The first full scan reports `py/weak-sensitive-data-hashing` for the SHA-256
+digest that the Brainfuck login program compares. The digest exists only in the
+memory of a process that already holds the password, and it is never stored. The
+database keeps an HMAC keyed with the session secret, used to end sessions when
+the password changes. No change is needed while that stays true.
+
 ## Remaining risks
 
 - One password opens one shared workspace. There is no MFA or per-user account.

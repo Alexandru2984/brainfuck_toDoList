@@ -78,8 +78,12 @@ the fixes in the [security review](audits/2026-12-23-security-review.md).
 
 Ideas not implemented, most useful first:
 
-1. An English version. It would open the site to most people who search for BF.
-2. Deploying only after CI passes.
-3. Off-host encrypted backups and alert delivery.
-4. Moderated sharing of community programs and high scores. It needs accounts or
+1. Deploying only after CI passes.
+2. Off-host encrypted backups and alert delivery.
+3. Moderated sharing of community programs and high scores. It needs accounts or
    another abuse control, so it was left out deliberately.
+
+## Delivered on 24 December 2026
+
+The whole public site in English under `/en/`, including the messages printed by
+the Brainfuck programs. The private workspace stays in Romanian.

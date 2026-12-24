@@ -6,7 +6,8 @@ HTTP, authenticated storage and sessions; JavaScript provides the editor and the
 byte machine. There is no frontend framework or production Node dependency.
 
 - Public home page: `/`. Laboratory: `/lab`.
-- Private workspace: `/tasks`.
+- English version of every public page: `/en/…`.
+- Private workspace: `/tasks` (Romanian only).
 - Operational endpoint: `/healthz`.
 
 ## Public laboratory
@@ -220,6 +221,15 @@ Daily records store only numeric metrics, not source or input. Academy stores
 only completed lesson IDs. Browser-local progress can be edited by the device
 owner and is not used for a public leaderboard. Code-only links do not autorun.
 
+## Languages
+
+Romanian is the source language. `i18n/en.json` maps every visible text to
+English, and `npm run build` generates `static/en/`, `templates/en/` and
+`data/programs.en.json` from it. The build fails if a text has no translation.
+Do not edit the generated files. The fifteen BF programs that print messages have
+an English variant (`*-en.bf`), built from `tools/bf_english.py`. Pages link to
+their other language through `hreflang` and the switch in the header.
+
 Rebuild the committed BF artifacts with:
 
 ```sh
@@ -229,7 +239,7 @@ python tools/build_self_interpreter.py
 python tools/build_terminal.py
 python tools/build_arcade.py
 python tools/build_studies.py
-npm run build   # data/programs.json, share card and icons
+npm run build   # program data, English site, share cards and icons
 ```
 
 Generators run only during development. Generated `.bf` executes in the byte

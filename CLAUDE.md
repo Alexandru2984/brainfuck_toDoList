@@ -81,6 +81,11 @@ compared against historical verifiers in memory, without exposing values.
 - `build_arcade.py`, `arcade-*.mjs`: games in BF. Never move a rule, an opponent
   decision or a frame into JavaScript; the page draws glyphs and sends keys.
 - `convert.mjs`, `music.mjs`, `progress.mjs`: pure, DOM-free and tested in Node.
+- `i18n/en.json`, `tools/build_english.mjs`: the English site is generated. Edit
+  the Romanian source, add the translation, run `npm run build`; never edit
+  `static/en/`, `templates/en/` or `*-en.bf`. A string used both as visible text
+  and as program input is translated in both places, so keep them distinct.
+- `tools/bf_english.py`: messages of the BF programs that print text.
 - `trusted.mjs`: the only Trusted Types policy. Create Workers with `openWorker`.
 - `sw.js`: public pages and versioned assets only, always fetched without cookies.
 - `site_content.py`: public copy, `PUBLIC_STUDIOS`, recipes. Templates use
