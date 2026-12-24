@@ -23,7 +23,8 @@ test("2048 moves by keyboard, buttons and swipe, and reports a scored result", a
   await expect
     .poll(() => page.locator(".tiles .is-tile").count())
     .toBeGreaterThan(2);
-  const box = await page.locator(".tiles").boundingBox();
+  // The board is redrawn with every frame; its container stays.
+  const box = await page.locator("#arcade-screen").boundingBox();
   await after(page, async () => {
     await page.mouse.move(box.x + 60, box.y + 60);
     await page.mouse.down();
