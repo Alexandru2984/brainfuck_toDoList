@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 const start = async (page, path) => {
+  // Smooth scrolling would move the board after its position is measured.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(path);
   await page.click("#arcade-start");
   await expect(

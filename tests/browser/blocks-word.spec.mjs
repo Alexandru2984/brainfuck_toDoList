@@ -165,6 +165,8 @@ test("blocks move, turn, pause and pile up to the end", async ({ page }) => {
   await expect(page.locator("#arcade-record")).toContainText("Jocuri: 1.");
 });
 test("a finger slides, turns and drops a block", async ({ page }) => {
+  // Smooth scrolling would move the board after its position is measured.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/arcade/blocks");
   await page.click("#arcade-start");
   await expect(page.locator('.blocks i:not([data-piece="."])')).toHaveCount(4);
@@ -198,6 +200,7 @@ test("both games fit a small phone, keyboard included", async ({ page }) => {
   await page.click("#arcade-start");
   const keys = page.locator("#arcade-controls button");
   await expect(keys).toHaveCount(28);
+  await expect(keys.first()).toBeVisible();
   expect((await keys.first().boundingBox()).width).toBeGreaterThan(22);
   expect(await fits(page)).toBe(true);
   await page.goto("/en/arcade/blocks");
