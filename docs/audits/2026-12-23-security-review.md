@@ -16,7 +16,7 @@
 | ID | Severity | Finding | Status |
 |---|---|---|---|
 | R01 | Medium | The live virtualenv has drifted from `requirements.txt`: Werkzeug 3.1.8 is affected by PYSEC-2026-4312 (fixed in 3.1.9), and cryptography and gunicorn are one release behind. The push hook restarts the service but never installs packages. | Fixed; live packages updated on 24 December 2026 |
-| R02 | Medium | Pushing to `main` deploys to production without waiting for CI. A failing revision goes live. | **operator** |
+| R02 | Medium | Pushing to `main` deploys to production without waiting for CI. A failing revision goes live. | Fixed 24 December: `deploy/deploy.sh` |
 | R03 | Medium | Other applications share the parent domain. `SameSite=Lax` does not separate subdomains, and a sibling could set a parent-domain cookie with the session's name. | Fixed: `__Host-` cookie, plus Origin and `Sec-Fetch-Site` checks on every mutation |
 | R04 | Medium | Login throttling counted each IPv6 address separately, so one /64 network had effectively unlimited attempts. | Fixed: IPv6 is counted per /64 |
 | R05 | Medium | Only direct Python dependencies were pinned. Transitive packages could change between installs. | Fixed: complete lock with hashes, enforced in CI |
@@ -65,8 +65,12 @@ headers are active and a login posted from another origin receives 403. The chec
 did not sign in or write data. It found that programs did not run offline unless
 they had already run online; the offline worker now stores them in advance.
 
-Still open on the server: R02 (deploys do not wait for CI) and R13 (system call
-filter).
+R02 was closed later that day. The host worker now runs `deploy/deploy.sh`; a trial
+deploy of a green commit succeeded, and a commit with a failed run was classified
+as not deployable. R13 (system call filter) is still open on the server. The filter
+was exercised in a temporary unit with the production sandbox and an empty
+database: public pages, sign-in, encrypted tasks and sign-out worked and no call
+was blocked.
 
 ### CodeQL on the whole repository
 
