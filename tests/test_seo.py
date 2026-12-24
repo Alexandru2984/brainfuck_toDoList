@@ -1,3 +1,4 @@
+import json
 import re
 from html import unescape
 from pathlib import Path
@@ -94,9 +95,22 @@ class SeoTests(BaseAppTest):
                     self.assertEqual(response.status_code, 200)
 
     def test_share_image_matches_its_declared_size(self):
-        page = self.client.get("/").get_data(as_text=True)
-        url = re.search(r'property="og:image" content="(.*?)"', page).group(1)
-        data = Path("." + urlsplit(url).path).read_bytes()
-        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
-        size = (int.from_bytes(data[16:20]), int.from_bytes(data[20:24]))
-        self.assertEqual(size, (1200, 630))
+        games = json.loads(Path("data/games.json").read_text())
+        paths = ["/", "/en/", "/arcade", "/en/arcade"]
+        paths += [f"{prefix}/arcade/{game['id']}" for prefix in ("", "/en") for game in games]
+        images = {}
+        for path in paths:
+            with self.subTest(path=path):
+                page = self.client.get(path).get_data(as_text=True)
+                url = re.search(r'property="og:image" content="(.*?)"', page).group(1)
+                data = Path("." + urlsplit(url).path).read_bytes()
+                self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                size = (int.from_bytes(data[16:20]), int.from_bytes(data[20:24]))
+                self.assertEqual(size, (1200, 630))
+                # Messengers drop previews that are too heavy.
+                self.assertLess(len(data), 200_000)
+                images[path] = url
+                if path.count("/arcade/"):
+                    self.assertIn(f'"image": "{url}"', page)
+        # Every game in every language has its own image; other pages share one each.
+        self.assertEqual(len(set(images.values())), 2 + 2 * len(games))

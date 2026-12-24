@@ -709,8 +709,10 @@ def register_routes(app):
         if name not in available_games:
             abort(404)
         item = available_games[name]
+        suffix = "-en" if page_language() == "en" else ""
         return render_page(
             "arcade.html",
+            share_image=f"og/{name}{suffix}.png",
             games=list(available_games.values()),
             game=item,
             source=(BASE_DIR / "static/programs" / item["file"]).read_text().strip(),

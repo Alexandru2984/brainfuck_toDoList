@@ -1,22 +1,7 @@
 /** Render the share card and app icons from the site's own fonts and colours. */
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
-const root = new URL("../static/", import.meta.url);
-const face = (name, file, range = "") =>
-  `@font-face{font-family:${name};font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(new URL("fonts/" + file, root)).toString("base64")});${range}}`;
-const font = (name, file) =>
-  face(name, file + "-latin.woff2") +
-  face(
-    name,
-    file + "-ro.woff2",
-    "unicode-range:U+0102-0103,U+0218-021B,U+015E-0163",
-  );
-const base = `<style>
-${font("Unbounded", "unbounded")}
-${font("Mono", "jetbrains-mono")}
-${font("Onest", "onest")}
-*{box-sizing:border-box;margin:0}body{background:#ffb3c1;color:#2a0a15}`;
+import { base, root } from "./card.mjs";
 const colours = {
   move: "#cfdcff",
   math: "#fff",
