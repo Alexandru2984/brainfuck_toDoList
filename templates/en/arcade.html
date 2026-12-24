@@ -1,23 +1,36 @@
 {% extends 'en/public.html' %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('arcade.css') }}">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="{{ asset('arcade.css') }}">{% if game %}
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {'@type': 'VideoGame', 'name': page_title, 'description': page_description, 'url': 'https://brainfuck.micutu.com' + page_path, 'gamePlatform': 'Web', 'applicationCategory': 'Game', 'operatingSystem': 'Web', 'inLanguage': 'en', 'isAccessibleForFree': true, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'}},
+        {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Jocuri', 'item': 'https://brainfuck.micutu.com/en/arcade'},
+            {'@type': 'ListItem', 'position': 2, 'name': page_title},
+        ]},
+    ],
+} | tojson }}</script>{% endif %}{% endblock %}
 {% block studio_content %}
-<nav class="arcade-games" id="arcade-games" aria-label="Choose a game">{% for id, name in [('snake', 'Snake'), ('xo', 'Tic-tac-toe'), ('maze', 'The maze'), ('lights', 'Lights out'), ('sticks', 'Last stick'), ('hangman', 'Hangman')] %}<a href="/en/arcade?game={{ id }}" data-game="{{ id }}">{{ name }}</a>{% endfor %}</nav>
+{% set selected = game or games[0] %}
+<nav class="arcade-games" id="arcade-games" aria-label="Choose a game">{% for item in games %}<a href="/en/arcade/{{ item.id }}" data-game="{{ item.id }}"{% if item.id == selected.id %} aria-current="true"{% endif %}>{{ item.name }}</a>{% endfor %}</nav>
 <div class="arcade">
     <section class="arcade-stage" aria-labelledby="arcade-title">
         <div class="arcade-screen" id="arcade-screen" tabindex="-1"></div>
         <p id="arcade-status" class="arcade-status" role="status"></p>
         <div class="arcade-controls" id="arcade-controls"></div>
-        <div class="arcade-actions"><button id="arcade-start" class="primary-button" type="button">Play</button><button id="arcade-pause" class="ghost-button" type="button" hidden>Pause</button></div>
+        <div class="arcade-actions"><button id="arcade-start" class="primary-button" type="button">Play</button><button id="arcade-pause" class="ghost-button" type="button" hidden>Pause</button><button id="arcade-share" class="ghost-button" type="button" hidden>Share the result</button></div>
     </section>
     <section class="arcade-info">
-        <h2 id="arcade-title">Snake</h2>
-        <p id="arcade-description"></p>
-        <p id="arcade-help" class="studio-note"></p>
+        <h2 id="arcade-title">{{ selected.name }}</h2>
+        <p id="arcade-description"{% if game %} hidden{% endif %}>{{ selected.description }}</p>
+        <p id="arcade-help" class="studio-note">{{ selected.help }}</p>
         <p id="arcade-record" class="studio-note"></p>
         <dl class="arcade-meter"><div><dt>BF instructions for the last move</dt><dd id="arcade-steps">0</dd></div><div><dt>Milliseconds</dt><dd id="arcade-ms">0</dd></div><div><dt>Instructions in total</dt><dd id="arcade-total">0</dd></div></dl>
         <details><summary>Raw program output</summary><pre id="arcade-raw" class="studio-result"></pre><p class="studio-note">The page only colours this text and sends your keys. Brainfuck computes the rules, the opponent and the board.</p></details>
-        <p><a id="arcade-source" href="/static/programs/arcade-snake.bf" download>Download the .bf source</a></p>
+        <p><a id="arcade-source" href="/static/programs/{{ selected.file }}" download>Download the .bf source</a></p>
     </section>
 </div>
+{% if game %}<section><h2>How it works in Brainfuck</h2>{% for text in game.how %}<p class="arcade-how">{{ text }}</p>{% endfor %}</section>
+<section><h2>Source code</h2><p>{{ source | length }} characters. <a href="/static/programs/{{ game.file }}" download>Download {{ game.file }}</a></p><pre class="source-preview" id="program-source" tabindex="0">{{ source }}</pre></section>{% endif %}
 {% endblock %}
 {% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/arcade.mjs') }}"></script>{% endblock %}

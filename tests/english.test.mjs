@@ -115,6 +115,16 @@ const rounds = {
   sticks: ["1".repeat(21), "321321321321"],
   // The first key selects the only word that both versions share.
   hangman: ["1POINTER", "1QXZWYV", "1PQOXI"],
+  2048: ["k" + "asdw".repeat(400), "Z" + "as".repeat(40)],
+  mines: [
+    ["k", "e5", "A1", "a1", "A1", "b2", "i9"],
+    ["Q", ..."abcdefghi"].flatMap((c, i) => (i ? [c + "1", c + "5"] : c)),
+  ],
+  four: [
+    "1122334455667712345671234567",
+    "4444443333332222221111115555556666667777777",
+  ],
+  life: [["1", " ", " ", "ab", "4", " ", "0", "cc", " "]],
 };
 for (const [id, plays] of Object.entries(rounds))
   test(`${id} plays identically in both languages`, () => {
@@ -127,7 +137,7 @@ for (const [id, plays] of Object.entries(rounds))
         assert.equal(frame.outcome?.kind, romanian[i].outcome?.kind);
         assert.doesNotMatch(
           frame.text,
-          /Scor:|castig|Pasi|cheia|Nivel|Ramase|bete|Vieti|pierdut|Muta|Era /,
+          /Scor:|castig|Alege|facut|mutari|calcat|curatat|Stegulete|Generatia|Celule|Pasi|cheia|Nivel|Ramase|bete|Vieti|pierdut|Muta|Era /,
         );
       });
     }

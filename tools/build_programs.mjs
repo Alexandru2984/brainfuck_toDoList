@@ -1,6 +1,7 @@
-/** Export library metadata for the server-rendered program pages. */
+/** Export library and game metadata for the server-rendered pages. */
 import { writeFileSync } from "node:fs";
 import { library as romanian } from "../static/library-data.mjs";
+import { games as romanianGames } from "../static/arcade-data.mjs";
 export function build(library = romanian) {
   return (
     JSON.stringify(
@@ -25,5 +26,24 @@ export function build(library = romanian) {
     ) + "\n"
   );
 }
-if (process.argv[1] === new URL(import.meta.url).pathname)
+export function buildGames(games = romanianGames) {
+  return (
+    JSON.stringify(
+      games.map(({ id, name, title, file, description, help, how }) => ({
+        id,
+        name,
+        title,
+        file,
+        description,
+        help,
+        how,
+      })),
+      null,
+      1,
+    ) + "\n"
+  );
+}
+if (process.argv[1] === new URL(import.meta.url).pathname) {
   writeFileSync(new URL("../data/programs.json", import.meta.url), build());
+  writeFileSync(new URL("../data/games.json", import.meta.url), buildGames());
+}

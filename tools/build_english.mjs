@@ -145,8 +145,10 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   for (const [path, content] of output)
     writeFileSync(new URL(path, root), content);
   // The library data can only be imported once its module exists.
-  const { build: programs } = await import("./build_programs.mjs");
+  const { build: programs, buildGames } = await import("./build_programs.mjs");
   const { library } = await import("../static/en/library-data.mjs");
+  const { games } = await import("../static/en/arcade-data.mjs");
+  writeFileSync(new URL("data/games.en.json", root), buildGames(games));
   writeFileSync(new URL("data/programs.en.json", root), programs(library));
   console.log(output.size, "English files");
 }

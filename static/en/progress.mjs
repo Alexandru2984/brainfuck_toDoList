@@ -106,6 +106,14 @@ export function summary(data, today) {
       Object.values(data.arcade).filter((game) => game.won).length,
       4,
     ],
+    ["Power of two", "Reach 2048.", data.arcade["2048"]?.won ?? 0, 1],
+    ["Sapper", "Clear a minefield.", data.arcade.mines?.won ?? 0, 1],
+    [
+      "Four of four",
+      "Win at Connect Four.",
+      data.arcade.four?.won ?? 0,
+      1,
+    ],
     ["Well-fed snake", "Score 10 points in Snake.", snake, 10],
     ["Long snake", "Score 30 points in Snake.", snake, 30],
   ];

@@ -1,0 +1,119 @@
+[
+ {
+  "id": "snake",
+  "name": "Snake",
+  "title": "Snake written in Brainfuck",
+  "file": "arcade-snake-en.bf",
+  "description": "Eat, grow and do not crash. The snake has no list of segments: each cell remembers for how many more turns the body stays there.",
+  "help": "Arrows, WASD or swipe on the board. Space pauses.",
+  "how": [
+   "The board has 14 × 10 cells. When the head enters a cell, the program writes the length of the snake there. Every tick all values drop by 1, so the tail vanishes on its own when it reaches zero.",
+   "Food appears where a one-byte pseudorandom generator, stirred by your keys, decides."
+  ]
+ },
+ {
+  "id": "2048",
+  "name": "2048",
+  "title": "2048 written in Brainfuck",
+  "file": "arcade-2048-en.bf",
+  "description": "Slide the tiles, merge equal ones and reach 2048. Moves, merges, the score and new tiles are all computed in Brainfuck.",
+  "help": "Arrows, WASD or swipe on the board.",
+  "how": [
+   "A memory cell only counts to 255, so tiles are stored as exponents: 11 means 2048. Merging two equal tiles takes a single plus.",
+   "The program only knows how to slide left. For the other directions it flips the board, slides, and flips it back.",
+   "The score does not fit in a byte. It is six decimal digits in six cells, carried the way you would on paper."
+  ]
+ },
+ {
+  "id": "mines",
+  "name": "Minesweeper",
+  "title": "Minesweeper written in Brainfuck",
+  "file": "arcade-mines-en.bf",
+  "description": "Ten mines on a 9 × 9 board. The first cell is always safe, and empty areas open on their own.",
+  "help": "Tap to open. To flag: the Flag button, right click or the F key. Arrows move the selection.",
+  "how": [
+   "Mines are placed only after your first move, away from it. Each mine adds 1 to its eight neighbours, so the numbers are ready before you see them.",
+   "When you open a cell with no mines around it, it marks its neighbours. The pointer sweeps the board again until nothing is left marked."
+  ]
+ },
+ {
+  "id": "four",
+  "name": "Connect Four",
+  "title": "Connect Four against a Brainfuck program",
+  "file": "arcade-four-en.bf",
+  "description": "Get four in a row before the program does. It finishes its own line, blocks yours and avoids obvious gifts.",
+  "help": "Tap a column or press 1–7. You play red and go first.",
+  "how": [
+   "The program tries every column in turn. It drops a piece, looks for four in a row and takes the piece out again. First it looks for a win, then for a win of yours to block.",
+   "If it finds nothing, it picks the column closest to the centre that does not let you win right on top.",
+   "Lines are found in a single pass: each piece tells its neighbours in four directions how many equal pieces came before."
+  ]
+ },
+ {
+  "id": "life",
+  "name": "Game of Life",
+  "title": "Game of Life written in Brainfuck",
+  "file": "arcade-life-en.bf",
+  "description": "Conway's automaton on a board without edges: what leaves on one side returns on the other. Draw anything and watch what it becomes.",
+  "help": "Tap cells to switch them on or off. Space starts and stops, and 0–5 pick a pattern.",
+  "how": [
+   "Each living cell adds 1 to its eight neighbours. That count is doubled and the cell's own state is added; a result of 5, 6 or 7 means it lives in the next generation.",
+   "The board has an invisible frame. After counting, whatever landed on the frame moves to the opposite side, which turns the board into a torus."
+  ]
+ },
+ {
+  "id": "xo",
+  "name": "Tic-tac-toe",
+  "title": "Tic-tac-toe against a Brainfuck program",
+  "file": "arcade-xo-en.bf",
+  "description": "The opponent is Brainfuck too. It completes its line, blocks yours and prefers the centre. It can be beaten.",
+  "help": "Tap a square or press 1–9. You are X.",
+  "how": [
+   "Your squares are worth 1, the program's 4. The sum of a line says it all: 3 means you won, 2 means block it, 8 means the program can finish."
+  ]
+ },
+ {
+  "id": "maze",
+  "name": "The maze",
+  "title": "A maze written in Brainfuck",
+  "file": "arcade-maze-en.bf",
+  "description": "Take the key (K), open the door (D) and reach the exit (E). The map lives in memory, four cells for each square.",
+  "help": "Arrows, WASD or swipe on the board.",
+  "how": [
+   "Your position is a single number. Before every step the program walks the tape to the next square, looks at what is there and follows its own breadcrumbs back."
+  ]
+ },
+ {
+  "id": "lights",
+  "name": "Lights out",
+  "title": "Lights Out in Brainfuck",
+  "file": "arcade-lights-en.bf",
+  "description": "A press switches the light and its neighbours. Five levels, all solvable.",
+  "help": "Tap a light or press 1–9.",
+  "how": [
+   "Levels are made backwards: start with every light off and press a few. The same presses, in any order, switch them off again."
+  ]
+ },
+ {
+  "id": "sticks",
+  "name": "Last stick",
+  "title": "Last stick: the game of Nim in Brainfuck",
+  "file": "arcade-sticks-en.bf",
+  "description": "There are 21 sticks. Take turns removing 1, 2 or 3; whoever takes the last one wins. The program knows the perfect strategy. You go first.",
+  "help": "The buttons or the keys 1, 2 and 3.",
+  "how": [
+   "The program divides the pile by 4 and takes the remainder. Once it always leaves you a multiple of 4, it cannot lose. The first move still gives you a chance."
+  ]
+ },
+ {
+  "id": "hangman",
+  "name": "Hangman",
+  "title": "Hangman written in Brainfuck",
+  "file": "arcade-hangman-en.bf",
+  "description": "Guess the word from the Brainfuck world before you run out of your six lives.",
+  "help": "Tap a letter or type it.",
+  "how": [
+   "The word sits in memory, one letter per cell, next to a mark for each guessed letter. A wrong letter costs a life."
+  ]
+ }
+]

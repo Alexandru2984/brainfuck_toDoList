@@ -44,7 +44,7 @@ test("every game starts, reacts and fits the viewport", async ({ page }) => {
   await page.keyboard.press("d");
   await expect(page.locator("#arcade-status")).toHaveText("Pași: 1.");
   await page.click('[data-game="lights"]');
-  await expect(page).toHaveURL(/game=lights/);
+  await expect(page).toHaveURL(/\/arcade\/lights$/);
   await page.click("#arcade-start");
   await page.click('#arcade-screen [data-key="5"]');
   await expect(page.locator("#arcade-status")).toHaveText("Nivelul 2 din 5.");

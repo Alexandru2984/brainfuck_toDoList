@@ -43,7 +43,8 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.arcade-screen[data-view="board"] {
+.arcade-screen[data-view="board"],
+.arcade-screen[data-view="tiles"] {
   touch-action: none;
 }
 .arcade-screen p {
@@ -148,6 +149,201 @@
 .arcade-screen[data-view="lights"] .is-lit {
   background: var(--sun);
 }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 1.2vw, 12px);
+  width: min(100%, 420px);
+  padding: clamp(6px, 1.2vw, 12px);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--op-loop) 30%, transparent);
+}
+.tiles i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 38%, transparent);
+  color: #1e0f14;
+  font: 750 clamp(24px, 5vw, 44px) / 1 var(--display);
+  letter-spacing: -0.04em;
+}
+.tiles [data-digits="4"] {
+  font-size: clamp(17px, 3.4vw, 30px);
+}
+.tiles [data-digits="5"] {
+  font-size: clamp(14px, 2.8vw, 24px);
+}
+.tiles [data-level="1"] {
+  background: #fff4f6;
+}
+.tiles [data-level="2"] {
+  background: #ffdde4;
+}
+.tiles [data-level="3"] {
+  background: #ffb3c0;
+}
+.tiles [data-level="4"] {
+  background: #ffcf66;
+}
+.tiles [data-level="5"] {
+  background: #ffb81f;
+}
+.tiles [data-level="6"] {
+  background: #ff9254;
+}
+.tiles
+  [data-level]:is(
+    [data-level="7"],
+    [data-level="8"],
+    [data-level="9"],
+    [data-level="10"],
+    [data-level="11"],
+    [data-level="12"]
+  ) {
+  color: #fff;
+}
+.tiles [data-level="7"] {
+  background: #d8325a;
+}
+.tiles [data-level="8"] {
+  background: #b3123f;
+}
+.tiles [data-level="9"] {
+  background: #7a1fa2;
+}
+.tiles [data-level="10"] {
+  background: #4a2bd0;
+}
+.tiles [data-level="11"] {
+  background: #1746d1;
+}
+.tiles [data-level="12"] {
+  background: #14110f;
+}
+.mines,
+.life {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  max-width: 430px;
+}
+.mines button,
+.life button {
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  touch-action: manipulation;
+}
+.mines button {
+  color: var(--text);
+  font: 750 clamp(14px, 2.6vw, 22px) / 1 var(--mono);
+}
+.mines .is-closed {
+  background: var(--op-loop);
+  color: var(--card);
+}
+.mines .is-closed:hover {
+  background: color-mix(in srgb, var(--op-loop) 82%, var(--card));
+}
+.mines .is-open {
+  background: var(--card);
+  cursor: default;
+}
+.mines .is-mine {
+  background: var(--op-math);
+  color: var(--card);
+}
+.mines [data-near="1"] {
+  color: var(--op-move);
+}
+.mines [data-near="2"] {
+  color: var(--op-loop);
+}
+.mines [data-near="3"] {
+  color: var(--op-math);
+}
+.four {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  max-width: 480px;
+  padding: clamp(5px, 1vw, 10px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--op-loop);
+}
+.four button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  align-content: start;
+  height: auto;
+  gap: clamp(4px, 1vw, 9px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(3px, 0.6vw, 5px);
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  opacity: 1;
+}
+.four button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--card) 28%, transparent);
+}
+.four i {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card) 88%, var(--op-loop));
+}
+.four .is-x {
+  background: var(--op-math);
+}
+.four .is-o {
+  background: var(--op-move);
+}
+.four .is-latest {
+  outline: 3px solid var(--sun);
+  outline-offset: -3px;
+}
+.life {
+  max-width: 560px;
+}
+.life button {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+}
+.life button:hover {
+  background: var(--card);
+}
+.life .is-alive,
+.life .is-alive:hover {
+  background: var(--op-math);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tiles .is-new {
+    animation: tile-in 140ms ease-out;
+  }
+  .four .is-latest {
+    animation: piece-fall 260ms cubic-bezier(0.4, 0, 0.8, 0.6);
+  }
+}
+@keyframes tile-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes piece-fall {
+  from {
+    transform: translateY(calc(var(--fall) * -112%));
+  }
+}
 .sticks {
   display: flex;
   justify-content: center;
@@ -201,17 +397,26 @@
   padding: 0;
   font-size: 16px;
 }
-.arcade-controls.is-board {
+.arcade-controls.is-life button,
+.arcade-controls.is-mines button {
+  min-height: 44px;
+  font-size: 15px;
+}
+.arcade-controls [aria-pressed="true"] {
+  background: var(--sun);
+  color: #2a1600;
+}
+.arcade-controls:is(.is-board, .is-tiles) {
   display: grid;
   grid-template-columns: repeat(3, 64px);
 }
-.arcade-controls.is-board button {
+.arcade-controls:is(.is-board, .is-tiles) button {
   min-height: 56px;
 }
-.arcade-controls.is-board button:first-child {
+.arcade-controls:is(.is-board, .is-tiles) button:first-child {
   grid-column: 2;
 }
-.arcade-controls.is-board button:nth-child(2) {
+.arcade-controls:is(.is-board, .is-tiles) button:nth-child(2) {
   grid-column: 1;
 }
 .arcade-actions {
@@ -223,6 +428,9 @@
 }
 .arcade-info h2 {
   margin-top: 0;
+}
+.arcade-how {
+  max-width: 68ch;
 }
 .arcade-meter {
   display: grid;
@@ -246,7 +454,7 @@
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) and (min-width: 900px) {
-  .arcade-controls.is-board {
+  .arcade-controls:is(.is-board, .is-tiles) {
     display: none;
   }
 }

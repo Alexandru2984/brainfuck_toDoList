@@ -4,7 +4,7 @@ const CACHE = "bf-lab-" + SETTINGS.version;
 const ASSETS = `/assets/${SETTINGS.version}/`;
 const isPage = (path) =>
   SETTINGS.pages.includes(path) ||
-  /^(?:\/en)?\/programs\/[a-z0-9-]+$/.test(path);
+  /^(?:\/en)?\/(?:programs|arcade)\/[a-z0-9-]+$/.test(path);
 
 /** Pages are stored without cookies: a session never ends up in the cache. */
 async function remember(path) {
@@ -35,7 +35,13 @@ async function page(event, path) {
   } catch {
     const cache = await caches.open(CACHE);
     const fallback = path.startsWith("/en/") ? "/en/offline" : "/offline";
-    return (await cache.match(path)) ?? (await cache.match(fallback));
+    // The arcade page can start every game, also one that was never opened.
+    const hub = path.match(/^(?:\/en)?\/arcade(?=\/)/)?.[0];
+    return (
+      (await cache.match(path)) ??
+      (hub && (await cache.match(hub))) ??
+      (await cache.match(fallback))
+    );
   }
 }
 self.addEventListener("install", (event) => {

@@ -26,6 +26,8 @@ let game,
   heading = "d",
   queued = [],
   frame = null,
+  seeding = false,
+  flagging = false,
   revision = 0;
 const stats = read("bf-arcade-v1", {});
 
@@ -37,15 +39,16 @@ function record(kind) {
   const entry = (stats[game.id] ??= { played: 0, won: 0, best: 0 });
   entry.played++;
   if (kind === "won") entry.won++;
-  if (game.id === "snake") entry.best = Math.max(entry.best, score());
+  if (game.scored) entry.best = Math.max(entry.best, score());
   save("bf-arcade-v1", stats);
   drawRecord();
 }
 function drawRecord() {
   const entry = stats[game.id];
+  $("arcade-record").hidden = Boolean(game.beat);
   $("arcade-record").textContent = !entry
     ? "Niciun joc terminat încă."
-    : game.id === "snake"
+    : game.scored
       ? `Recordul tău: ${entry.best}. Jocuri: ${entry.played}.`
       : `Câștigate: ${entry.won} din ${entry.played}.`;
 }
@@ -149,16 +152,187 @@ function word(lines) {
       node("p", "Acesta era cuvântul."),
     );
 }
-const views = { board, grid, lights: grid, sticks, word };
+/** One node per cell, kept between frames so that focus and taps survive. */
+function cells(className, columns, rows, paint) {
+  let box = screen.querySelector("." + className);
+  if (!box) {
+    box = node("div", undefined, className);
+    box.style.setProperty("--columns", columns);
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", game.name);
+    for (let i = 0; i < columns * rows.length; i++) {
+      const button = node("button");
+      button.type = "button";
+      button.tabIndex = i ? -1 : 0;
+      box.append(button);
+    }
+    screen.replaceChildren(box);
+  }
+  rows.forEach((row, y) =>
+    Array.from(row, (value, x) =>
+      paint(box.children[y * columns + x], value, x, y),
+    ),
+  );
+  return box;
+}
+function tilesView(lines) {
+  const rows = lines
+    .slice(0, 4)
+    .filter((line) => /^[\d.]+( [\d.]+){3}\s*$/.test(line))
+    .map((line) => line.trim().split(" "));
+  if (rows.length !== 4) return;
+  const before = Array.from(
+    screen.querySelectorAll(".tiles i"),
+    (tile) => tile.textContent,
+  );
+  const box = node("div", undefined, "tiles");
+  box.setAttribute("role", "img");
+  box.setAttribute(
+    "aria-label",
+    "Tabla, pe rânduri: " +
+      rows
+        .map((row) => row.map((v) => (v === "." ? "gol" : v)).join(", "))
+        .join("; "),
+  );
+  box.append(
+    ...rows.flat().map((value, i) => {
+      const empty = value === ".";
+      const tile = node("i", empty ? "" : value, empty ? "" : "is-tile");
+      if (empty) return tile;
+      tile.dataset.level = Math.min(12, Math.log2(Number(value)));
+      tile.dataset.digits = value.length;
+      if (before.length && !before[i]) tile.classList.add("is-new");
+      return tile;
+    }),
+  );
+  screen.replaceChildren(box);
+}
+function minesView(lines) {
+  const rows = lines.filter((line) => /^[#F*.1-8]{9}$/.test(line));
+  if (rows.length !== 9) return;
+  const over = !live;
+  cells("mines", 9, rows, (cell, value, x, y) => {
+    const name =
+      { "#": "închisă", F: "steag", "*": "mină", ".": "goală" }[value] ??
+      `${value} mine în jur`;
+    cell.textContent = { "#": "", F: "⚑", "*": "✹", ".": "" }[value] ?? value;
+    cell.className =
+      value === "#" || value === "F"
+        ? "is-closed"
+        : value === "*"
+          ? "is-mine"
+          : "is-open";
+    cell.dataset.near = value;
+    cell.dataset.key = "abcdefghi"[x] + (y + 1);
+    cell.setAttribute(
+      "aria-label",
+      `Rândul ${y + 1}, coloana ${x + 1}: ${name}`,
+    );
+    // Open cells stay focusable, so the arrows can cross them.
+    cell.setAttribute("aria-disabled", String(over || !/[#F]/.test(value)));
+  });
+}
+function fourView(lines) {
+  const rows = lines.filter((line) => /^[.XOxo]{7}$/.test(line));
+  if (rows.length !== 6) return;
+  const box = node("div", undefined, "four");
+  for (let x = 0; x < 7; x++) {
+    const pieces = rows.map((row) => row[x]);
+    const column = node("button");
+    column.type = "button";
+    column.dataset.key = x + 1;
+    column.disabled = !live || pieces[0] !== ".";
+    const names = pieces
+      .filter((piece) => piece !== ".")
+      .reverse()
+      .map((piece) => (/x/i.test(piece) ? "roșu" : "albastru"));
+    column.setAttribute(
+      "aria-label",
+      `Coloana ${x + 1}: ${names.join(", ") || "goală"}`,
+    );
+    column.append(
+      ...pieces.map((piece, y) => {
+        const kind = { X: "is-x", O: "is-o" }[piece.toUpperCase()] ?? "is-free";
+        const cell = node("i", undefined, kind);
+        if (/[xo]/.test(piece)) {
+          cell.classList.add("is-latest");
+          cell.style.setProperty("--fall", y + 1);
+        }
+        return cell;
+      }),
+    );
+    box.append(column);
+  }
+  const focused = screen.contains(document.activeElement)
+    ? document.activeElement.dataset.key
+    : undefined;
+  screen.replaceChildren(box);
+  if (focused) box.querySelector(`[data-key="${focused}"]`)?.focus();
+}
+function lifeView(lines) {
+  const rows = lines.filter((line) => /^[o.]{14}$/.test(line));
+  if (rows.length !== 12) return;
+  const box = cells("life", 14, rows, (cell, value, x, y) => {
+    const alive = value === "o";
+    if (cell.ariaPressed === String(alive)) return;
+    cell.className = alive ? "is-alive" : "";
+    cell.dataset.key = "abcdefghijklmn"[x] + "abcdefghijkl"[y];
+    cell.setAttribute("aria-pressed", String(alive));
+    cell.setAttribute("aria-label", `Rândul ${y + 1}, coloana ${x + 1}`);
+  });
+  const [, age, count] =
+    lines.join(" ").match(/Generatia: (\d+) {2}Celule: (\d+)/) ?? [];
+  // Not a live region: it changes several times a second.
+  if (!box.nextElementSibling) screen.append(node("p"));
+  box.nextElementSibling.textContent = `Generația ${age}, celule vii: ${count}`;
+}
+const views = {
+  board,
+  grid,
+  lights: grid,
+  sticks,
+  word,
+  tiles: tilesView,
+  mines: minesView,
+  four: fourView,
+  life: lifeView,
+};
+/** A result worth sending to a friend. */
+function result() {
+  const name = `${game.name}, un joc scris în Brainfuck`;
+  if (game.scored) return `Am făcut ${score()} la ${name}.`;
+  if (frame?.outcome?.kind === "won") return `Am câștigat la ${name}.`;
+  return `Încearcă ${name}.`;
+}
+async function share() {
+  const text = result(),
+    url = new URL("/arcade/" + game.id, location.origin).href;
+  try {
+    if (navigator.share) await navigator.share({ text, url });
+    else {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      status("Rezultatul a fost copiat. Îl poți lipi oriunde.");
+    }
+  } catch (error) {
+    // Closing the share sheet is a choice, not a failure.
+    if (error.name !== "AbortError") status(`Copiază linkul: ${url}`);
+  }
+}
 
 function finish() {
   live = false;
   clearTimeout(timer);
   $("arcade-start").textContent = "Joacă din nou";
   $("arcade-pause").disabled = true;
+  $("arcade-share").hidden = false;
   controls();
 }
 function receive(data) {
+  // The first frame of a seeded game only asks for the seed, already on its way.
+  if (seeding && !data.error) {
+    seeding = false;
+    return;
+  }
   busy = false;
   if (data.error) {
     finish();
@@ -180,11 +354,23 @@ function receive(data) {
     finish();
     status(
       (frame.outcome?.label ?? "Programul s-a încheiat.") +
-        (game.id === "snake" ? ` Scor: ${score()}.` : ""),
+        (game.scored ? ` Scor: ${score()}.` : ""),
     );
     return;
   }
-  if (game.id === "snake") status(`Scor: ${score()}`);
+  // A frame computed before the pause must not replace its message.
+  if (paused) pauseStatus();
+  else if (game.id === "2048")
+    status(
+      `Scor: ${score()}` +
+        (frame.outcome ? ". Ai făcut 2048! Poți continua." : ""),
+    );
+  else if (game.scored) status(`Scor: ${score()}`);
+  else if (game.id === "life") status("În mișcare");
+  else if (game.id === "mines")
+    status(
+      `Mine: 10. Steaguri: ${frame.lines.join(" ").match(/Stegulete: (\d+)/)?.[1] ?? 0}.`,
+    );
   else if (game.id === "maze")
     status(
       `Pași: ${frame.lines.join(" ").match(/Pasi: (\d+)/)?.[1] ?? 0}.` +
@@ -193,20 +379,25 @@ function receive(data) {
   else if (game.id === "lights")
     status(`Nivelul ${frame.lines[0].match(/\d/)?.[0] ?? 1} din 5.`);
   else status("Rândul tău.");
-  if (queued.length && !game.tick) send(queued.shift());
+  if (queued.length && (!game.tick || paused)) send(queued.shift());
 }
 function send(key) {
   busy = true;
   worker.postMessage({ key });
 }
 function press(key) {
-  if (!live || paused) return;
-  if (game.tick) {
-    // Two turns may be queued, so quick corners are not lost between ticks.
-    if (queued.length < 2) queued.push(key);
+  if (!live || (paused && !game.beat)) return;
+  if (key === "flag") {
+    flagging = !flagging;
+    controls();
     return;
   }
-  if (busy && queued.length >= 3) return;
+  if (game.tick && !paused) {
+    // Two turns may be queued, so quick corners are not lost between ticks.
+    if (queued.length < (game.beat ? 60 : 2)) queued.push(key);
+    return;
+  }
+  if (busy && queued.length >= (game.beat ? 60 : 3)) return;
   if (game.view === "word") {
     // An accepted letter leaves the keyboard, so it cannot cost two lives.
     const letter = $("arcade-controls").querySelector(`[data-key="${key}"]`);
@@ -220,10 +411,15 @@ function tick() {
   clearTimeout(timer);
   if (!live || paused) return;
   if (!busy) {
-    heading = queued.shift() ?? heading;
-    send(heading);
+    const key = queued.shift();
+    // Snake keeps its heading; life goes back to its own beat after each key.
+    if (!game.beat) heading = key ?? heading;
+    send(key ?? game.beat ?? heading);
   }
-  timer = setTimeout(tick, Math.max(95, game.tick - score() * 4));
+  timer = setTimeout(
+    tick,
+    game.beat ? game.tick : Math.max(95, game.tick - score() * 4),
+  );
 }
 function controls() {
   const letters = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (l) => [l, l, l]);
@@ -236,6 +432,7 @@ function controls() {
       button.type = "button";
       button.dataset.key = key;
       button.setAttribute("aria-label", label);
+      if (key === "flag") button.setAttribute("aria-pressed", String(flagging));
       return button;
     }),
   );
@@ -245,7 +442,7 @@ function stop() {
   clearTimeout(timer);
   worker?.terminate();
   worker = null;
-  live = busy = paused = false;
+  live = busy = paused = seeding = flagging = false;
   queued = [];
 }
 async function start() {
@@ -262,15 +459,21 @@ async function start() {
       receive({ error: "Workerul nu a putut porni. Reîncarcă pagina." });
     live = busy = true;
     heading = "d";
+    seeding = Boolean(game.seed);
     screen.replaceChildren();
     controls();
+    $("arcade-share").hidden = true;
     $("arcade-start").textContent = "Ia-o de la capăt";
     $("arcade-pause").hidden = !game.tick;
     $("arcade-pause").disabled = false;
     $("arcade-pause").textContent = "Pauză";
     worker.postMessage({ code });
-    if (game.view === "word")
-      worker.postMessage({ key: String(1 + Math.floor(Math.random() * 5)) });
+    if (game.seed) {
+      const { from, count } = game.seed;
+      worker.postMessage({
+        key: String.fromCharCode(from + Math.floor(Math.random() * count)),
+      });
+    }
     screen.focus({ preventScroll: true });
     // On phones the board and its buttons must share the first screen.
     const stage = screen.parentElement.getBoundingClientRect();
@@ -283,11 +486,13 @@ async function start() {
     if (version === revision) $("arcade-start").disabled = false;
   }
 }
+const pauseStatus = () =>
+  status(game.beat ? "Pauză" : `Pauză. Scor: ${score()}`);
 function pause(value = !paused) {
   if (!live || !game.tick || paused === value) return;
   paused = value;
   $("arcade-pause").textContent = paused ? "Continuă" : "Pauză";
-  if (paused) status(`Pauză. Scor: ${score()}`);
+  if (paused) pauseStatus();
   else tick();
 }
 function select(id) {
@@ -298,6 +503,10 @@ function select(id) {
     if (link.dataset.game === game.id)
       link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
+  const current = document.querySelector('[data-game][aria-current="true"]');
+  if (current)
+    current.parentElement.scrollLeft =
+      current.offsetLeft - current.parentElement.offsetLeft - 16;
   $("arcade-title").textContent = game.name;
   $("arcade-description").textContent = game.description;
   $("arcade-help").textContent = game.help;
@@ -306,6 +515,7 @@ function select(id) {
   $("arcade-start").textContent = "Joacă";
   $("arcade-start").disabled = false;
   $("arcade-pause").hidden = true;
+  $("arcade-share").hidden = true;
   $("arcade-raw").textContent = "";
   for (const id of ["arcade-steps", "arcade-total", "arcade-ms"])
     $(id).textContent = "0";
@@ -317,36 +527,88 @@ function select(id) {
 }
 $("arcade-start").addEventListener("click", start);
 $("arcade-pause").addEventListener("click", () => pause());
-$("arcade-games").addEventListener("click", (event) => {
-  const link = event.target.closest("[data-game]");
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
-  event.preventDefault();
-  history.replaceState(null, "", link.href);
-  select(link.dataset.game);
-});
+$("arcade-share").addEventListener("click", share);
 for (const id of ["arcade-screen", "arcade-controls"])
   $(id).addEventListener("click", (event) => {
-    const key = event.target.closest("[data-key]")?.dataset.key;
-    if (key) press(key);
+    const button = event.target.closest("[data-key]");
+    if (!button) return;
+    if (game.view === "mines" && screen.contains(button)) mine(button);
+    else press(button.dataset.key);
   });
+function mine(cell, flag = flagging) {
+  const { key, near } = cell.dataset;
+  // An open cell and a flagged one have nothing to open.
+  if (near === "#" || (flag && near === "F"))
+    press(flag ? key.toUpperCase() : key);
+}
+screen.addEventListener("contextmenu", (event) => {
+  const cell = event.target.closest(".mines [data-key]");
+  if (!cell) return;
+  event.preventDefault();
+  mine(cell, true);
+});
+screen.addEventListener("focusin", (event) => {
+  const cell = event.target.closest(".mines button, .life button");
+  if (!cell) return;
+  const previous = cell.parentElement.querySelector('[tabindex="0"]');
+  if (previous) previous.tabIndex = -1;
+  cell.tabIndex = 0;
+});
+/** Arrows walk over boards made of many cells, which take one tab stop. */
+function walk(event) {
+  const box = event.target.closest(".mines, .life");
+  const step = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  }[event.key];
+  if (!box || !step) return false;
+  const columns = game.view === "life" ? 14 : 9,
+    at = Array.prototype.indexOf.call(box.children, event.target),
+    x = (at % columns) + step[0],
+    y = Math.floor(at / columns) + step[1],
+    next = x < 0 || x >= columns ? null : box.children[y * columns + x];
+  if (next) {
+    next.focus();
+  }
+  return true;
+}
 document.addEventListener("keydown", (event) => {
   if (!live || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.closest("a, input, textarea, select, summary")) return;
-  if (event.key === " " && game.tick) {
+  if (walk(event)) {
+    event.preventDefault();
+    return;
+  }
+  const cell = event.target.closest(".mines [data-key]");
+  if (cell && event.key.toLowerCase() === "f") {
+    event.preventDefault();
+    mine(cell, true);
+    return;
+  }
+  // On a focused cell, space switches that cell like any other button.
+  if (
+    event.key === " " &&
+    game.tick &&
+    !event.target.closest(".life, .arcade-controls")
+  ) {
     event.preventDefault();
     pause();
     return;
   }
   const key = arrows[event.key] ?? event.key.toLowerCase();
-  const allowed =
-    game.view === "board"
-      ? /^[wasd]$/
-      : game.view === "word"
-        ? /^[a-z]$/
-        : game.view === "sticks"
-          ? /^[1-3]$/
-          : /^[1-9]$/;
-  if (!allowed.test(key)) return;
+  const allowed = {
+    board: /^[wasd]$/,
+    tiles: /^[wasd]$/,
+    word: /^[a-z]$/,
+    sticks: /^[1-3]$/,
+    four: /^[1-7]$/,
+    life: /^[0-5]$/,
+    grid: /^[1-9]$/,
+    lights: /^[1-9]$/,
+  }[game.view];
+  if (!allowed?.test(key)) return;
   event.preventDefault();
   // Only walking through the maze benefits from holding a key down.
   if (event.repeat && game.id !== "maze") return;
@@ -357,7 +619,7 @@ screen.addEventListener("pointerdown", (event) => {
   touch = { x: event.clientX, y: event.clientY };
 });
 screen.addEventListener("pointerup", (event) => {
-  if (!touch || game.view !== "board") return;
+  if (!touch || !["board", "tiles"].includes(game.view)) return;
   const dx = event.clientX - touch.x,
     dy = event.clientY - touch.y;
   touch = null;
@@ -370,4 +632,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause(true);
 });
 window.addEventListener("pagehide", stop);
-select(new URLSearchParams(location.search).get("game"));
+select(
+  location.pathname.match(/\/arcade\/([a-z0-9]+)$/)?.[1] ??
+    new URLSearchParams(location.search).get("game"),
+);

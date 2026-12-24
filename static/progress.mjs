@@ -105,6 +105,14 @@ export function summary(data, today) {
       Object.values(data.arcade).filter((game) => game.won).length,
       4,
     ],
+    ["Puterea lui doi", "Ajungi la 2048.", data.arcade["2048"]?.won ?? 0, 1],
+    ["Genist", "Curăță un câmp minat.", data.arcade.mines?.won ?? 0, 1],
+    [
+      "Patru la patru",
+      "Câștigă la Patru în linie.",
+      data.arcade.four?.won ?? 0,
+      1,
+    ],
     ["Șarpe hrănit", "Fă 10 puncte la Snake.", snake, 10],
     ["Șarpe lung", "Fă 30 de puncte la Snake.", snake, 30],
   ];

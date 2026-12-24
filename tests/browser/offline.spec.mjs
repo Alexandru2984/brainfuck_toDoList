@@ -69,7 +69,8 @@ test("a page that was only opened still runs programs offline", async ({
   await page.goto("/lab");
   await page.click("#run");
   await expect(page.locator("#output")).toContainText("Hello World!");
-  await page.goto("/arcade?game=hangman");
+  // This page was never opened: the stored arcade page starts it anyway.
+  await page.goto("/arcade/hangman");
   await page.click("#arcade-start");
   await expect(page.locator("#arcade-status")).toHaveText("Rândul tău.");
 });
