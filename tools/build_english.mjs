@@ -21,7 +21,6 @@ const files = (folder, suffix) =>
     .sort();
 // The task workspace has a single owner and stays in Romanian.
 const PRIVATE = ["index.html", "login.html"];
-const SITE = "https://brainfuck.micutu.com";
 
 export function build() {
   const { messages, same } = JSON.parse(text("i18n/en.json"));
@@ -102,8 +101,9 @@ export function build() {
             : `${open}/en${path}"`,
         )
         .replace(
-          new RegExp(`${SITE}(/(?:${pages.join("|")})?)(?=["'#?])`, "g"),
-          `${SITE}/en$1`,
+          /(https:\/\/brainfuck\.micutu\.com)(\/[a-z]*)(?=["'#?])/g,
+          (all, site, path) =>
+            path === "/" || page.test(path) ? `${site}/en${path}` : all,
         )
         .replaceAll("og-card.png", "og-card-en.png")
         .replace(/asset\('([^']+)'\)/g, (all, file) =>
