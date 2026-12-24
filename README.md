@@ -133,8 +133,9 @@ aggregates them because branch protection requires that name.
 `requirements.in` lists direct dependencies. `requirements.txt` is the full lock
 with hashes; regenerate it with `pip-compile --generate-hashes requirements.in`.
 
-**A push to `main` deploys.** A host webhook pulls the branch and restarts the
-service. It does not wait for CI and does not install Python packages.
+**A push to `main` deploys once CI is green.** A host webhook runs
+`deploy/deploy.sh`, which waits for the `CI` run of that exact commit, restarts the
+service and checks its health. It does not install Python packages.
 
 ## Production
 

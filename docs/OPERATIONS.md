@@ -11,9 +11,20 @@ separately; the app trusts one Nginx-normalized X-Forwarded-For hop.
 
 ## Push-triggered deployment
 
-A push to `main` calls the host webhook, which runs `git pull --ff-only` in the
-live working tree and restarts `brainfuck-canary`. It does not wait for CI, install
-Python packages, or touch Nginx and systemd. After a change to `requirements.txt`:
+A push to `main` calls the host webhook, whose worker runs `deploy/deploy.sh` from
+the live working tree. The script waits up to 12 minutes for a green `CI` run on
+exactly that commit, fast-forwards, restarts `brainfuck-canary` and checks
+`/healthz`. A green pull request run counts when its head is the pushed commit. A
+failed, missing or unreachable result leaves production unchanged. A push made
+during the wait replaces the commit being waited for.
+
+```sh
+systemctl status webhook-deploy@brainfuck           # result of the last deploy
+sudo systemctl start webhook-deploy@brainfuck       # try again, after a CI re-run
+```
+
+The script does not install Python packages or touch Nginx and systemd. After a
+change to `requirements.txt`:
 
 ```sh
 cd /srv/canary/brainfuck.micutu.com
@@ -21,7 +32,9 @@ sudo venv/bin/python -m pip install --require-hashes -r app/requirements.txt
 sudo systemctl restart brainfuck-canary
 ```
 
-To roll back, revert the commit and push; the same hook deploys the revert.
+To roll back, revert the commit and push; the same hook deploys the revert once CI
+is green. If that wait is not acceptable, run `git merge --ff-only origin/main` in
+the live tree after pushing the revert and restart the service by hand.
 Sessions created before 23 December 2026 end once, because the cookie was renamed.
 
 ## Backup and restore

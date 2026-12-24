@@ -32,6 +32,7 @@ jobs:
       - run: python -m pip install --require-hashes -r requirements-dev.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
+      - run: shellcheck deploy/deploy.sh
       - run: PYTHONWARNINGS=error python -m unittest
 
   node:
