@@ -21,6 +21,9 @@ PHRASES = {
         "Take 1, 2 or 3 sticks. Whoever takes the last one wins."
     ),
     "Paranteze fara pereche": "Unmatched brackets",
+    "Alege piesele: orice tasta": "Pick the pieces: any key",
+    "Urmeaza: ": "Next: ",
+    "Linii: ": "Lines: ",
     "Alege tabla: orice tasta": "Pick a board: any key",
     "Alege campul: orice tasta": "Pick a field: any key",
     "Ai facut 2048!": "You made 2048!",
