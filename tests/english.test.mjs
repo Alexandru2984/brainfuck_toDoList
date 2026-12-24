@@ -161,3 +161,16 @@ test("English hangman hides English words and can be won", () => {
     assert.match(lost.text, new RegExp("It was " + word));
   }
 });
+test("no Romanian connecting word is left between translated texts", () => {
+  const folder = new URL("../templates/en/", import.meta.url);
+  for (const file of readdirSync(folder)) {
+    const text = readFileSync(new URL(file, folder), "utf8")
+      .replace(/<(script|style)\b.*?<\/\1>/gs, " ")
+      .replace(/\{[%{#].*?[%}#]\}|<[^>]*>/gs, " | ");
+    assert.doesNotMatch(
+      text,
+      /\b(sau|si|pentru|este|sunt|din|cu|la|pe|iar|dar|fiecare|unde)\b/i,
+      file,
+    );
+  }
+});

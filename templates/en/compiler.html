@@ -6,13 +6,13 @@
         <div class="studio-actions"><button id="compiler-run" class="primary-button" type="button">Compile</button><button id="compiler-self" class="ghost-button" type="button">Compile the compiler</button></div><p class="studio-note">Your code stays in the browser. Anything other than the eight symbols is a comment.</p></div>
     <div><div class="convert-head"><h2>C code</h2><p id="compiler-status" role="status"></p></div><pre id="compiler-output" class="convert-output" tabindex="0" aria-label="Generated C code"></pre><div class="studio-actions"><button id="compiler-copy" class="primary-button" type="button" disabled>Copy</button><button id="compiler-download" class="ghost-button" type="button" disabled>Download program.c</button></div></div>
 </section>
-<section><h2>Run it on your computer</h2><p>Download the file, then run this in a terminal:</p><pre class="source-preview" tabindex="0">cc -O2 program.c -o program
+<section class="convert-notes"><h2>Run it on your computer</h2><p>Download the file, then run this in a terminal:</p><pre class="source-preview" tabindex="0">cc -O2 program.c -o program
 ./program</pre><p class="studio-note">The result follows the rules of the lab: 30,000 circular one-byte cells, and reading past the end of input gives zero.</p></section>
-<section><h2>How it works</h2>
-    <p class="compiler-how">The compiler reads the source symbol by symbol and remembers the last instruction. While the same one repeats it only counts, and at the first change it writes a single line of C.</p>
-    <p class="compiler-how">One cell holds the loop depth. It provides both the indentation and the bracket check. If the brackets do not match, the generated code contains an error, so you never get a wrong program.</p>
-    <p class="compiler-how">The test suite makes it compile itself. The native version built from that C compiles the source again and produces exactly the same file.</p>
-    <p><a href="/en/programs/bf-to-c">See the program in the collection</a> sau <a href="/static/programs/bf-to-c.bf" download>download bf-to-c.bf</a>.</p>
+<section class="convert-notes"><h2>How it works</h2>
+    <p>The compiler reads the source symbol by symbol and remembers the last instruction. While the same one repeats it only counts, and at the first change it writes a single line of C.</p>
+    <p>One cell holds the loop depth. It provides both the indentation and the bracket check. If the brackets do not match, the generated code contains an error, so you never get a wrong program.</p>
+    <p>The test suite makes it compile itself. The native version built from that C compiles the source again and produces exactly the same file.</p>
+    <div class="studio-actions"><a class="button-link ghost-button" href="/en/programs/bf-to-c">See the program in the collection</a><a class="button-link ghost-button" href="/static/programs/bf-to-c.bf" download>Download bf-to-c.bf</a></div>
 </section>
 {% endblock %}
 {% block scripts %}{{ super() }}<script type="module" src="{{ asset('en/compiler-page.mjs') }}"></script>{% endblock %}

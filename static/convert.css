@@ -22,7 +22,7 @@
   margin-bottom: 7px;
   font-weight: 600;
 }
-.convert-pair textarea {
+.convert-pair > div > textarea {
   width: 100%;
   flex: 1;
   min-height: 190px;
@@ -86,7 +86,4 @@
   .convert-output {
     min-height: 130px;
   }
-}
-.compiler-how {
-  max-width: 68ch;
 }

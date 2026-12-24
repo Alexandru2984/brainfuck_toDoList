@@ -1437,7 +1437,7 @@
     "O celulă ține adâncimea buclelor. Din ea vin spațiile de la începutul liniilor și verificarea parantezelor. Dacă ele nu se potrivesc, codul generat conține o eroare, ca să nu obții un program greșit.": "One cell holds the loop depth. It provides both the indentation and the bracket check. If the brackets do not match, the generated code contains an error, so you never get a wrong program.",
     "Testele îl pun să se compileze singur. Varianta nativă, obținută din acel C, compilează din nou sursa și produce exact același fișier.": "The test suite makes it compile itself. The native version built from that C compiles the source again and produces exactly the same file.",
     "Vezi programul în colecție": "See the program in the collection",
-    "descarcă bf-to-c.bf": "download bf-to-c.bf"
+    "Descarcă bf-to-c.bf": "Download bf-to-c.bf"
   },
   "same": [
     "(prefers-reduced-motion: reduce)",
