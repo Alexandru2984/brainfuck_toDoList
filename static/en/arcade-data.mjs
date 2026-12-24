@@ -220,7 +220,7 @@ export const games = [
 ];
 /** Programs emit plain ASCII; the page adds diacritics and the outcome. */
 export const outcomes = [
-  ["Game over", "Game over", "over"],
+  ["Game over", "Game over.", "over"],
   ["You win!", "You win!", "won"],
   ["Brainfuck wins", "Brainfuck wins", "lost"],
   ["Draw", "Draw", "draw"],
