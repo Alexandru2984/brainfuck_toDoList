@@ -39,7 +39,7 @@ test("navigation reaches every page by mouse, touch and keyboard", async ({
   page,
 }, info) => {
   await page.goto("/lab");
-  const mobile = info.project.name === "mobile";
+  const mobile = Boolean(info.project.use.isMobile);
   if (mobile) {
     await expect(page.locator("#site-nav")).toBeHidden();
     await page.click("#menu-toggle");
@@ -71,7 +71,7 @@ test("editor colours code, matches brackets and accepts keypad input", async ({
   await page.locator("#code").press("Home");
   await page.locator("#code").press("ArrowRight");
   await expect(page.locator(".editor-paint .op-pair")).toHaveCount(2);
-  if (info.project.name === "mobile") {
+  if (info.project.use.isMobile) {
     await page.fill("#code", "+");
     await page.locator('.keypad button[aria-label^="."]').click();
     await expect(page.locator("#code")).toHaveValue("+.");
