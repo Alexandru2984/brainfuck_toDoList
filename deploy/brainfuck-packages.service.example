@@ -8,7 +8,7 @@ After=network-online.target
 # and /healthz reports that maintenance is due.
 [Service]
 Type=oneshot
-ExecStart=/srv/canary/brainfuck.micutu.com/venv/bin/python -m pip install --quiet --no-cache-dir --disable-pip-version-check --only-binary :all: --require-hashes -r /srv/canary/brainfuck.micutu.com/app/requirements.txt
+ExecStart=/srv/canary/brainfuck.micutu.com/venv/bin/python -m pip install --quiet --no-cache-dir --disable-pip-version-check --only-binary :all: --require-hashes -r /usr/local/etc/brainfuck-requirements.lock
 TimeoutStartSec=3min
 UMask=0022
 NoNewPrivileges=yes

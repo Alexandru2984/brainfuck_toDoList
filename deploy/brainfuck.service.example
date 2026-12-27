@@ -5,8 +5,8 @@ Wants=network-online.target brainfuck-packages.service
 
 [Service]
 Type=simple
-User=micu
-Group=micu
+User=svc-brainfuck
+Group=svc-brainfuck
 WorkingDirectory=/srv/canary/brainfuck.micutu.com/app
 EnvironmentFile=/etc/brainfuck/brainfuck.env
 Environment="PATH=/srv/canary/brainfuck.micutu.com/venv/bin"

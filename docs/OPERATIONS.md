@@ -25,7 +25,7 @@ sudo systemctl start webhook-deploy@brainfuck       # try again, after a CI re-r
 
 The script does not touch Nginx or systemd. Python packages follow the lock on their
 own: every start of `brainfuck-canary` first starts `brainfuck-packages.service`,
-which compares the virtualenv with `requirements.txt`. When a version differs, it
+which compares the virtualenv with the root-owned `/usr/local/etc/brainfuck-requirements.lock`. An administrator must install the reviewed dependency lock with `sudo install -o root -g root -m 0600 requirements.txt /usr/local/etc/brainfuck-requirements.lock` when dependencies change. When a version differs, it
 installs the lock with hashes, from wheels only. If that fails, the site starts with
 the packages it has and reports maintenance.
 
@@ -103,6 +103,7 @@ for unit in service timer; do
 done
 sed 's/encrypted-remote:/<remote>:/' deploy/brainfuck-offsite.service.example |
   sudo tee /etc/systemd/system/brainfuck-offsite.service >/dev/null
+sudo install -o root -g root -m 0600 requirements.txt /usr/local/etc/brainfuck-requirements.lock
 sudo install -m 644 deploy/brainfuck-packages.service.example \
   /etc/systemd/system/brainfuck-packages.service
 sudo systemctl daemon-reload
@@ -211,3 +212,7 @@ after stopping a truncated run, only its preview remains available.
 The terminal adds no Python or npm dependency and no schema/environment/vhost
 change. Deployment requires restarting only `brainfuck-canary` so its route
 registry includes `/terminal`. Nginx and Cloudflare configuration remain unchanged.
+
+## Production runtime identity
+
+Provision `svc-brainfuck` as a non-login system user. Grant it read/write access to the existing state directory with an ACL, and preserve the existing `micu` backup identity and its database access. The health marker under `/var/lib/brainfuck-offsite/verified` needs a read ACL for the runtime user.
