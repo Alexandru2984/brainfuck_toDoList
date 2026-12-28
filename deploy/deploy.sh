@@ -37,7 +37,10 @@ main() {
     done
     [[ "$state" == success ]] || refuse "CI is $state for ${revision:-an unknown commit}"
 
+    # Run the tested commit and nothing else.
+    [[ -z "$(git status --porcelain --untracked-files=no)" ]] || refuse "the checkout has local changes"
     git merge --ff-only --quiet "$revision"
+    [[ "$(git rev-parse HEAD)" == "$revision" ]] || refuse "the checkout has commits that are not on origin/main"
     systemctl --no-ask-password restart -- "$unit"
     for ((attempt = 0; attempt < 20; attempt++)); do
         sleep 1
